@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { useQuestionBank } from '../services/questionBankStore';
 import { TOAN_10_CHAPTERS } from '../data/toan10Curriculum';
 import { Question, Difficulty } from '../types/math';
@@ -31,6 +31,7 @@ import {
 interface PracticeViewProps {
   initialChapterId?: string;
   studentClass?: string;
+  practiceIdentity?: string;
   onGoToExamGenerator: () => void;
   onOpenHandbook?: (chapterId?: string) => void;
 }
@@ -144,7 +145,43 @@ function formatPoints(val: number): string {
   return Number(val.toFixed(2)).toString();
 }
 
-export const PracticeView: React.FC<PracticeViewProps> = ({
+type PracticeDraft = {
+  selectedChapterId: string; selectedLessonId?: string; scopeMode: ScopeMode;
+  practiceMode: PracticeMode; selectedType: string; selectedDifficulty: string;
+  onlyRealLife: boolean; examCode: string; attemptNumber: number; sessionQuestions: Question[];
+  mcqAnswers: Record<string, number>; tfAnswers: Record<string, Record<string, boolean>>;
+  shortAnswers: Record<string, string>; submittedShort: Record<string, boolean>;
+  essayCheckedSteps: Record<string, Record<number, boolean>>;
+  revealedSolutions: Record<string, boolean>; revealedDiagrams: Record<string, boolean>;
+  streak: number;
+};
+
+function readPractice(key: string): PracticeDraft | undefined {
+  try {
+    const d: PracticeDraft = JSON.parse(sessionStorage.getItem(key) || 'null');
+    const chapter = TOAN_10_CHAPTERS.find(c => c.id === d?.selectedChapterId);
+    if (!d || !chapter || !Array.isArray(d.sessionQuestions) || !d.sessionQuestions.length ||
+        !['chapter', 'lesson'].includes(d.scopeMode) ||
+        !['exam_set', 'all_bank'].includes(d.practiceMode) ||
+        !/^\d{4}$/.test(d.examCode) || !Number.isInteger(d.attemptNumber) ||
+        !Number.isInteger(d.streak) ||
+        ![d.mcqAnswers,d.tfAnswers,d.shortAnswers,d.submittedShort,d.essayCheckedSteps,
+          d.revealedSolutions,d.revealedDiagrams].every(v => v && typeof v === 'object' && !Array.isArray(v)) ||
+        !d.sessionQuestions.every(q => q && q.chapterId === chapter.id && typeof q.prompt === 'string'
+          && typeof q.id === 'string' && ['mcq','true_false','short_answer','essay'].includes(q.type))) return;
+    return d;
+  } catch { return; }
+}
+
+export const PracticeView: React.FC<PracticeViewProps> = (props) => {
+  const { user, loading } = useAuth();
+  if (loading) return <p>Đang tải bài tự luyện…</p>;
+  const storageKey = 'toan10.practice.v1:' + JSON.stringify([user?.uid, props.practiceIdentity]);
+  return <PracticeSession key={storageKey} {...props} storageKey={storageKey} />;
+};
+
+const PracticeSession: React.FC<PracticeViewProps & {storageKey: string}> = ({
+  storageKey,
   initialChapterId,
   studentClass,
   onGoToExamGenerator,
@@ -153,54 +190,46 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   const { allQuestions } = useQuestionBank();
   const { getActiveBranding } = useAuth();
   const activeBranding = getActiveBranding(studentClass);
-  const [selectedChapterId, setSelectedChapterId] = useState<string>(
-    initialChapterId && initialChapterId !== 'all' ? initialChapterId : TOAN_10_CHAPTERS[0].id
-  );
-  const [selectedLessonId, setSelectedLessonId] = useState<string | undefined>(() => {
-    const initChap =
-      TOAN_10_CHAPTERS.find((c) => c.id === initialChapterId) || TOAN_10_CHAPTERS[0];
-    return initChap.lessons[0]?.id;
-  });
-  const [scopeMode, setScopeMode] = useState<ScopeMode>('chapter');
-  const [practiceMode, setPracticeMode] = useState<PracticeMode>('exam_set');
-  const [selectedType, setSelectedType] = useState<string>('all');
-  const [selectedDifficulty, setSelectedDifficulty] = useState<string>('all');
-  const [onlyRealLife, setOnlyRealLife] = useState<boolean>(false);
+  const [draft] = useState(() => readPractice(storageKey));
+  const [saveError, setSaveError] = useState(false);
+  const start = TOAN_10_CHAPTERS.find(c => c.id === (draft?.selectedChapterId ?? initialChapterId))
+    ?? TOAN_10_CHAPTERS[0];
+  const [selectedChapterId, setSelectedChapterId] = useState(start.id);
+  const [selectedLessonId, setSelectedLessonId] = useState<string | undefined>(
+    draft?.selectedLessonId ?? start.lessons[0]?.id);
+  const [scopeMode, setScopeMode] = useState<ScopeMode>(draft?.scopeMode ?? 'chapter');
+  const [practiceMode, setPracticeMode] = useState<PracticeMode>(draft?.practiceMode ?? 'exam_set');
+  const [selectedType, setSelectedType] = useState<string>(draft?.selectedType ?? 'all');
+  const [selectedDifficulty, setSelectedDifficulty] = useState<string>(draft?.selectedDifficulty ?? 'all');
+  const [onlyRealLife, setOnlyRealLife] = useState<boolean>(draft?.onlyRealLife ?? false);
 
   // Sidebar mobile drawer state
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isCollapsedDesktop, setIsCollapsedDesktop] = useState(false);
 
   // Active generated practice session (changes & permutes on every retry)
-  const [examCode, setExamCode] = useState<string>(() => generateExamCode());
-  const [attemptNumber, setAttemptNumber] = useState<number>(1);
-  const [sessionQuestions, setSessionQuestions] = useState<Question[]>([]);
-  const prevQuestionIdsRef = useRef<Set<string>>(new Set());
-  const prevQuestionOrderRef = useRef<string[]>([]);
+  const [examCode, setExamCode] = useState<string>(() => draft?.examCode ?? generateExamCode());
+  const [attemptNumber, setAttemptNumber] = useState<number>(draft?.attemptNumber ?? 1);
+  const [sessionQuestions, setSessionQuestions] = useState<Question[]>(draft?.sessionQuestions ?? []);
+  const prevQuestionIdsRef = useRef<Set<string>>(new Set(draft?.sessionQuestions.map(q => q.id)));
+  const prevQuestionOrderRef = useRef<string[]>(draft?.sessionQuestions.map(q => q.id) ?? []);
 
   // Student answers state for practice mode
-  const [mcqAnswers, setMcqAnswers] = useState<Record<string, number>>({});
-  const [tfAnswers, setTfAnswers] = useState<Record<string, Record<string, boolean>>>({});
-  const [shortAnswers, setShortAnswers] = useState<Record<string, string>>({});
-  const [submittedShort, setSubmittedShort] = useState<Record<string, boolean>>({});
-  const [essayCheckedSteps, setEssayCheckedSteps] = useState<Record<string, Record<number, boolean>>>({});
-  const [revealedSolutions, setRevealedSolutions] = useState<Record<string, boolean>>({});
-  const [revealedDiagrams, setRevealedDiagrams] = useState<Record<string, boolean>>({});
+  const [mcqAnswers, setMcqAnswers] = useState<Record<string, number>>(draft?.mcqAnswers ?? {});
+  const [tfAnswers, setTfAnswers] = useState<Record<string, Record<string, boolean>>>(draft?.tfAnswers ?? {});
+  const [shortAnswers, setShortAnswers] = useState<Record<string, string>>(draft?.shortAnswers ?? {});
+  const [submittedShort, setSubmittedShort] = useState<Record<string, boolean>>(draft?.submittedShort ?? {});
+  const [essayCheckedSteps, setEssayCheckedSteps] = useState<Record<string, Record<number, boolean>>>(draft?.essayCheckedSteps ?? {});
+  const [revealedSolutions, setRevealedSolutions] = useState<Record<string, boolean>>(draft?.revealedSolutions ?? {});
+  const [revealedDiagrams, setRevealedDiagrams] = useState<Record<string, boolean>>(draft?.revealedDiagrams ?? {});
 
   // Stats
-  const [streak, setStreak] = useState(0);
+  const [streak, setStreak] = useState(draft?.streak ?? 0);
 
-  // Sync external initialChapterId changes
-  useEffect(() => {
-    if (initialChapterId && initialChapterId !== 'all') {
-      setSelectedChapterId(initialChapterId);
-      const chap = TOAN_10_CHAPTERS.find((c) => c.id === initialChapterId);
-      if (chap && chap.lessons.length > 0) {
-        setSelectedLessonId(chap.lessons[0].id);
-      }
-      setScopeMode('chapter');
-    }
-  }, [initialChapterId]);
+  const hasAnswers = [mcqAnswers, tfAnswers, shortAnswers, essayCheckedSteps]
+    .some(answers => Object.keys(answers).length > 0);
+  const mayReplace = () => !hasAnswers ||
+    window.confirm('Đổi đề sẽ xóa các câu trả lời hiện tại. Bạn có muốn tiếp tục?');
 
   // Active chapter & lesson objects
   const currentChapter = useMemo(() => {
@@ -318,20 +347,50 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
     setSubmittedShort({});
     setEssayCheckedSteps({});
     setRevealedSolutions({});
+    setRevealedDiagrams({});
     setStreak(0);
   }, []);
 
-  // Regenerate set whenever filter / chapter / mode changes
-  useEffect(() => {
-    clearAnswers();
-    setAttemptNumber(1);
-    prevQuestionIdsRef.current = new Set();
-    prevQuestionOrderRef.current = [];
-    buildPracticeSet(matchingPool, practiceMode, selectedType);
-  }, [matchingPool, practiceMode, selectedType, buildPracticeSet, clearAnswers]);
+  // A refreshed bank must not reshuffle an active attempt. Only a filter change
+  // or a first non-empty pool starts a set. Skip saving the transitional render.
+  const filter = JSON.stringify([selectedChapterId, selectedLessonId, scopeMode,
+    practiceMode, selectedType, selectedDifficulty, onlyRealLife]);
+  const activeFilter = useRef(filter);
+  const initialized = useRef(Boolean(draft));
+  React.useLayoutEffect(() => {
+    if (activeFilter.current !== filter || (!sessionQuestions.length && matchingPool.length)) {
+      activeFilter.current = filter;
+      initialized.current = true;
+      clearAnswers();
+      setAttemptNumber(1);
+      prevQuestionIdsRef.current = new Set();
+      prevQuestionOrderRef.current = [];
+      buildPracticeSet(matchingPool, practiceMode, selectedType);
+      return;
+    }
+    if (!initialized.current && !sessionQuestions.length) return;
+    const snapshot: PracticeDraft = {
+      selectedChapterId, selectedLessonId, scopeMode, practiceMode, selectedType,
+      selectedDifficulty, onlyRealLife, examCode, attemptNumber, sessionQuestions,
+      mcqAnswers, tfAnswers, shortAnswers, submittedShort, essayCheckedSteps,
+      revealedSolutions, revealedDiagrams, streak,
+    };
+    try {
+      if (sessionQuestions.length) sessionStorage.setItem(storageKey, JSON.stringify(snapshot));
+      else sessionStorage.removeItem(storageKey);
+      setSaveError(false);
+    } catch {
+      try { sessionStorage.removeItem(storageKey); } catch { /* Storage disabled */ }
+      setSaveError(true);
+    }
+  }, [storageKey, filter, matchingPool, buildPracticeSet, clearAnswers,
+    selectedChapterId, selectedLessonId, scopeMode, practiceMode, selectedType,
+    selectedDifficulty, onlyRealLife, examCode, attemptNumber, sessionQuestions,
+    mcqAnswers, tfAnswers, shortAnswers, submittedShort, essayCheckedSteps,
+    revealedSolutions, revealedDiagrams, streak]);
 
-  // Retry: generate a brand-new test set, swap in unseen questions, permute questions & answer options
   const handleRetryNewTest = () => {
+    if (!matchingPool.length || !mayReplace()) return;
     clearAnswers();
     setAttemptNumber((n) => n + 1);
     buildPracticeSet(matchingPool, practiceMode, selectedType);
@@ -339,6 +398,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   };
 
   const handleSelectLesson = (chapterId: string, lessonId: string) => {
+    if (!mayReplace()) return;
     setSelectedChapterId(chapterId);
     setSelectedLessonId(lessonId);
     const hasForLesson = allQuestions.some(
@@ -349,6 +409,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
   };
 
   const handleSelectChapter = (chapterId: string) => {
+    if (!mayReplace()) return;
     setSelectedChapterId(chapterId);
     setScopeMode('chapter');
     const chap = TOAN_10_CHAPTERS.find((c) => c.id === chapterId);
@@ -677,6 +738,12 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
         <div className="flex-1 min-w-0 space-y-6">
           {/* Breadcrumb, Exam Code, Mode & Filter Controls Card */}
           <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
+            {saveError && <p role="alert">Không lưu được bài. Hãy giữ màn hình này mở cho đến khi làm xong.</p>}
+            {initialChapterId && initialChapterId !== 'all' && selectedChapterId !== initialChapterId &&
+              TOAN_10_CHAPTERS.some(c => c.id === initialChapterId) &&
+              <button className="text-blue-700 underline" onClick={() => handleSelectChapter(initialChapterId)}>
+                Chuyển sang chương đã chọn từ bài học
+              </button>}
             {/* Top Row: Breadcrumb + Exam Code + Retry Button */}
             <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 text-xs">
               <div className="flex flex-wrap items-center gap-1.5 font-medium text-slate-500">
@@ -753,7 +820,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   Chế độ đề:
                 </span>
                 <button
-                  onClick={() => setPracticeMode('exam_set')}
+                  onClick={() => { if (practiceMode !== 'exam_set' && mayReplace()) setPracticeMode('exam_set'); }}
                   className={`px-3 py-1.5 rounded-xl font-semibold transition cursor-pointer ${
                     practiceMode === 'exam_set'
                       ? 'bg-indigo-600 text-white font-bold shadow-2xs'
@@ -763,7 +830,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                   Đề tự luyện (tự đổi đề)
                 </button>
                 <button
-                  onClick={() => setPracticeMode('all_bank')}
+                  onClick={() => { if (practiceMode !== 'all_bank' && mayReplace()) setPracticeMode('all_bank'); }}
                   className={`px-3 py-1.5 rounded-xl font-semibold transition cursor-pointer ${
                     practiceMode === 'all_bank'
                       ? 'bg-indigo-600 text-white font-bold shadow-2xs'
@@ -778,7 +845,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 <div className="flex items-center gap-1.5 text-xs">
                   <span className="text-slate-400 text-[11px] font-bold">Phạm vi:</span>
                   <button
-                    onClick={() => setScopeMode('chapter')}
+                    onClick={() => { if (scopeMode !== 'chapter' && mayReplace()) setScopeMode('chapter'); }}
                     className={`px-2.5 py-1.5 rounded-xl font-semibold transition cursor-pointer ${
                       scopeMode === 'chapter'
                         ? 'bg-blue-600 text-white font-bold'
@@ -788,7 +855,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                     Cả chương {currentChapter.number}
                   </button>
                   <button
-                    onClick={() => setScopeMode('lesson')}
+                    onClick={() => { if (scopeMode !== 'lesson' && mayReplace()) setScopeMode('lesson'); }}
                     className={`px-2.5 py-1.5 rounded-xl font-semibold transition cursor-pointer ${
                       scopeMode === 'lesson'
                         ? 'bg-blue-600 text-white font-bold'
@@ -815,7 +882,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 ].map((type) => (
                   <button
                     key={type.id}
-                    onClick={() => setSelectedType(type.id)}
+                    onClick={() => { if (selectedType !== type.id && mayReplace()) setSelectedType(type.id); }}
                     className={`px-3 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer ${
                       selectedType === type.id
                         ? 'bg-blue-600 text-white font-bold shadow-2xs'
@@ -839,7 +906,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 ].map((diff) => (
                   <button
                     key={diff.id}
-                    onClick={() => setSelectedDifficulty(diff.id)}
+                    onClick={() => { if (selectedDifficulty !== diff.id && mayReplace()) setSelectedDifficulty(diff.id); }}
                     className={`px-2.5 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer ${
                       selectedDifficulty === diff.id
                         ? 'bg-blue-600 text-white font-bold shadow-2xs'
@@ -851,7 +918,7 @@ export const PracticeView: React.FC<PracticeViewProps> = ({
                 ))}
                 <button
                   type="button"
-                  onClick={() => setOnlyRealLife((prev) => !prev)}
+                  onClick={() => { if (mayReplace()) setOnlyRealLife(prev => !prev); }}
                   className={`px-2.5 py-1.5 rounded-xl whitespace-nowrap transition cursor-pointer border ${
                     onlyRealLife
                       ? 'bg-emerald-600 text-white border-emerald-600 font-bold shadow-2xs'

@@ -126,6 +126,8 @@ export const AssessmentHubView: React.FC<AssessmentHubViewProps> = ({
       {subTab === 'practice' ? (
         <PracticeView
           initialChapterId={initialChapterId}
+          practiceIdentity={JSON.stringify([studentInfo.studentDocId, studentInfo.studentId,
+            studentInfo.className, studentInfo.studentId ? null : studentInfo.fullName, studentInfo.isGuest])}
           studentClass={studentInfo.className}
           onGoToExamGenerator={() => setSubTab('exam')}
           onOpenHandbook={handleOpenHandbook}

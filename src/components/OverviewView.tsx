@@ -1,3 +1,4 @@
+import { MathView } from './MathView';
 import React, { useMemo, useState, useEffect } from 'react';
 import { TOAN_10_CHAPTERS } from '../data/toan10Curriculum';
 import { ExamSubmission, StudentInfo } from '../types/math';
@@ -142,7 +143,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   return (
     <div className="space-y-8">
       {/* Editorial LMS Hero */}
-      <section className="rounded-3xl bg-white border border-slate-200/90 shadow-xs overflow-hidden">
+      <section className="rounded-3xl bg-linear-to-br from-sky-50 via-white to-teal-50 border border-sky-100 shadow-sm overflow-hidden">
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           {/* Left Narrative & Actions Column */}
           <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-6">
@@ -165,13 +166,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </div>
 
               <h1 className="text-2xl sm:text-3xl lg:text-[2.15rem] font-extrabold text-slate-950 tracking-tight leading-[1.18] [text-wrap:balance]">
-                Hệ Thống Học Tập &amp; Ôn Luyện Toán 10
+                Toán 10 <span className="text-blue-700">· Học và ôn luyện</span>
               </h1>
 
               <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed max-w-2xl">
-                Lộ trình học tập trực tuyến chuẩn chương trình GDPT 2018: học lý thuyết gắn liền bài
-                tập SGK ngay trong từng bài học, tự luyện trắc nghiệm chấm điểm tức thì, kiểm tra
-                năng lực và giải đáp mọi thắc mắc trực tiếp với Trợ lý AI.
+                Chọn một bài để xem lý thuyết, thử giải bài tập SGK rồi tự kiểm tra.
+                Khi gặp khó, em có thể mở gợi ý hoặc hỏi trợ lý AI.
               </p>
             </div>
 
@@ -545,7 +545,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <h2 className="text-lg sm:text-xl font-extrabold text-slate-950 tracking-tight">
-              Lộ trình Chương trình Toán 10
+              Học theo chương
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
               Chọn trực tiếp một chương để xem Lý thuyết trọng tâm hoặc mở ngay phần Bài tập SGK.
@@ -577,7 +577,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   return (
                     <div
                       key={chapter.id}
-                      className="rounded-2xl bg-white border border-slate-200 hover:border-blue-300 p-4 sm:p-5 transition flex flex-col justify-between gap-4"
+                      className={`min-w-0 rounded-2xl border border-t-4 border-slate-200 p-4 sm:p-5 transition-shadow hover:shadow-md flex flex-col justify-between gap-4 bg-linear-to-b to-white to-50% ${
+                        group.id === 'hk1' ? 'border-t-blue-600 from-blue-50' :
+                        group.id === 'hk2' ? 'border-t-teal-600 from-teal-50' : 'border-t-amber-500 from-amber-50'
+                      }` }
                     >
                       <div className="space-y-1.5">
                         <div className="text-[11px] font-bold text-blue-700 tabular-nums">
@@ -588,13 +591,24 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                           </span>
                         </div>
 
-                        <h4 className="text-sm font-extrabold text-slate-900 leading-snug">
+                        <h4 className="text-base font-extrabold text-slate-900 leading-snug">
                           {chapter.title}
                         </h4>
 
-                        <p className="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                          {chapter.description}
+                        <p className="text-sm text-slate-700 leading-relaxed">
+                          <MathView text={chapter.description} />
                         </p>
+                        {chapter.id === 'chuong-4' && (
+                          <details className="mt-3 rounded-xl bg-blue-50 p-3 text-sm text-blue-950">
+                            <summary className="font-bold cursor-pointer">Thử sức · Hai vectơ có vuông góc?</summary>
+                            <p className="mt-2"><MathView text={String.raw`Cho $\vec u=(3;4)$ và $\vec v=(-4;3)$. Hãy tính tích vô hướng trước khi xem đáp án.`} /></p>
+                            <details className="mt-2">
+                              <summary className="cursor-pointer text-blue-800 font-semibold">Xem cách giải</summary>
+                              <MathView math={String.raw`\vec u\cdot\vec v=3(-4)+4(3)=0`} block />
+                              Hai vectơ khác vectơ-không và có tích vô hướng bằng 0 nên chúng vuông góc.
+                            </details>
+                          </details>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2 pt-2 border-t border-slate-100">

@@ -2,6 +2,22 @@ import React, { useMemo } from 'react';
 import katex from 'katex';
 import type { QuestionImage } from '../types/math';
 
+// Bound the cache: repeated questions and clock ticks reuse typeset markup.
+const formulas = new Map<string, string>();
+function typeset(source: string, display: boolean) {
+  const key = (display ? 'D' : 'I') + source;
+  const cached = formulas.get(key);
+  if (cached !== undefined) return cached;
+  const html = katex.renderToString(source, {
+    displayMode: display, strict: false, throwOnError: false, trust: false,
+  });
+  if (html.length <= 32000) {
+    if (formulas.size >= 240) formulas.delete(formulas.keys().next().value!);
+    formulas.set(key, html);
+  }
+  return html;
+}
+
 interface MathViewProps {
   math?: string;
   text?: string;
@@ -257,11 +273,7 @@ const InlineTokensRenderer: React.FC<{ tokens: MathToken[]; images?: QuestionIma
 
       const isBlock = token.type === 'block-math';
       try {
-        const html = katex.renderToString(token.content, {
-          displayMode: isBlock,
-          throwOnError: false,
-          strict: false,
-        });
+        const html = typeset(token.content, isBlock);
 
         const containerClass = isBlock
           ? 'katex-block block text-center my-2.5 max-w-full overflow-x-auto py-1 px-2'
@@ -296,13 +308,13 @@ const InlineTokensRenderer: React.FC<{ tokens: MathToken[]; images?: QuestionIma
  * preserves inline alignment for \begin{cases} systems, and lays out compact a), b), c), d)
  * sub-items in a clean responsive two-column grid.
  */
-export const MathView: React.FC<MathViewProps> = ({
+export const MathView = React.memo(function MathView({
   math,
   text,
   block = false,
   className = '',
   images,
-}) => {
+}: MathViewProps) {
   const subItemLayout = useMemo(() => {
     if (math || !text) return null;
     return extractCompactSubItemLayout(text);
@@ -313,6 +325,16 @@ export const MathView: React.FC<MathViewProps> = ({
     return tokenizeMathText(text);
   }, [math, text, subItemLayout]);
 
+  // Split only paired bold markers that surround math; leave formulas intact.
+  if (!math && text && !subItemLayout && /\*\*[^*\n]*\$[^*\n]*\*\*/.test(text) &&
+      !tokens.some(t => t.type !== 'text' && t.content.includes('**'))) {
+    return <span className={`max-w-full leading-relaxed break-words ${className}`}>
+      {text.split(/(\*\*[^*\n]*\$[^*\n]*\*\*)/g).map((part, i) => i % 2
+        ? <strong key={i}><InlineTokensRenderer tokens={tokenizeMathText(part.slice(2,-2))} images={images} /></strong>
+        : <InlineTokensRenderer key={i} tokens={tokenizeMathText(part)} images={images} />)}
+    </span>;
+  }
+
   // Direct formula rendering
   if (math) {
     const isBlock =
@@ -322,11 +344,7 @@ export const MathView: React.FC<MathViewProps> = ({
       math.includes('\\begin{matrix}') ||
       math.includes('\\sum');
     try {
-      const html = katex.renderToString(math, {
-        displayMode: isBlock,
-        throwOnError: false,
-        strict: false,
-      });
+      const html = typeset(math, isBlock);
       return isBlock ? (
         <span
           className={`katex-block block text-center my-2.5 px-2 overflow-x-auto max-w-full ${className}`}
@@ -393,4 +411,4 @@ export const MathView: React.FC<MathViewProps> = ({
       <InlineTokensRenderer tokens={tokens} images={images} />
     </span>
   );
-};
+});

@@ -272,18 +272,29 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
     }
   }, [forceAutoSubmit]);
 
+  const questionPanel = useRef<HTMLDivElement>(null);
+  const hiddenVisit = useRef(false);
+  React.useLayoutEffect(() => {
+    const panel = questionPanel.current;
+    if (!panel) return;
+    panel.scrollTop = 0;
+    const current = panel.querySelector<HTMLButtonElement>('button[aria-current="step"]');
+    if (current && current.offsetWidth) current.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [currentIndex]);
+
   // Record a violation
   const triggerViolation = (reason: string) => {
     if (!antiCheatEnabled || isLocked || hasSubmittedRef.current) return;
 
-    const newCount = violationCount + 1;
+    const newCount = ++violationCountRef.current;
     const log: ViolationLog = {
       timestamp: new Date().toLocaleTimeString('vi-VN'),
       reason,
     };
 
     setViolationCount(newCount);
-    setViolationLogs((prev) => [...prev, log]);
+    violationLogsRef.current = [...violationLogsRef.current, log];
+    setViolationLogs(violationLogsRef.current);
 
     if (newCount > config.maxViolations) {
       setIsLocked(true);
@@ -293,29 +304,26 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
         'locked',
         `Tự động khóa bài: Vượt quá ${config.maxViolations} lần vi phạm quy chế thi!`,
         newCount,
-        [...violationLogs, log]
+        violationLogsRef.current
       );
     } else {
       setWarningMessage(
-        `CẢNH BÁO GIAN LẬN: ${reason}\n\nLần vi phạm: ${newCount}/${config.maxViolations}.\nNếu tiếp tục rời màn hình hoặc chuyển tab, bài thi sẽ bị TỰ ĐỘNG KHÓA và gửi báo cáo về ${teacherLabel}!`
+        `LƯU Ý PHÒNG THI: ${reason}\n\nLần vi phạm: ${newCount}/${config.maxViolations}.\nNếu tiếp tục rời màn hình hoặc chuyển tab, bài thi sẽ bị TỰ ĐỘNG KHÓA và gửi báo cáo về ${teacherLabel}!`
       );
       setShowWarningModal(true);
     }
   };
 
-  // Anti-Cheat Event Listeners: Tab Switch / Blur / Visibility / ContextMenu
+  // Anti-Cheat Event Listeners: Page Visibility / ContextMenu
   useEffect(() => {
     if (!antiCheatEnabled || isLocked) return;
 
     const handleVisibilityChange = () => {
-      if (document.hidden) {
-        triggerViolation('Rời khỏi tab bài thi hoặc chuyển sang ứng dụng khác');
-      }
-    };
-
-    const handleWindowBlur = () => {
-      // Trigger when user clicks away or alt-tabs
-      triggerViolation('Mất tiêu điểm cửa sổ làm bài thi (Click ra ngoài hoặc Alt+Tab)');
+      // Window focus can move to a keyboard or browser control without hiding the exam.
+      if (!document.hidden) { hiddenVisit.current = false; return; }
+      if (hiddenVisit.current) return;
+      hiddenVisit.current = true;
+      triggerViolation('Trang làm bài đã bị ẩn');
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -339,14 +347,12 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('blur', handleWindowBlur);
     window.addEventListener('keydown', handleKeyDown);
     window.addEventListener('contextmenu', handleContextMenu);
     window.addEventListener('copy', handleCopy);
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('blur', handleWindowBlur);
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('contextmenu', handleContextMenu);
       window.removeEventListener('copy', handleCopy);
@@ -642,13 +648,13 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
           <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-400 leading-relaxed">
             <span className="font-semibold text-slate-200 block">Quy chế phòng thi:</span>
             {antiCheatEnabled
-              ? `Giữ toàn màn hình, không mở tab khác. Mọi thao tác rời màn hình đều được ghi nhật ký và báo về ${teacherLabel}.`
+              ? `Giữ toàn màn hình, không mở tab khác. Khi trang thi bị ẩn, hệ thống ghi nhật ký và báo về ${teacherLabel}.`
               : `Bài kiểm tra mở do ${teacherLabel} tổ chức. Vui lòng hoàn thành và nộp bài trước khi hết giờ.`}
           </div>
         </div>
 
         {/* Center: Current Question Area */}
-        <div className="flex-1 bg-slate-900 flex flex-col overflow-y-auto p-3 sm:p-8">
+        <div ref={questionPanel} className="flex-1 min-w-0 bg-slate-900 flex flex-col overflow-y-auto p-3 sm:p-8">
           {/* Mobile Horizontal Questions Bar */}
           <div className="md:hidden flex items-center gap-1.5 pb-3 overflow-x-auto border-b border-slate-800 mb-3 shrink-0">
             {examSections.map((sec) => (
@@ -671,6 +677,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
                   return (
                     <button
                       key={q.id}
+                      aria-current={isCurrent ? "step" : undefined}
                       onClick={() => setCurrentIndex(globalIndex)}
                       className={`w-8 h-8 rounded-lg shrink-0 text-xs font-bold transition flex items-center justify-center cursor-pointer ${
                         isCurrent
@@ -689,7 +696,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
           </div>
 
           {currentQ ? (
-            <div className="max-w-3xl mx-auto w-full space-y-5">
+            <div key={currentIndex} className="max-w-3xl mx-auto w-full space-y-5">
               {/* Standardized MoET Part Header */}
               {(() => {
                 const secMeta = sectionMetaByIndex.get(currentIndex);
@@ -745,7 +752,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
               </div>
 
               {/* Question Prompt */}
-              <div className="text-xs sm:text-base text-white font-medium leading-relaxed bg-slate-950/70 p-4 sm:p-5 rounded-2xl border border-slate-800 max-w-full overflow-x-auto">
+              <div className="text-[15px] sm:text-base text-white font-medium leading-relaxed bg-slate-950/70 p-4 sm:p-5 rounded-2xl border border-slate-800 max-w-full overflow-x-auto">
                 <MathView text={currentQ.prompt} images={currentQ.images} />
                 <QuestionImagesBlock question={currentQ} className="mt-3" />
               </div>
@@ -766,7 +773,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
                           key={optIdx}
                           type="button"
                           onClick={() => handleSelectMCQ(currentQ.id, optIdx)}
-                          className={`p-3.5 sm:p-4 rounded-xl border text-left text-xs sm:text-sm font-medium transition flex items-center justify-between gap-3 cursor-pointer ${
+                          className={`p-3.5 sm:p-4 rounded-xl border text-left text-[15px] sm:text-base font-medium transition flex items-center justify-between gap-3 cursor-pointer ${
                             isSelected
                               ? 'bg-blue-600 text-white border-blue-500 shadow-lg ring-2 ring-blue-400/30'
                               : 'bg-slate-950/50 border-slate-800 text-slate-200 hover:bg-slate-800/60'
@@ -806,7 +813,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
                           key={stmt.id}
                           className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                         >
-                          <div className="flex items-start gap-2.5 max-w-xl text-xs sm:text-sm text-slate-200">
+                          <div className="flex items-start gap-2.5 max-w-xl min-w-0 text-[15px] sm:text-base text-slate-200">
                             <span className="font-bold text-amber-400 shrink-0">{letter})</span>
                             <MathView text={stmt.statement} images={currentQ.images} />
                           </div>
@@ -852,7 +859,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
                     value={answers[currentQ.id]?.shortAnswerText || ''}
                     onChange={(e) => handleUpdateShort(currentQ.id, e.target.value)}
                     placeholder="Nhập giá trị số (ví dụ: 12 hoặc -3/4 hoặc 5.5)..."
-                    className="w-full max-w-md px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full max-w-md px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono text-base focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   />
                   <p className="text-[11px] text-slate-400">
                     💡 Chỉ nhập số hoặc phân số tối giản (vd: 720, 6, 40).
@@ -871,7 +878,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
                     value={answers[currentQ.id]?.essayAnswerText || ''}
                     onChange={(e) => handleUpdateEssay(currentQ.id, e.target.value)}
                     placeholder="Trình bày lời giải tự luận của bạn tại đây..."
-                    className="w-full p-4 bg-slate-950 border border-slate-700 rounded-xl text-white text-xs sm:text-sm leading-relaxed focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                    className="w-full p-4 bg-slate-950 border border-slate-700 rounded-xl text-white text-base leading-relaxed focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   />
                   <p className="text-[11px] text-slate-400">
                     Bài làm tự luận của bạn sẽ được ghi nhận và tổng hợp điểm sau khi nộp bài.
@@ -918,10 +925,10 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
       {showWarningModal && (
         <div className="fixed inset-0 z-60 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
           <div className="bg-slate-900 border-2 border-rose-500 rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl text-center space-y-4">
-            <div className="w-14 h-14 bg-rose-500/20 border border-rose-500 rounded-2xl flex items-center justify-center mx-auto text-rose-500 animate-bounce">
+            <div className="w-14 h-14 bg-rose-500/20 border border-rose-500 rounded-2xl flex items-center justify-center mx-auto text-rose-500">
               <ShieldAlert className="w-8 h-8" />
             </div>
-            <h3 className="text-lg font-black text-rose-400">CẢNH BÁO VI PHẠM QUY CHẾ THI</h3>
+            <h3 className="text-lg font-black text-rose-400">LƯU Ý KHI LÀM BÀI</h3>
             <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-line text-left bg-slate-950 p-4 rounded-xl border border-slate-800">
               {warningMessage}
             </p>
@@ -930,7 +937,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
               onClick={() => setShowWarningModal(false)}
               className="w-full py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs rounded-xl shadow-lg transition"
             >
-              Tôi Đã Hiểu Và Cam Kết Không Chuyển Tab Nữa
+              Đã hiểu, tiếp tục làm bài
             </button>
           </div>
         </div>

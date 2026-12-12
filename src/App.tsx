@@ -30,18 +30,21 @@ import { useDraftGuard } from './contexts/DraftGuardContext';
 import { Navbar, ActiveTab } from './components/Navbar';
 import { StudentModal } from './components/StudentModal';
 import { OverviewView } from './components/OverviewView';
-import { TheoryView } from './components/TheoryView';
-import { AssessmentHubView, AssessmentSubTab } from './components/AssessmentHubView';
+const TheoryView = React.lazy(() => import('./components/TheoryView').then(m => ({default: m.TheoryView})));
+import type { AssessmentSubTab } from './components/AssessmentHubView';
+const AssessmentHubView = React.lazy(() => import('./components/AssessmentHubView').then(m => ({default: m.AssessmentHubView})));
 import { ExamRoom } from './components/ExamRoom';
-import { ExamResultView } from './components/ExamResultView';
-import { TeacherDashboard } from './components/TeacherDashboard';
-import { MathGameView } from './components/MathGameView';
+const ExamResultView = React.lazy(() => import('./components/ExamResultView').then(m => ({default: m.ExamResultView})));
+const TeacherDashboard = React.lazy(() => import('./components/TeacherDashboard').then(m => ({default: m.TeacherDashboard})));
+const MathGameView = React.lazy(() => import('./components/MathGameView').then(m => ({default: m.MathGameView})));
 import { FloatingAiTutor } from './components/FloatingAiTutor';
 import { ExternalAiPrompt } from './components/AiTutorView';
 import { TeacherLoginModal } from './components/TeacherLoginModal';
 import { Footer } from './components/Footer';
 import { SYSTEM_BRAND_NAME } from './utils/branding';
 import { recordAndGetVisitStats, VisitStats } from './utils/visitCounter';
+
+const waiting = <p role="status" className="p-6 text-center text-slate-600">Đang tải nội dung…</p>;
 
 export default function App() {
   const {
@@ -612,10 +615,12 @@ export default function App() {
   // Full-viewport 2D Game Shell
   if (activeTab === 'math_game') {
     return (
+      <React.Suspense fallback={waiting}>
       <MathGameView
         studentInfo={studentInfo}
         onExitGame={() => setActiveTab(lastNonGameTab)}
       />
+      </React.Suspense>
     );
   }
 
@@ -634,6 +639,7 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 pt-6 pb-10">
+        <React.Suspense fallback={waiting}>
         {activeSubmission ? (
           <ExamResultView
             submission={activeSubmission}
@@ -708,6 +714,7 @@ export default function App() {
             )}
           </>
         )}
+        </React.Suspense>
       </main>
 
       {/* Footer */}

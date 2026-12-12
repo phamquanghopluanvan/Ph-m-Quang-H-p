@@ -174,6 +174,16 @@ function polishTemmlOmml(rawOmml: string): string {
     '<m:acc><m:accPr><m:chr m:val="&#x0302;"/></m:accPr>$1</m:acc>'
   );
 
+  // Native stretching arrow for vectors; keep the expression as editable math.
+  out = out.replace(
+    /<m:groupChrPr><m:chr m:val="→" m:pos="top"\s*\/><\/m:groupChrPr>/g,
+    '<m:groupChrPr><m:chr m:val="→"/><m:pos m:val="top"/><m:vertJc m:val="bot"/></m:groupChrPr>'
+  );
+  out = out.replace(
+    /<m:limUpp><m:e>(<m:r><m:t[^>]*>[^<]+<\/m:t><\/m:r>)<\/m:e><m:lim><m:r><m:t[^>]*>→<\/m:t><\/m:r><\/m:lim><\/m:limUpp>/g,
+    '<m:acc><m:accPr><m:chr m:val="&#x20D7;"/></m:accPr><m:e>$1</m:e></m:acc>'
+  );
+
   // 2. Wrap fenced matrices (<m:r><m:t>{</m:t></m:r><m:m>...</m:m><m:r><m:t>}</m:t></m:r>)
   //    in Word's stretchy delimiter <m:d><m:dPr><m:begChr .../><m:endChr .../></m:dPr><m:e>...</m:e></m:d>
   const openFenceRegex = /<m:r><m:t(?:\s+[^>]*)?>([{\[(|])<\/m:t><\/m:r>(?=<m:m\b)/g;
