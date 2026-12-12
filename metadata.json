@@ -1,0 +1,8 @@
+{
+  "name": "Toán 10 KNTT - Thầy Phạm Quang Hợp",
+  "description": "Tự học Toán 10: Lý thuyết cốt lõi, bài tập SGK \u0026 SBT có lời giải chi tiết, luyện thi trắc nghiệm - tự luận thông minh chống gian lận và quản lý kết quả học sinh. Tác giả: Thầy Phạm Quang Hợp - THCS \u0026 THPT Bình Sơn, An Giang.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
