@@ -1,3 +1,4 @@
+import {agFigures} from '../data/agFigures';
 import React, { useMemo } from 'react';
 import katex from 'katex';
 import type { QuestionImage } from '../types/math';
@@ -203,6 +204,13 @@ const InlineTokensRenderer: React.FC<{ tokens: MathToken[]; images?: QuestionIma
     {tokens.map((token, idx) => {
       if (token.type === 'image') {
         const img = images?.find((item) => item.id === token.content);
+        if (/^ag26-\d{4}-\d{2}$/.test(token.content)) {
+          const src=img?.dataUrl || agFigures[token.content.slice(5)];
+          if(src) return <span key={idx} style={{display:'block',overflowX:'auto',margin:'10px auto',maxWidth:'100%'}}>
+            <img alt={img?.alt||'Hình minh họa'} loading="lazy" src={src} onClick={e=>{e.stopPropagation();const u=e.currentTarget;u.style.minWidth=u.style.minWidth?'':'550px'}}
+              style={{display:'block',margin:'0 auto',maxWidth:'100%',width:'auto',height:'auto',maxHeight:330,cursor:'zoom-in'}} />
+          </span>
+        }
         if (!img?.dataUrl) {
           return (
             <span
@@ -325,6 +333,16 @@ export const MathView = React.memo(function MathView({
     return tokenizeMathText(text);
   }, [math, text, subItemLayout]);
 
+  if (!math && text?.includes('\n|') && /^\|.+\|$/m.test(text)) {
+    const chunks=text.split(/((?:^\|.+\|(?:\n|$))+)/gm);
+    return <span className={className}>{chunks.map((v,i)=>i%2===0?
+      <InlineTokensRenderer key={i} tokens={tokenizeMathText(v)} images={images}/>:
+      <span key={i} style={{display:'block',maxWidth:'100%',overflowX:'auto',margin:'12px 0'}}>
+      <table style={{borderCollapse:'collapse',color:'#193554',fontSize:'0.94em'}}><tbody>
+      {v.trim().split('\n').map((row,r)=><tr key={r}>{row.slice(1,-1).split('|').map((cell,j)=>
+        <td key={j} style={{border:'1px solid #bdd0df',padding:'6px 10px',textAlign:j?'center':'left',background:r&&j?'white':'#edf6ff',fontWeight:r&&j?400:600}}>{cell}</td>)}</tr>)}
+      </tbody></table></span>)}</span>;
+  }
   // Split only paired bold markers that surround math; leave formulas intact.
   if (!math && text && !subItemLayout && /\*\*[^*\n]*\$[^*\n]*\*\*/.test(text) &&
       !tokens.some(t => t.type !== 'text' && t.content.includes('**'))) {

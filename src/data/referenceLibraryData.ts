@@ -48,7 +48,9 @@ export interface ReferenceLibraryDoc {
   };
 }
 
+import {agDocs} from './ag26';
 export const REFERENCE_LIBRARY_DOCS: ReferenceLibraryDoc[] = [
+  ...agDocs,
   // =========================================================================
   // 1. ĐỀ CƯƠNG ÔN TẬP GIỮA HỌC KÌ I (CHƯƠNG I, II, III)
   // =========================================================================

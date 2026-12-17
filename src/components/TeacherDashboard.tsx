@@ -1,3 +1,4 @@
+import { AnGiang26 } from './AnGiang26';
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { ExamConfig, ExamSubmission, GameScoreRecord, MixedExamRoomDraft, StudentInfo } from '../types/math';
 import { StorageService } from '../services/storageService';
@@ -647,7 +648,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     },
     {
       id: 'reference_library',
-      label: 'Đề cương & Đề tham khảo',
+      label: 'Kho đề thi & Đề cương',
       description: 'Tải PDF/Word & nạp vào kho',
       icon: BookMarked,
       countLabel: `${REFERENCE_LIBRARY_DOCS.length}`,
@@ -663,7 +664,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
       label: 'Ngân hàng câu hỏi',
       description: 'Nhập file & quản lý kho',
       icon: Database,
-      countLabel: `${customQuestions.length}`,
+      countLabel: `${customQuestions.length} riêng + 345 AG`,
     },
     {
       id: 'profile',
@@ -842,6 +843,8 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
             />
           )}
 
+          {activeTool==='reference_library' && <AnGiang26 teacher/>}
+          {activeTool==='question_bank' && <AnGiang26 bank teacher/>}
           {activeTool === 'reference_library' && (
             <ReferenceLibraryPanel
               onPushToOnlineRoom={(draft) => {

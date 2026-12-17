@@ -139,7 +139,7 @@ export const ExamResultView: React.FC<ExamResultViewProps> = ({
 
   const filteredReviewItems = useMemo(() => {
     if (reviewFilter === 'correct') return reviewItems.filter((item) => item.isFull);
-    if (reviewFilter === 'wrong') return reviewItems.filter((item) => !item.isFull);
+    if (reviewFilter === 'wrong') return reviewItems.filter((item) => !item.isFull && !(item.q.type==='essay'&&item.q.id.startsWith('ag26-')));
     if (reviewFilter === 'unanswered') return reviewItems.filter((item) => !item.answered);
     return reviewItems;
   }, [reviewItems, reviewFilter]);
@@ -149,7 +149,7 @@ export const ExamResultView: React.FC<ExamResultViewProps> = ({
     const correct = reviewItems.filter((i) => i.isFull).length;
     const partial = reviewItems.filter((i) => i.isPartial).length;
     const unanswered = reviewItems.filter((i) => !i.answered).length;
-    return { total, correct, partial, wrong: total - correct, unanswered };
+    return { total, correct, partial, wrong: reviewItems.filter(item=>!item.isFull && !(item.q.type==='essay'&&item.q.id.startsWith('ag26-'))).length, unanswered };
   }, [reviewItems]);
 
   return (
@@ -175,7 +175,7 @@ export const ExamResultView: React.FC<ExamResultViewProps> = ({
           </div>
           <div className="mt-2">
             <span className={`inline-block px-4 py-1 rounded-full text-xs font-extrabold border ${rank.color}`}>
-              Xếp loại: {rank.label}
+              {submission.questionsSnapshot.some(q=>q.id.startsWith('ag26-')&&q.type==='essay')?'Điểm tạm tính · Tự luận chờ giáo viên chấm':'Xếp loại: '+rank.label}
             </span>
           </div>
         </div>
@@ -401,7 +401,7 @@ export const ExamResultView: React.FC<ExamResultViewProps> = ({
                 >
                   <div className="text-[11px] font-bold text-slate-500">{part.label}</div>
                   <div className="text-base font-black text-blue-700 mt-0.5">
-                    {formatScore(part.earned)}
+                    {part.label.includes('Tự luận')&&part.count&&submission.questionsSnapshot.some(q=>q.id.startsWith('ag26-')&&q.type==='essay')?'Chờ chấm':formatScore(part.earned)}
                     <span className="text-xs text-slate-400 font-semibold">
                       /{formatScore(part.max)} đ
                     </span>
@@ -481,13 +481,13 @@ export const ExamResultView: React.FC<ExamResultViewProps> = ({
                       <span
                         className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl border text-xs font-extrabold ${badgeClass}`}
                       >
-                        {isFull ? (
+                        {q.type==='essay'&&q.id.startsWith('ag26-')?null:isFull ? (
                           <CheckCircle2 className="w-3.5 h-3.5" />
                         ) : (
                           <XCircle className="w-3.5 h-3.5" />
                         )}
                         <span>
-                          {formatScore(qScore.earned)}/{formatScore(qScore.max)} điểm
+                          {q.type==='essay'&&q.id.startsWith('ag26-')?'Chờ chấm':formatScore(qScore.earned)+'/'+formatScore(qScore.max)+' điểm'}
                         </span>
                       </span>
                     </div>

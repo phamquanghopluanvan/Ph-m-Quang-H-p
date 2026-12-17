@@ -294,7 +294,7 @@ export function gradeExamSubmission(params: {
                 : correctCount === 1
                   ? 0.1
                   : 0;
-        qEarned = ratio * qMax;
+        qEarned = (/^ag26-(0102|0402|0704)-/.test(q.id) ? correctCount/4 : ratio) * qMax;
       }
       tfMax += qMax;
       tfEarned += qEarned;
@@ -322,9 +322,9 @@ export function gradeExamSubmission(params: {
 
     // Part IV: Essay
     if (q.type === 'essay') {
-      const qMax = config.essayPoints;
+      const qMax = q.id.startsWith('ag26-') && examQuestions.every(v=>v.id.slice(0,10)===q.id.slice(0,10)) && examQuestions.length===17+config.essayCount && Math.abs(config.essayPoints*config.essayCount-3)<0.0001 ? q.defaultPoints : config.essayPoints;
       const studentText = (ans?.essayAnswerText || '').trim();
-      const qEarned = studentText.length > 20 ? qMax * 0.8 : 0;
+      const qEarned = !q.id.startsWith('ag26-') && studentText.length > 20 ? qMax * 0.8 : 0;
       essayMax += qMax;
       essayEarned += qEarned;
       questionScores[q.id] = {
@@ -342,6 +342,7 @@ export function gradeExamSubmission(params: {
   let wrongCount = 0;
   examQuestions.forEach((q) => {
     const qs = questionScores[q.id];
+    if(q.type==='essay' && q.id.startsWith('ag26-')) return;
     const ans = answers[q.id];
     if (!qs) {
       wrongCount += 1;

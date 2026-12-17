@@ -790,6 +790,21 @@ function parseRichLineToChildren(
 /**
  * Splits multi-line text (containing \n) into one or more clean Paragraphs, optionally with a bold prefix on the first line.
  */
+function examPromptBlocks(text:string, opts:Parameters<typeof buildRichParagraphs>[1]={}):(Paragraph|Table)[]{
+  if(!text?.includes('\n|'))return buildRichParagraphs(text,opts);
+  const result:(Paragraph|Table)[]=[];
+  text.split(/((?:^\|.+\|(?:\n|$))+)/gm).forEach((piece,i)=>{
+    if(!piece.trim())return;
+    if(i%2===0) result.push(...buildRichParagraphs(piece.trim(),{...opts,prefixRuns:i?undefined:opts.prefixRuns}));
+    else result.push(new Table({width:{size:100,type:WidthType.PERCENTAGE},borders:THIN_GRID_BORDERS,
+      rows:piece.trim().split('\n').map((line,r)=>new TableRow({cantSplit:true,children:line.slice(1,-1).split('|').map((value,j)=>new TableCell({
+        shading:{fill:r&&j?'FFFFFF':'EFF6FF'},children:[new Paragraph({alignment:AlignmentType.CENTER,spacing:{before:60,after:60},children:[new TextRun({text:value,font:FONT_FAMILY,size:22,bold:!r||!j})]})]
+      }))}))
+    }));
+  });
+  return result;
+}
+
 function buildRichParagraphs(
   text: string,
   options: {
@@ -1251,7 +1266,7 @@ function buildExamPaperWordChildren(
     mcqList.forEach((q, idx) => {
       const ommlMap = q.preservedOmmlMap;
       children.push(
-        ...buildRichParagraphs(q.prompt, {
+        ...examPromptBlocks(q.prompt, {
           prefixRuns: [
             new TextRun({
               text: `Câu ${idx + 1}. `,
@@ -1351,7 +1366,7 @@ function buildExamPaperWordChildren(
     tfList.forEach((q, idx) => {
       const ommlMap = q.preservedOmmlMap;
       children.push(
-        ...buildRichParagraphs(q.prompt, {
+        ...examPromptBlocks(q.prompt, {
           prefixRuns: [
             new TextRun({
               text: `Câu ${idx + 1}. `,
@@ -1522,7 +1537,7 @@ function buildExamPaperWordChildren(
 
     shortList.forEach((q, idx) => {
       children.push(
-        ...buildRichParagraphs(q.prompt, {
+        ...examPromptBlocks(q.prompt, {
           prefixRuns: [
             new TextRun({
               text: `Câu ${idx + 1}. `,
@@ -1588,7 +1603,7 @@ function buildExamPaperWordChildren(
 
     essayList.forEach((q, idx) => {
       children.push(
-        ...buildRichParagraphs(q.prompt, {
+        ...examPromptBlocks(q.prompt, {
           prefixRuns: [
             new TextRun({
               text: `Câu ${idx + 1} (${formatScore(config.essayPoints)} điểm). `,
@@ -3238,7 +3253,7 @@ export async function exportExamResultToWord(
 
       // Question prompt
       children.push(
-        ...buildRichParagraphs(q.prompt, { spacingAfter: 60, keepNext: true, imageMap, ommlMap: q.preservedOmmlMap }),
+        ...examPromptBlocks(q.prompt, { spacingAfter: 60, keepNext: true, imageMap, ommlMap: q.preservedOmmlMap }),
         ...buildStandaloneImageParagraphs(q, imageMap)
       );
 
@@ -3752,7 +3767,7 @@ export async function exportStudyGuideToWord(
     guide.mcqQuestions.forEach((q, idx) => {
       const ommlMap = q.preservedOmmlMap;
       children.push(
-        ...buildRichParagraphs(q.prompt, {
+        ...examPromptBlocks(q.prompt, {
           prefixRuns: [new TextRun({ text: `Câu ${idx + 1}. `, font: FONT_FAMILY, size: BASE_SIZE, bold: true })],
           spacingBefore: 80,
           spacingAfter: 40,
@@ -3821,7 +3836,7 @@ export async function exportStudyGuideToWord(
     guide.tfQuestions.forEach((q, idx) => {
       const ommlMap = q.preservedOmmlMap;
       children.push(
-        ...buildRichParagraphs(q.prompt, {
+        ...examPromptBlocks(q.prompt, {
           prefixRuns: [new TextRun({ text: `Câu ${idx + 1}. `, font: FONT_FAMILY, size: BASE_SIZE, bold: true })],
           spacingBefore: 80,
           spacingAfter: 40,
@@ -3875,7 +3890,7 @@ export async function exportStudyGuideToWord(
     guide.shortQuestions.forEach((q, idx) => {
       const ommlMap = q.preservedOmmlMap;
       children.push(
-        ...buildRichParagraphs(q.prompt, {
+        ...examPromptBlocks(q.prompt, {
           prefixRuns: [new TextRun({ text: `Câu ${idx + 1}. `, font: FONT_FAMILY, size: BASE_SIZE, bold: true })],
           spacingBefore: 80,
           spacingAfter: 40,
@@ -3919,7 +3934,7 @@ export async function exportStudyGuideToWord(
     guide.essayQuestions.forEach((q, idx) => {
       const ommlMap = q.preservedOmmlMap;
       children.push(
-        ...buildRichParagraphs(q.prompt, {
+        ...examPromptBlocks(q.prompt, {
           prefixRuns: [new TextRun({ text: `Câu ${idx + 1}. `, font: FONT_FAMILY, size: BASE_SIZE, bold: true })],
           spacingBefore: 80,
           spacingAfter: 50,
@@ -4156,7 +4171,7 @@ export async function buildMixedExamSetDocxBlob(
       mcqList.forEach((q, idx) => {
         const ommlMap = q.preservedOmmlMap;
         children.push(
-          ...buildRichParagraphs(q.prompt, {
+          ...examPromptBlocks(q.prompt, {
             prefixRuns: [new TextRun({ text: `Câu ${idx + 1}. `, font: FONT_FAMILY, size: BASE_SIZE, bold: true })],
             spacingBefore: 80,
             spacingAfter: 40,
@@ -4208,7 +4223,7 @@ export async function buildMixedExamSetDocxBlob(
       tfList.forEach((q, idx) => {
         const ommlMap = q.preservedOmmlMap;
         children.push(
-          ...buildRichParagraphs(q.prompt, {
+          ...examPromptBlocks(q.prompt, {
             prefixRuns: [new TextRun({ text: `Câu ${idx + 1}. `, font: FONT_FAMILY, size: BASE_SIZE, bold: true })],
             spacingBefore: 80,
             spacingAfter: 50,
@@ -4264,7 +4279,7 @@ export async function buildMixedExamSetDocxBlob(
       );
       shortList.forEach((q, idx) => {
         children.push(
-          ...buildRichParagraphs(q.prompt, {
+          ...examPromptBlocks(q.prompt, {
             prefixRuns: [new TextRun({ text: `Câu ${idx + 1}. `, font: FONT_FAMILY, size: BASE_SIZE, bold: true })],
             spacingBefore: 80,
             spacingAfter: 40,
@@ -4297,7 +4312,7 @@ export async function buildMixedExamSetDocxBlob(
       );
       essayList.forEach((q, idx) => {
         children.push(
-          ...buildRichParagraphs(q.prompt, {
+          ...examPromptBlocks(q.prompt, {
             prefixRuns: [new TextRun({ text: `Câu ${idx + 1} (${formatScore(config.essayPoints)} điểm). `, font: FONT_FAMILY, size: BASE_SIZE, bold: true })],
             spacingBefore: 80,
             spacingAfter: 100,

@@ -13,7 +13,9 @@ import { EXTENDED_BANK_HK2 } from './extendedBankHK2';
 import { HK1_EXAM_BANK_C123 } from './hk1ExamBankC123';
 import { HK1_EXAM_BANK_C4 } from './hk1ExamBankC4';
 
+import {agQuestions} from './ag26';
 export const QUESTION_BANK: Question[] = [
+  ...agQuestions,
   // ==========================================
   // PHẦN I: TRẮC NGHIỆM NHIỀU LỰA CHỌN (MCQ)
   // ==========================================

@@ -1,3 +1,4 @@
+import { AnGiang26 } from './AnGiang26';
 import React, { useState, useEffect } from 'react';
 import {
   ExamConfig,
@@ -123,6 +124,7 @@ export const AssessmentHubView: React.FC<AssessmentHubViewProps> = ({
       </div>
 
       {/* Active Sub-View */}
+      {subTab === 'exam' && <AnGiang26 start={onStartExam}/>}
       {subTab === 'practice' ? (
         <PracticeView
           initialChapterId={initialChapterId}
