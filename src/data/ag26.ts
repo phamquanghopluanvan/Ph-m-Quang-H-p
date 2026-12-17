@@ -1,6 +1,2439 @@
 import type { Question, ExamConfig } from '../types/math';
 import type { ReferenceLibraryDoc } from './referenceLibraryData';
 import {agFigures} from './agFigures';
+export const lesson82=[
+ "Mệnh đề toán học",
+ "Tập hợp và các phép toán",
+ "Bất phương trình bậc nhất hai ẩn",
+ "Hệ bất phương trình bậc nhất hai ẩn",
+ "Giá trị lượng giác",
+ "Hệ thức lượng trong tam giác",
+ "Các khái niệm mở đầu về vectơ",
+ "Tổng và hiệu hai vectơ",
+ "Tích của vectơ với một số",
+ "Vectơ trong mặt phẳng tọa độ",
+ "Tích vô hướng",
+ "Số gần đúng và sai số",
+ "Xu thế trung tâm",
+ "Độ phân tán"
+];
+export const notes82: Record<string,[number,string,'NB'|'TH'|'VD',string,string]>={
+ "0101-01": [
+  1,
+  "Nhận diện mệnh đề",
+  "NB",
+  "Gợi ý",
+  "Câu ``Tổng ba góc trong một tam giác bằng $180^{\\circ}$'' là một khẳng định có tính đúng về mặt toán học nên là mệnh đề toán học. Các câu còn lại lần lượt là câu cầu khiến, câu hỏi và mệnh đề chứa biến nên không phải mệnh đề toán học."
+ ],
+ "0101-02": [
+  1,
+  "Phủ định và lượng từ",
+  "NB",
+  "Gợi ý",
+  "Đổi mọi thành tồn tại, phủ định > bằng ≤. Chỉ cần một phản ví dụ. Áp dụng ở đây, ta được $\\exists x\\in\\mathbb R,\\ x^2+2x+3\\le0$."
+ ],
+ "0101-03": [
+  2,
+  "Biểu diễn tập hợp",
+  "NB",
+  "Gợi ý",
+  "Theo định nghĩa các tập con thường dùng của $ℝ$, tập hợp $\\{x∈ℝ| -3<x≤ 5\\}$ được viết là nửa khoảng $(-3;5]$."
+ ],
+ "0101-04": [
+  3,
+  "Thử cặp nghiệm",
+  "NB",
+  "Gợi ý",
+  "Thay tọa độ điểm $(-1;1)$ vào vế trái bất phương trình, ta được $2⋅(-1)-3⋅ 1+1=-4≤ 0$ (đúng).\nVậy $(-1;1)$ là một nghiệm của bất phương trình đã cho."
+ ],
+ "0101-05": [
+  3,
+  "Miền nghiệm trên mặt phẳng",
+  "TH",
+  "Gợi ý",
+  "Đường thẳng $d$ đi qua hai điểm $(2;0)$ và $(0;4)$ nên có phương trình $\\frac{x}{2}+\\frac{y}{4}=1 ⇔ 2x+y=4$.\nMiền không bị gạch chéo chứa gốc tọa độ $O(0;0)$ và lấy cả bờ $d$. Thay $(0;0)$ vào $2x+y$, ta có $2⋅ 0+0=0≤ 4$.\nVậy bất phương trình cần tìm là $2x+y≤ 4$."
+ ],
+ "0101-06": [
+  4,
+  "Nghiệm của hệ",
+  "TH",
+  "Gợi ý",
+  "Thay tọa độ điểm $(0;2)$ vào hệ bất phương trình, ta được $\\left\\{\\begin{matrix}0+2⋅ 2-3=1>0 (đúng)\\\\2⋅ 0-2+1=-1≤ 0 (đúng).\\end{matrix}\\right.$\nVậy điểm $(0;2)$ thuộc miền nghiệm của hệ bất phương trình đã cho."
+ ],
+ "0101-07": [
+  5,
+  "Góc đặc biệt và góc bù",
+  "NB",
+  "Gợi ý",
+  "Theo mối liên hệ lượng giác giữa hai góc bù nhau, ta có $\\cos 120^{\\circ}=-\\cos 60^{\\circ}=-\\frac{1}{2}$."
+ ],
+ "0101-08": [
+  5,
+  "Biến đổi lượng giác",
+  "TH",
+  "Gợi ý",
+  "Vì $\\tan α=2$ nên $\\cos α≠ 0$. Chia cả tử và mẫu của $P$ cho $\\cos α$, ta được\n$P=\\frac{3\\tan α-1}{\\tan α+1}=\\frac{3⋅ 2-1}{2+1}=\\frac{5}{3}.$"
+ ],
+ "0101-09": [
+  8,
+  "Cộng và trừ vectơ",
+  "NB",
+  "Gợi ý",
+  "Theo quy tắc ba điểm đối với phép cộng vectơ, ta có $\\overrightarrow{AB}+\\overrightarrow{BC}=\\overrightarrow{AC}$."
+ ],
+ "0101-10": [
+  8,
+  "Độ dài tổng vectơ",
+  "TH",
+  "Gợi ý",
+  "Gọi $M$ là trung điểm của cạnh $BC$. Khi đó $\\overrightarrow{AB}+\\overrightarrow{AC}=2\\overrightarrow{AM}$.\nTrong tam giác đều $ABC$ cạnh $a$, đường cao $AM=\\frac{a\\sqrt{3}}{2}$.\nSuy ra $\\left|\\overrightarrow{AB}+\\overrightarrow{AC}\\right|=2AM=a\\sqrt{3}$."
+ ],
+ "0101-11": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "TH",
+  "Gợi ý",
+  "Tọa độ trọng tâm $G$ của tam giác $ABC$ là\n$\\left\\{\\begin{matrix}x_{G}=\\frac{1+3+(-1)}{3}=1\\\\y_{G}=\\frac{-2+5+3}{3}=2\\end{matrix}\\right. ⇒G(1;2).$"
+ ],
+ "0101-12": [
+  12,
+  "Quy tròn",
+  "NB",
+  "Gợi ý",
+  "Hàng lớn nhất của độ chính xác $d=50$ là hàng chục nên ta quy tròn số $a$ đến hàng trăm.\nVì chữ số hàng chục là $5≥ 5$ nên số quy tròn của $a$ là $23 500$."
+ ],
+ "0101-13": [
+  2,
+  "Phép toán tập hợp",
+  "TH",
+  "Gợi ý",
+  "Vì $A=[-2;4)$ là nửa khoảng nên $A=\\{x∈ℝ| -2≤x<4\\}$.\nBiểu diễn trên trục số, các phần tử thuộc cả $A$ và $B$ thỏa mãn $1<x<4$, suy ra $A∩B=(1;4)$.\nCác phần tử thuộc $A$ nhưng không thuộc $B$ thỏa mãn $-2≤x≤ 1$, suy ra $A\\setminus B=[-2;1]$ (chú ý $1∉B$ nên $1∈A\\setminus B$).\nSố học sinh thích ít nhất một trong hai môn là $45-8=37$ (học sinh).\nGọi $x$ là số học sinh thích cả hai môn. Theo công thức đếm trên tập hợp, ta có $25+20-x=37 ⇒x=8$ (học sinh)."
+ ],
+ "0101-14": [
+  6,
+  "Giải tam giác",
+  "TH",
+  "Gợi ý",
+  "Theo tính chất hai góc bù nhau, ta có $\\sin (180^{\\circ}-α)=\\sin α=\\frac{3}{5}$.\nTa có $\\cos ^{2}α=1-\\sin ^{2}α=1-\\frac{9}{25}=\\frac{16}{25}$.\nVì $90^{\\circ}<α<180^{\\circ}$ nên $\\cos α<0$, suy ra $\\cos α=-\\frac{4}{5}$.\nTa có $\\tan α=\\frac{\\sin α}{\\cos α}=-\\frac{3}{4}$ và $\\cot α=\\frac{\\cos α}{\\sin α}=-\\frac{4}{3}$.\nSuy ra $M=\\tan α+\\cot α=-\\frac{3}{4}-\\frac{4}{3}=-\\frac{25}{12}$.\nDiện tích tam giác $ABC$ là $S=\\frac{1}{2}AB⋅AC⋅\\sin α=\\frac{1}{2}⋅ 5⋅ 8⋅ \\frac{3}{5}=12$.\nÁp dụng định lí côsin, ta có $BC^{2}=AB^{2}+AC^{2}-2AB⋅AC⋅\\cos α=5^{2}+8^{2}-2⋅ 5⋅ 8⋅\\left(-\\frac{4}{5}\\right)=153$.\nSuy ra $BC=\\sqrt{153}$."
+ ],
+ "0101-15": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "TH",
+  "Gợi ý",
+  "Theo quy tắc hình bình hành, ta có $\\overrightarrow{AB}+\\overrightarrow{AD}=\\overrightarrow{AC}$.\nTa có $\\overrightarrow{AB}-\\overrightarrow{AD}=\\overrightarrow{DB}$, suy ra $\\left|\\overrightarrow{AB}-\\overrightarrow{AD}\\right|=DB=\\sqrt{AB^{2}+AD^{2}}=\\sqrt{4^{2}+3^{2}}=5$.\nVì $M$ là trung điểm của $BC$ nên $\\overrightarrow{BM}=\\frac{1}{2}\\overrightarrow{BC}=\\frac{1}{2}\\overrightarrow{AD}$.\nDo đó $\\overrightarrow{AM}=\\overrightarrow{AB}+\\overrightarrow{BM}=\\overrightarrow{AB}+\\frac{1}{2}\\overrightarrow{AD}$.\nTa có $\\overrightarrow{BD}=\\overrightarrow{AD}-\\overrightarrow{AB}$ và $\\overrightarrow{AB}⋅\\overrightarrow{AD}=0$ (do $AB⊥AD$).\nSuy ra $\\overrightarrow{AM}⋅\\overrightarrow{BD}=\\left(\\overrightarrow{AB}+\\frac{1}{2}\\overrightarrow{AD}\\right)⋅\\left(\\overrightarrow{AD}-\\overrightarrow{AB}\\right)=-AB^{2}+\\frac{1}{2}AD^{2}=-4^{2}+\\frac{1}{2}⋅ 3^{2}=-\\frac{23}{2}$."
+ ],
+ "0101-16": [
+  4,
+  "Miền nghiệm của hệ",
+  "VD",
+  "Gợi ý",
+  "Biểu diễn từng bất phương trình trên mặt phẳng tọa độ $Oxy$ và gạch bỏ các miền không phải nghiệm, phần không bị gạch chéo (kể cả biên) là miền tứ giác $OABC$ với các đỉnh:\n$O(0;0)$, $A(4;0)$ (giao điểm của $y=0$ và $2x+y=8$), $C(0;6)$ (giao điểm của $x=0$ và $x+y=6$).\nĐiểm $B$ là giao điểm của hai đường thẳng $x+y=6$ và $2x+y=8$, suy ra $B(2;4)$.\nDiện tích tứ giác $OABC$ là\n$S_{OABC}=S_{△OAB}+S_{△OBC}=\\frac{1}{2}⋅OA⋅y_{B}+\\frac{1}{2}⋅OC⋅x_{B}=\\frac{1}{2}⋅ 4⋅ 4+\\frac{1}{2}⋅ 6⋅ 2=8+6=14.$"
+ ],
+ "0101-17": [
+  11,
+  "Công của lực",
+  "VD",
+  "Gợi ý",
+  "Công cơ học $A$ sinh bởi lực kéo $\\vec{F}$ khi vật dịch chuyển theo vectơ $\\vec{d}$ là\n$A=\\vec{F}⋅\\vec{d}=\\left|\\vec{F}\\right|⋅\\left|\\vec{d}\\right|⋅\\cos \\left(\\vec{F},\\vec{d}\\right)=80⋅ 15⋅\\cos 60^{\\circ}=80⋅ 15⋅\\frac{1}{2}=600 (J).$"
+ ],
+ "0101-18": [
+  4,
+  "Tối ưu tuyến tính",
+  "VD",
+  "Gợi ý",
+  "Gọi $x$, $y$ lần lượt là số giỏ mây và số đèn tre cần sản xuất ($x,y∈ℕ$).\nTheo giả thiết, ta có hệ bất phương trình bậc nhất hai ẩn:\n$\\left\\{\\begin{matrix}x≥ 0\\\\y≥ 0\\\\2x+y≤ 100\\\\x+2y≤ 110.\\end{matrix}\\right.$\nTổng lợi nhuận thu được là $F(x;y)=40x+30y$ (nghìn đồng).\nBiểu diễn từng bất phương trình lên mặt phẳng tọa độ $Oxy$ và gạch bỏ miền không là nghiệm, phần không bị gạch chéo (kể cả biên) là miền tứ giác $OABC$ với các đỉnh là $O(0;0)$, $A(50;0)$, $B(30;40)$ và $C(0;55)$.\nTính giá trị của $F(x;y)$ tại các đỉnh:\n$F(0;0)=0$;\n$F(50;0)=40⋅ 50+30⋅ 0=2 000$;\n$F(30;40)=40⋅ 30+30⋅ 40=2 400$;\n$F(0;55)=40⋅ 0+30⋅ 55=1 650$.\nVậy xưởng nên sản xuất $30$ giỏ mây và $40$ đèn tre để thu được lợi nhuận lớn nhất là $2 400$ nghìn đồng."
+ ],
+ "0101-19": [
+  6,
+  "Đo khoảng cách và chiều cao",
+  "VD",
+  "Gợi ý",
+  "Vì $\\widehat{CBD}=45^{\\circ}$ là góc ngoài tại đỉnh $B$ của $△ABC$ nên $\\widehat{ACB}=\\widehat{CBD}-\\widehat{CAB}=45^{\\circ}-30^{\\circ}=15^{\\circ}$.\nÁp dụng định lí sin trong $△ABC$, ta có\n$\\frac{BC}{\\sin \\widehat{CAB}}=\\frac{AB}{\\sin \\widehat{ACB}} ⇒BC=\\frac{40⋅\\sin 30^{\\circ}}{\\sin 15^{\\circ}}=\\frac{20}{\\sin 15^{\\circ}} (m).$\nTrong tam giác vuông $BCD$ vuông tại $D$, ta có\n$CD=BC⋅\\sin 45^{\\circ}=\\frac{20⋅\\sin 45^{\\circ}}{\\sin 15^{\\circ}}=20\\left(\\sqrt{3}+1\\right)≈ 54,6 (m).$\nVậy chiều cao của ngọn tháp khoảng $54,6$ m."
+ ],
+ "0101-20": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "VD",
+  "Gợi ý",
+  "Gọi $I(x;y)$ là tâm đường tròn ngoại tiếp tam giác $ABC$.\nTa có:\n$IA^{2}=(x-2)^{2}+(y-6)^{2}=x^{2}+y^{2}-4x-12y+40$;\n$IB^{2}=(x+1)^{2}+(y+3)^{2}=x^{2}+y^{2}+2x+6y+10$;\n$IC^{2}=(x-6)^{2}+(y+2)^{2}=x^{2}+y^{2}-12x+4y+40$.\nVì $IA=IB=IC$ nên $IA^{2}=IB^{2}$ và $IA^{2}=IC^{2}$, suy ra\n$\\left\\{\\begin{matrix}x^{2}+y^{2}-4x-12y+40=x^{2}+y^{2}+2x+6y+10\\\\x^{2}+y^{2}-4x-12y+40=x^{2}+y^{2}-12x+4y+40\\end{matrix}\\right. ⇔ \\left\\{\\begin{matrix}-6x-18y=-30\\\\8x-16y=0\\end{matrix}\\right. ⇔ \\left\\{\\begin{matrix}x+3y=5\\\\x-2y=0.\\end{matrix}\\right.$\nGiải hệ phương trình trên, ta được $x=2$ và $y=1$, suy ra $I(2;1)$.\nBán kính đường tròn ngoại tiếp tam giác $ABC$ là $R=IA=\\sqrt{(2-2)^{2}+(1-6)^{2}}=5$.\nVậy $I(2;1)$ và $R=5$."
+ ],
+ "0102-01": [
+  1,
+  "Phủ định và lượng từ",
+  "NB",
+  "Bản đặc tả",
+  "Đổi mọi thành tồn tại, phủ định > bằng ≤. Chỉ cần một phản ví dụ."
+ ],
+ "0102-02": [
+  2,
+  "Phép toán tập hợp",
+  "TH",
+  "Bản đặc tả",
+  "Giao lấy phần chung. Cả 0 và 2 đều thuộc hai tập nên lấy cả hai đầu mút."
+ ],
+ "0102-03": [
+  3,
+  "Thử cặp nghiệm",
+  "NB",
+  "Bản đặc tả",
+  "Thay tọa độ gốc O vào vế trái được 3 > 0."
+ ],
+ "0102-04": [
+  4,
+  "Nghiệm của hệ",
+  "NB",
+  "Bản đặc tả",
+  "Thay (1;2) được 1 + 2 − 2 = 1 và 1 − 2 + 2 = 1, đều không âm."
+ ],
+ "0102-05": [
+  5,
+  "Góc đặc biệt và góc bù",
+  "NB",
+  "Bản đặc tả",
+  "150° bù với 30° nên cos150° = −cos30°."
+ ],
+ "0102-06": [
+  6,
+  "Định lí côsin",
+  "TH",
+  "Bản đặc tả",
+  "Theo định lí côsin, $BC^2=36+64-2\\cdot6\\cdot8\\cos60^\\circ=52$."
+ ],
+ "0102-07": [
+  7,
+  "Hướng và hai vectơ bằng nhau",
+  "NB",
+  "Bản đặc tả",
+  "Hai cạnh đối AB và DC song song, cùng chiều và bằng nhau."
+ ],
+ "0102-08": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Hệ số của hai vectơ đơn vị lần lượt là 3 và −4."
+ ],
+ "0102-09": [
+  8,
+  "Độ dài tổng vectơ",
+  "TH",
+  "Bản đặc tả",
+  "Bình phương độ dài tổng bằng $2a^2+2a^2\\cos60^\\circ=3a^2$."
+ ],
+ "0102-10": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "NB",
+  "Bản đặc tả",
+  "Nhân các tọa độ tương ứng rồi cộng, được $2\\cdot3-1\\cdot4=2$."
+ ],
+ "0102-11": [
+  12,
+  "Quy tròn",
+  "NB",
+  "Bản đặc tả",
+  "Quy tròn đến hàng nghìn. Ba chữ số cuối là 802 nên tăng hàng nghìn thêm 1."
+ ],
+ "0102-12": [
+  13,
+  "Trung bình cộng",
+  "TH",
+  "Bản đặc tả",
+  "Tổng 7 điểm là 56, trung bình bằng 56/7 = 8."
+ ],
+ "0102-13": [
+  2,
+  "Phép toán tập hợp",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Với m = 1 được B = (1;4] và giao là (1;4). Khi m = −1, hợp là [−2;4), có 6 số nguyên. Để B nằm trong A cần $m\\ge-2$ và $m+3<4$."
+ ],
+ "0102-14": [
+  6,
+  "Giải tam giác",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Nửa chu vi là 10. Định lí côsin cho cos A = 1/2. Theo Heron, $S=\\sqrt{10\\cdot3\\cdot2\\cdot5}=10\\sqrt3$. Suy ra $R=abc/(4S)=7\\sqrt3/3$."
+ ],
+ "0102-15": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Lấy trung bình tọa độ được G(4/3;2/3). Hai vectơ AB, AC có tọa độ (−3;−4), (4;−3), tích vô hướng bằng 0 và AB = 5. D = A + C − B = (8;4)."
+ ],
+ "0102-16": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Hai vectơ AB, AC có tọa độ (4;1), (−1;5). Diện tích là $|4\\cdot5-1\\cdot(-1)|/2=10{,}5$."
+ ],
+ "0102-17": [
+  14,
+  "Khoảng tứ phân vị",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Chia dãy đã sắp thành hai nửa. Trung vị mỗi nửa là 25 và 37,5. Hiệu là 12,5."
+ ],
+ "0102-18": [
+  4,
+  "Tối ưu tuyến tính",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Gọi $x,y$ lần lượt là số lượng sản phẩm loại I và loại II cần sản xuất ($x,y\\mathbb{\\in N}$). Theo đề bài, ta có hệ bất phương trình $\\left\\{ \\begin{array}{r} 2x + y \\leq 80 \\\\ x + 2y \\leq 100 \\\\ x \\geq 0 \\\\ y \\geq 0 \\end{array} \\right.$\nBiểu diễn miền nghiệm của hệ bất phương trình trên mặt phẳng toạ độ $Oxy$: Miền nghiệm là miền đa giác (tứ giác $OABC$) kể cả biên với toạ độ các đỉnh: $O(0;0)$, $A(40;0)$, $B(20;40)$, $C(0;50)$.\nTổng số tiền lãi thu được là hàm số mục tiêu bậc nhất hai ẩn: $F(x;y) = 40x + 30y$ (nghìn đồng). Tính giá trị của $F(x;y)$ tại các đỉnh của miền đa giác nghiệm: - Tại $O(0;0)$: $F(0;0) = 0$. - Tại $A(40;0)$: $F(40;0) = 40.40 + 30.0 = 1600$ (nghìn đồng). - Tại $B(20;40)$: $F(20;40) = 40.20 + 30.40 = 2000$ (nghìn đồng). - Tại $C(0;50)$: $F(0;50) = 40.0 + 30.50 = 1500$ (nghìn đồng).\nSo sánh các giá trị, ta thấy $F(x,y)$ đạt giá trị lớn nhất bằng 2000 nghìn đồng (tương ứng 2 triệu đồng) khi $x = 20$ và $y = 40$(thỏa điều kiện) Vậy phân xưởng cần sản xuất 20 sản phẩm loại I và 40 sản phẩm loại II để thu được tổng số tiền lãi lớn nhất."
+ ],
+ "0102-19": [
+  6,
+  "Đo khoảng cách và chiều cao",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Trong tam giác $ABC$, xét tổng ba góc trong tam giác ta có: $\\widehat{ABC} = 180^{\\circ} - (\\widehat{CAB} + \\widehat{ACB}) = 180^{\\circ} - (65^{\\circ} + 75^{\\circ}) = 40^{\\circ}$\nÁp dụng định lí sin trong tam giác $ABC$, ta có hệ thức: $\\frac{AB}{\\sin\\widehat{ACB}} = \\frac{AC}{\\sin\\widehat{ABC}} \\Leftrightarrow \\frac{AB}{\\sin 75^{\\circ}} = \\frac{120}{\\sin 40^{\\circ}}$\nSuy ra công thức tính khoảng cách giữa hai vị trí $A$ và $B$: $AB = \\frac{120 \\cdot \\sin 75^{\\circ}}{\\sin 40^{\\circ}}$\nLàm tròn kết quả đến hàng đơn vị theo mét: $AB \\approx 180\\text{~m}$. Vậy khoảng cách giữa hai vị trí $A$ và $B$ là khoảng 180 m."
+ ],
+ "0102-20": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "a) Vì điểm $M$ nằm trên cạnh $BC$ và $MB = 2MC$ nên hai vectơ $\\overrightarrow{MB}$ và $\\overrightarrow{MC}$ ngược hướng nhau. Do đó: $\\overrightarrow{MB} = - 2\\overrightarrow{MC} \\Leftrightarrow \\overrightarrow{MB} + 2\\overrightarrow{MC} = \\overset{\\rightarrow}{0}$.\nGọi toạ độ của điểm $M$ là $M(x_{M};y_{M})$. Ta có: $\\overrightarrow{MB} = (3 - x_{M}; - y_{M})$ và $\\overrightarrow{MC} = (1 - x_{M};4 - y_{M})$.\nThay vào hệ thức vectơ ta được: $(3 - x_{M}) + 2(1 - x_{M}) = 0 \\Leftrightarrow 5 - 3x_{M} = 0 \\Leftrightarrow x_{M} = \\frac{5}{3}$ $( - y_{M}) + 2(4 - y_{M}) = 0 \\Leftrightarrow 8 - 3y_{M} = 0 \\Leftrightarrow y_{M} = \\frac{8}{3}$ Vậy toạ độ điểm cần tìm là $M\\left( \\frac{5}{3};\\frac{8}{3} \\right)$.\nb) Gọi $G$ là trọng tâm của tam giác $ABC$. Toạ độ của điểm $G$ là: $x_{G} = \\frac{- 1 + 3 + 1}{3} = 1,y_{G} = \\frac{2 + 0 + 4}{3} = 2 \\Rightarrow G(1;2)$ Với mọi điểm $N$ trên mặt phẳng, theo tính chất trọng tâm ta có: $\\overrightarrow{NA} + \\overrightarrow{NB} + \\overrightarrow{NC} = 3\\overrightarrow{NG}$ Do đó: $|\\overrightarrow{NA} + \\overrightarrow{NB} + \\overrightarrow{NC}| = |3\\overrightarrow{NG}| = 3NG$. Tổng độ dài đạt giá trị nhỏ nhất khi và chỉ khi độ dài đoạn thẳng $NG$ ngắn nhất. Vì điểm $N$ thuộc trục hoành $Ox$ nên $N$ có toạ độ dạng $(x;0)$. Khoảng cách $NG = \\sqrt{\\left( x - 1)^{2} + (0 - 2 \\right)^{2}} = \\sqrt{\\left( x - 1)^{2} + 4 \\right.\\ } \\geq \\sqrt{4} = 2$. Dấu \"=\" xảy ra khi $x - 1 = 0 \\Leftrightarrow x = 1$ (khi đó $N$ là hình chiếu vuông góc của $G$ lên trục $Ox$). Vậy toạ độ điểm $N$ cần tìm là $N(1;0)$."
+ ],
+ "0201-01": [
+  1,
+  "Nhận diện mệnh đề",
+  "NB",
+  "Bản đặc tả",
+  "Câu cảm thán không có giá trị đúng hoặc sai."
+ ],
+ "0201-02": [
+  2,
+  "Biểu diễn tập hợp",
+  "NB",
+  "Bản đặc tả",
+  "Liệt kê các số tự nhiên từ 0 đến 3, kể cả hai đầu."
+ ],
+ "0201-03": [
+  3,
+  "Thử cặp nghiệm",
+  "NB",
+  "Bản đặc tả",
+  "Thay M vào x − y được −2 − 3 = −5 < 0."
+ ],
+ "0201-04": [
+  4,
+  "Nhận diện hệ",
+  "NB",
+  "Bản đặc tả",
+  "Số hạng bình phương của x làm bất phương trình đầu không còn bậc nhất."
+ ],
+ "0201-05": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Hệ số của vectơ đơn vị theo trục Ox bằng 0, theo Oy bằng −2."
+ ],
+ "0201-06": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "TH",
+  "Gợi ý",
+  "Gốc tọa độ là (0;0), nên tọa độ vectơ OM trùng với tọa độ M."
+ ],
+ "0201-07": [
+  5,
+  "Góc đặc biệt và góc bù",
+  "NB",
+  "Bản đặc tả",
+  "Sin và cos của 45° cùng bằng $\\sqrt2/2$. Cộng lại được $\\sqrt2$."
+ ],
+ "0201-08": [
+  6,
+  "Định lí côsin",
+  "NB",
+  "Bản đặc tả",
+  "Chuyển vế định lí côsin được $a^2-b^2-c^2=-2bc\\cos A$. Phương án đã đổi sai dấu."
+ ],
+ "0201-09": [
+  7,
+  "Hướng và hai vectơ bằng nhau",
+  "NB",
+  "Bản đặc tả",
+  "Hình thoi là hình bình hành, nên DA và CB bằng nhau cả về độ dài và hướng."
+ ],
+ "0201-10": [
+  8,
+  "Cộng và trừ vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Đổi thứ tự hai số hạng cuối, ghép AB với BC được AC, ghép AC với CD được AD."
+ ],
+ "0201-11": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "TH",
+  "Gợi ý",
+  "Cộng hai hoành độ rồi chia 2, làm tương tự với tung độ, được M(2;3)."
+ ],
+ "0201-12": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "NB",
+  "Bản đặc tả",
+  "Hai cạnh kề vuông góc nên tích vô hướng bằng 0."
+ ],
+ "0201-13": [
+  4,
+  "Tối ưu tuyến tính",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Doanh thu là 60x + 30y. Từ 2x + y ≤ 6 suy ra doanh thu tối đa 180, đạt tại (2;2). Khi 2x + y = 6 và x + y ≤ 4,5 thì x ≥ 1,5. Điểm (1,5;3) thỏa các ràng buộc."
+ ],
+ "0201-14": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Đặt A(0;0), B(140;0), D(0;50). F cách C 30 m nên F(110;50). Do đó $AF=\\sqrt{110^2+50^2}$, khoảng cách đến AB bằng 50 m."
+ ],
+ "0201-15": [
+  14,
+  "Khoảng biến thiên và phân tán",
+  "TH",
+  "Gợi ý",
+  "Có 12 số, khoảng biến thiên là 6 − 1 = 5. Hai đội đều ghi 36 bàn nên trung bình bằng nhau. Nửa dưới gồm 1, 2, 2, 2, 2, 3 nên tứ phân vị thứ nhất bằng 2."
+ ],
+ "0201-16": [
+  11,
+  "Góc giữa hai vectơ",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Tích vô hướng là 80 − 72 = 8. Chia cho tích độ dài được $\\cos\\alpha=8/(10\\sqrt{244})$. Lấy góc và làm tròn được 87°."
+ ],
+ "0201-17": [
+  9,
+  "Trung điểm và trọng tâm",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Hai vận tốc ngược hướng nên hệ số âm, trị tuyệt đối bằng 80/20 = 4."
+ ],
+ "0201-18": [
+  2,
+  "Đếm phần tử",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Gọi $A$ là tập hợp các học sinh tham gia đội bóng đá, $B$ là tập hợp các học sinh tham gia đội bóng chuyền. Theo giả thiết của bài toán, ta có $|A|=19$, $|B|=16$.\nVì mỗi học sinh của lớp 10A đều tham gia ít nhất một trong hai đội bóng đá hoặc bóng chuyền nên số học sinh tham gia ít nhất một trong hai đội là $|A∪B|=31.$\nSuy ra số học sinh tham gia đồng thời cả hai đội bóng đá và bóng chuyền là $|A∩B|=|A|+|B|-|A∪B|=19+16-31=4.$\nVậy có $4$ học sinh tham gia đồng thời cả hai đội bóng đá và bóng chuyền."
+ ],
+ "0201-19": [
+  13,
+  "Trung bình cộng",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Cộng các tần số 2 + 3 + 9 + 5 + 1 = 20 học sinh.\nTổng thời gian là 2·8,3 + 3·8,4 + 9·8,5 + 5·8,7 + 8,8 = 170,6 giây. Trung bình là 170,6/20 = 8,53 giây."
+ ],
+ "0201-20": [
+  6,
+  "Đo khoảng cách và chiều cao",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Gọi BH = x, khi đó CH = x + 118. Từ hai tam giác vuông suy ra $x\\tan60^\\circ=(x+118)\\tan30^\\circ$. Do đó 3x = x + 118, suy ra x = 59. Chiều cao $AH=59\\sqrt3$ m."
+ ],
+ "0301-01": [
+  5,
+  "Góc đặc biệt và góc bù",
+  "NB",
+  "Gợi ý",
+  "Hai góc bù nhau có cùng giá trị sin."
+ ],
+ "0301-02": [
+  8,
+  "Cộng và trừ vectơ",
+  "NB",
+  "Gợi ý",
+  "Đổi thứ tự và ghép AC với CB được AB, trái hướng với BA."
+ ],
+ "0301-03": [
+  2,
+  "Phép toán tập hợp",
+  "NB",
+  "Gợi ý",
+  "Chỉ phần tử 5 xuất hiện trong cả hai tập."
+ ],
+ "0301-04": [
+  5,
+  "Góc đặc biệt và góc bù",
+  "NB",
+  "Gợi ý",
+  "Tra góc đặc biệt 60°, côsin bằng 1/2."
+ ],
+ "0301-05": [
+  9,
+  "Điều kiện thẳng hàng",
+  "NB",
+  "Gợi ý",
+  "Hoành độ B là trung bình hai hoành độ A và C. Để thẳng hàng, B phải là trung điểm AC, nên m = (2 + 8)/2 = 5."
+ ],
+ "0301-06": [
+  6,
+  "Định lí côsin",
+  "TH",
+  "Gợi ý",
+  "Cạnh a đối diện góc A, nên trong định lí côsin phải trừ $2bc\\cos A$."
+ ],
+ "0301-07": [
+  3,
+  "Thử cặp nghiệm",
+  "NB",
+  "Gợi ý",
+  "Thay (1;−6), vế trái bằng 1 + 12 = 13 ≥ 5."
+ ],
+ "0301-08": [
+  12,
+  "Quy tròn",
+  "NB",
+  "Gợi ý",
+  "$\\sqrt{13}=3{,}60555\\ldots$ nên làm tròn đến phần nghìn được 3,606."
+ ],
+ "0301-09": [
+  6,
+  "Giải tam giác",
+  "TH",
+  "Gợi ý",
+  "Tính độ dài ba cạnh đều bằng 4. Tam giác đều nên góc B bằng 60°."
+ ],
+ "0301-10": [
+  14,
+  "Phương sai và độ lệch chuẩn",
+  "TH",
+  "Gợi ý",
+  "Trung bình là 6. Tổng các bình phương độ lệch là 16 + 4 + 0 + 4 + 16 = 40. Chia 5 được 8."
+ ],
+ "0301-11": [
+  2,
+  "Phép toán tập hợp",
+  "NB",
+  "Gợi ý",
+  "Hai khoảng giao nhau và phủ từ −1 tới 7, không lấy cả hai đầu."
+ ],
+ "0301-12": [
+  13,
+  "Trung bình cộng",
+  "TH",
+  "Gợi ý",
+  "Tổng tần số bằng 20. Tổng thời gian là 198 phút, trung bình 9,9 phút."
+ ],
+ "0301-13": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "TH",
+  "Gợi ý",
+  "C(4;1), AB có tọa độ (3;1), D = A + C − B = (1;0). Tích vô hướng của AB và AD là 3·(−1) + 1·3 = 0."
+ ],
+ "0301-14": [
+  14,
+  "Khoảng biến thiên và phân tán",
+  "TH",
+  "Gợi ý",
+  "Tổng tần số 30. Mốt 160 có tần số 8. Trung bình 4660/30 ≈ 155,33. Độ lệch chuẩn xấp xỉ 48,14792, làm tròn thành 48,15."
+ ],
+ "0301-15": [
+  3,
+  "Miền nghiệm trên mặt phẳng",
+  "TH",
+  "Gợi ý",
+  "Đường biên qua (0;3) và (−2;0). O thỏa bất phương trình nên chọn phía chứa O. Kết hợp x ≤ 0 và y ≥ 0 được tam giác có ba đỉnh trên cùng O."
+ ],
+ "0301-16": [
+  11,
+  "Hợp lực và vận tốc",
+  "VD",
+  "Gợi ý",
+  "Cộng hai vectơ lực, được $F=\\sqrt{150^2+190^2+2\\cdot150\\cdot190\\cos60^\\circ}\\approx295$ N."
+ ],
+ "0301-17": [
+  6,
+  "Đo khoảng cách và chiều cao",
+  "VD",
+  "Gợi ý",
+  "Hai tia nhìn tạo góc 30° và 38° với phương ngang. Chênh lệch hình chiếu ngang bằng $200\\sin110^\\circ(\\cot30^\\circ-\\cot38^\\circ)\\approx85$ mm."
+ ],
+ "0301-18": [
+  2,
+  "Phép toán tập hợp",
+  "TH",
+  "Gợi ý",
+  "Ta có $B=\\left\\{x∈ℤ | -2<x≤2\\right\\}=\\left\\{-1; 0; 1; 2\\right\\}$.\n$A∩B=\\left\\{0; 1; 2\\right\\}$\n$A∪B=\\left\\{-1; 0; 1; 2; 3; 4\\right\\}$.\n$A\\setminus B=\\left\\{3; 4\\right\\}$."
+ ],
+ "0301-19": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "VD",
+  "Gợi ý",
+  "a) Ta có $\\overrightarrow{BA}=\\left(x_{A}-x_{B}; y_{A}-y_{B}\\right)=\\left(-1-2; 3-5\\right)$.\nVậy $\\overrightarrow{BA}=\\left(-3; -2\\right)$.\nb) Gọi $I\\left(x_{I}; y_{I}\\right)$ là trung điểm của đoạn thẳng $OB$ với $O\\left(0; 0\\right)$ và $B\\left(2; 5\\right)$. Ta có $x_{I}=\\frac{0+2}{2}=1$, $y_{I}=\\frac{0+5}{2}=\\frac{5}{2}$.\nVậy tọa độ trung điểm của đoạn thẳng $OB$ là $I\\left(1; \\frac{5}{2}\\right)$."
+ ],
+ "0301-20": [
+  6,
+  "Định lí côsin",
+  "TH",
+  "Gợi ý",
+  "Áp dụng định lí côsin trong tam giác $ABC$, ta có: $BC^{2}=AB^{2}+AC^{2}-2.AB.AC.\\cos \\widehat{BAC}$.\nThay số: $BC^{2}=6^{2}+8^{2}-2.6.8.\\cos 60^{°}$.\n$BC^{2}=36+64-96.\\frac{1}{2}=52$.\nSuy ra $BC=\\sqrt{52}=2\\sqrt{13}$ (cm)."
+ ],
+ "0401-01": [
+  1,
+  "Nhận diện mệnh đề",
+  "NB",
+  "Bản đặc tả",
+  "15 = 3·5. Đây là một khẳng định sai nhưng vẫn là mệnh đề vì có giá trị chân lí."
+ ],
+ "0401-02": [
+  2,
+  "Phép toán tập hợp",
+  "TH",
+  "Bản đặc tả",
+  "Bỏ các phần tử thuộc B khỏi A, giữ lại cả −2 và 1."
+ ],
+ "0401-03": [
+  3,
+  "Nhận diện bất phương trình",
+  "NB",
+  "Bản đặc tả",
+  "Vế trái tuyến tính theo x, y và hai hệ số 3, −5 không đồng thời bằng 0."
+ ],
+ "0401-04": [
+  5,
+  "Góc đặc biệt và góc bù",
+  "NB",
+  "Bản đặc tả",
+  "Góc tù có sin dương, cos âm nên cot âm."
+ ],
+ "0401-05": [
+  6,
+  "Định lí côsin",
+  "NB",
+  "Bản đặc tả",
+  "Cạnh a đối diện góc A, nên trong định lí côsin phải trừ $2bc\\cos A$."
+ ],
+ "0401-06": [
+  7,
+  "Hướng và hai vectơ bằng nhau",
+  "NB",
+  "Bản đặc tả",
+  "Hai cạnh đối AB và DC song song, cùng chiều và bằng nhau."
+ ],
+ "0401-07": [
+  8,
+  "Cộng và trừ vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Đi từ A tới B rồi tới C tương đương đi thẳng từ A tới C."
+ ],
+ "0401-08": [
+  9,
+  "Trung điểm và trọng tâm",
+  "NB",
+  "Bản đặc tả",
+  "I là trung điểm AB nên AI cùng hướng và dài bằng một nửa AB."
+ ],
+ "0401-09": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Lấy tọa độ B trừ tọa độ A, được (−1 − 2; 4 + 3) = (−3;7)."
+ ],
+ "0401-10": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "TH",
+  "Bản đặc tả",
+  "Nhân các tọa độ tương ứng rồi cộng, được $2\\cdot3-1\\cdot4=2$."
+ ],
+ "0401-11": [
+  13,
+  "Trung bình cộng",
+  "TH",
+  "Bản đặc tả",
+  "Tổng 8 điểm là 64 nên trung bình bằng 8."
+ ],
+ "0401-12": [
+  13,
+  "Trung vị và tứ phân vị",
+  "TH",
+  "Bản đặc tả",
+  "Bỏ trung vị 20. Nửa dưới gồm 12, 15, 18 nên trung vị của nửa này là 15."
+ ],
+ "0401-13": [
+  6,
+  "Giải tam giác",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Định lí côsin cho a² = 49, nên a = 7. Diện tích S = 10√3, đường cao 2S/b = 5√3/2. Nửa chu vi bằng 10 nên r = S/10 = √3."
+ ],
+ "0401-14": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "AB và AC có tọa độ (−3;4), (8;6), tích vô hướng bằng 0. Diện tích bằng 5·10/2 = 25. Tâm ngoại tiếp là trung điểm BC (3,5;7). Hình chiếu của A lên BC là B + (C − B)/5 = (0,2;6,4)."
+ ],
+ "0401-15": [
+  14,
+  "Giá trị ngoại lệ",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Giá trị lớn nhất 125000. Trung bình bằng 409050/12 = 34087,5. Trung vị bằng (20960 + 21130)/2 = 21045. Hai mức lương cao kéo trung bình lên nên trung vị đại diện tốt hơn."
+ ],
+ "0401-16": [
+  2,
+  "Phép toán tập hợp",
+  "NB",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Liệt kê các phần tử chung 2, 4 và 5, được 3 phần tử."
+ ],
+ "0401-17": [
+  11,
+  "Công của lực",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Công bằng $90\\cdot100\\cos60^\\circ=4500$ J."
+ ],
+ "0401-18": [
+  2,
+  "Phép toán tập hợp",
+  "NB",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "$A \\cap B = (1;5)$\n$A\\setminus B=\\left[-2;1\\right]$"
+ ],
+ "0401-19": [
+  8,
+  "Độ dài tổng vectơ",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "a) Ta có: $\\overrightarrow{MA}+\\overrightarrow{MC}=(\\overrightarrow{MB}+\\overrightarrow{BA})+(\\overrightarrow{MD}+\\overrightarrow{DC})$\n$=\\overrightarrow{MB}+\\overrightarrow{MD}+\\overrightarrow{DC}+\\overrightarrow{BA}=\\overrightarrow{MB}+\\overrightarrow{MD}$.\nb) Theo quy tắc hình bình hành, $\\overrightarrow{AB}+\\overrightarrow{AD}=\\overrightarrow{AC}$ $⇒\\left|\\overrightarrow{AB}+\\overrightarrow{AD}\\right|=AC$.\nABCD là hình chữ nhật nên$AC=\\sqrt{AB^{2}+AD^{2}}=\\sqrt{3^{2}+4^{2}}=5$"
+ ],
+ "0401-20": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Ta có Gọi D(x;y) $\\overrightarrow{BA}=(-3;-4)$ và $\\overrightarrow{CD}=(x-5;y+1)$.\nDo ABCD là hình bình hành $\\overrightarrow{CD}=\\overrightarrow{BA}$ Nên $\\left\\{\\begin{gathered}x-5=-3\\\\y+1=-4\\end{gathered}\\right.⇔\\left\\{\\begin{gathered}x=2\\\\y=-5\\end{gathered}\\right.$ Vậy D(2;-5)"
+ ],
+ "0401-21": [
+  11,
+  "Công của lực",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Công sinh ra bởi lực $\\overrightarrow{F_{1}}$ là: $A_{1}=\\overrightarrow{F_{1}}⋅\\overrightarrow{AB}=60⋅50⋅\\cos 30^{°}=1500\\sqrt{3}≈2598 (J)$.\nCông sinh ra bởi lực $\\overrightarrow{F_{2}}$ là: $A_{2}=\\overrightarrow{F_{2}}⋅\\overrightarrow{AB}=80⋅50⋅\\cos 60^{°}=80⋅50⋅\\frac{1}{2}=2000 (J)$.\nLực tổng hợp tác động lên thuyền là $\\vec{F}=\\overrightarrow{F_{1}}+\\overrightarrow{F_{2}}$. Tổng công do hai người sinh ra là: $A=\\left(\\overrightarrow{F_{1}}+\\overrightarrow{F_{2}}\\right)⋅\\overrightarrow{AB}=A_{1}+A_{2}=1500\\sqrt{3}+2000≈4598 (J)$\nVì $A_{1} \\approx 2598J > A_{2} = 2000J$ nên người thứ nhất sinh công lớn hơn, lớn hơn khoảng $2598 - 2000 = 598(J)$."
+ ],
+ "0402-01": [
+  1,
+  "Mệnh đề đảo",
+  "NB",
+  "Đề và hướng dẫn chấm",
+  "Hoán đổi giả thiết và kết luận. Mệnh đề đảo bắt đầu từ giả thiết tam giác cân."
+ ],
+ "0402-02": [
+  1,
+  "Phủ định và lượng từ",
+  "TH",
+  "Đề và hướng dẫn chấm",
+  "Đổi mọi thành tồn tại, phủ định > bằng ≤. Chỉ cần một phản ví dụ."
+ ],
+ "0402-03": [
+  2,
+  "Phép toán tập hợp",
+  "NB",
+  "Đề và hướng dẫn chấm",
+  "Loại các phần tử chẵn 2 và 4 khỏi A, còn 1, 3, 5."
+ ],
+ "0402-04": [
+  3,
+  "Thử cặp nghiệm",
+  "NB",
+  "Đề và hướng dẫn chấm",
+  "Thay (2;1) được 2 + 2·1 = 4. Dấu ≥ cho phép lấy điểm trên biên."
+ ],
+ "0402-05": [
+  4,
+  "Miền nghiệm của hệ",
+  "NB",
+  "Đề và hướng dẫn chấm",
+  "Miền tô ở bên phải trục tung, trên đường y = 1 và phía 2x + y ≤ 5. Lấy cả ba đường biên."
+ ],
+ "0402-06": [
+  5,
+  "Góc đặc biệt và góc bù",
+  "NB",
+  "Đề và hướng dẫn chấm",
+  "Hai góc phụ nhau nên sin góc này bằng cos góc kia."
+ ],
+ "0402-07": [
+  6,
+  "Định lí côsin",
+  "TH",
+  "Đề và hướng dẫn chấm",
+  "BC² = 25 + 64 − 2·5·8·cos60° = 49. Lấy căn dương được 7."
+ ],
+ "0402-08": [
+  8,
+  "Độ dài tổng vectơ",
+  "NB",
+  "Đề và hướng dẫn chấm",
+  "Áp dụng Pythagore cho hai cạnh vuông cùng dài a."
+ ],
+ "0402-09": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "TH",
+  "Đề và hướng dẫn chấm",
+  "Nhân từng tọa độ của vectơ a với 2 rồi trừ tọa độ tương ứng của b, được (5;2)."
+ ],
+ "0402-10": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "NB",
+  "Đề và hướng dẫn chấm",
+  "Nhân các tọa độ tương ứng rồi cộng, được $2\\cdot3-1\\cdot4=2$."
+ ],
+ "0402-11": [
+  12,
+  "Quy tròn",
+  "NB",
+  "Đề và hướng dẫn chấm",
+  "Độ chính xác 0,016 nhỏ hơn 0,1 nên quy tròn đến hàng phần mười."
+ ],
+ "0402-12": [
+  13,
+  "Trung vị và tứ phân vị",
+  "TH",
+  "Đề và hướng dẫn chấm",
+  "Theo định nghĩa trung vị, ít nhất nửa mẫu không nhỏ hơn 7,5 và ít nhất nửa mẫu không lớn hơn 7,5."
+ ],
+ "0402-13": [
+  2,
+  "Phép toán tập hợp",
+  "VD",
+  "Đề và hướng dẫn chấm",
+  "Giao là (−1;3], hợp là (−∞;5]. Hiệu B bỏ A là (3;5] vì 3 thuộc A. Số khách không dùng là 50 − (32 + 25 − 12) = 5."
+ ],
+ "0402-14": [
+  6,
+  "Giải tam giác",
+  "VD",
+  "Đề và hướng dẫn chấm",
+  "Diện tích bằng 60·100·sin120°/2 = 1500√3. Định lí côsin cho BC² = 19600 nên BC = 140. Đường cao bằng 2S/140 ≈ 37,1 m."
+ ],
+ "0402-15": [
+  14,
+  "Phương sai và độ lệch chuẩn",
+  "VD",
+  "Đề và hướng dẫn chấm",
+  "Trung bình là 210/7 = 30, trung vị 30. Tổng bình phương độ lệch là 10 nên độ lệch chuẩn √(10/7) ≈ 1,20, nhỏ hơn 2,5."
+ ],
+ "0402-16": [
+  4,
+  "Tối ưu tuyến tính",
+  "TH",
+  "Đề và hướng dẫn chấm",
+  "Các đỉnh (0;0), (4;0), (2;4), (0;6) lần lượt cho 0, 12, 14, 12. Lớn nhất 14."
+ ],
+ "0402-17": [
+  6,
+  "Đo khoảng cách và chiều cao",
+  "VD",
+  "Đề và hướng dẫn chấm",
+  "Độ cao là cạnh đối, bằng 200·sin8° ≈ 27,8 m."
+ ],
+ "0402-18": [
+  6,
+  "Định lí sin",
+  "NB",
+  "Đề và hướng dẫn chấm",
+  "$\\widehat{A} = 45^{\\circ}$. Theo định lí sin: $\\frac{AC}{\\sin B} = \\frac{BC}{\\sin A}$\n$\\Rightarrow AC = \\frac{12\\sin 60^{\\circ}}{\\sin 45^{\\circ}} = 6\\sqrt{6}$."
+ ],
+ "0402-19": [
+  9,
+  "Trung điểm và trọng tâm",
+  "TH",
+  "Đề và hướng dẫn chấm",
+  "$\\overrightarrow{MA} = \\overrightarrow{MG} + \\overrightarrow{GA}$, $\\overrightarrow{MB} = \\overrightarrow{MG} + \\overrightarrow{GB}$, $\\overrightarrow{MC} = \\overrightarrow{MG} + \\overrightarrow{GC}$.\nCộng vế: $\\overrightarrow{MA} + \\overrightarrow{MB} + \\overrightarrow{MC} = 3\\overrightarrow{MG} + \\left( \\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} \\right)$.\nVì $G$ là trọng tâm nên $\\overrightarrow{GA} + \\overrightarrow{GB} + \\overrightarrow{GC} = \\overrightarrow{0}$. Suy ra điều phải chứng minh."
+ ],
+ "0402-20": [
+  9,
+  "Điều kiện thẳng hàng",
+  "VD",
+  "Đề và hướng dẫn chấm",
+  "a) $\\overrightarrow{MN} = \\overrightarrow{AN} - \\overrightarrow{AM} = \\frac{2}{3}\\overrightarrow{AC} - \\frac{1}{2}\\overrightarrow{AB}$.\n$\\overrightarrow{AP} = \\overrightarrow{AB} + 2\\overrightarrow{BC} = 2\\overrightarrow{AC} - \\overrightarrow{AB} \\Rightarrow \\overrightarrow{MP} = \\overrightarrow{AP} - \\overrightarrow{AM} = 2\\overrightarrow{AC} - \\frac{3}{2}\\overrightarrow{AB}$.\nb) Ta có $\\overrightarrow{MP} = 3\\left( \\frac{2}{3}\\overrightarrow{AC} - \\frac{1}{2}\\overrightarrow{AB} \\right) = 3\\overrightarrow{MN}$.\nHai vectơ $\\overrightarrow{MP}$, $\\overrightarrow{MN}$ cùng phương và có chung điểm $M$ nên $M$, $N$, $P$ thẳng hàng."
+ ],
+ "0501-01": [
+  1,
+  "Nhận diện mệnh đề",
+  "NB",
+  "Bản đặc tả",
+  "15 = 3·5. Đây là một khẳng định sai nhưng vẫn là mệnh đề vì có giá trị chân lí."
+ ],
+ "0501-02": [
+  2,
+  "Phép toán tập hợp",
+  "TH",
+  "Bản đặc tả",
+  "Lấy phần chung từ 0 tới 3, cả hai đầu mút đều thỏa."
+ ],
+ "0501-03": [
+  2,
+  "Phép toán tập hợp",
+  "NB",
+  "Bản đặc tả",
+  "Giữ các phần tử của X không thuộc Y, được 1, 3, 5."
+ ],
+ "0501-04": [
+  3,
+  "Nhận diện bất phương trình",
+  "NB",
+  "Bản đặc tả",
+  "Cả hai ẩn đều bậc nhất và không có tích xy."
+ ],
+ "0501-05": [
+  4,
+  "Nghiệm của hệ",
+  "NB",
+  "Bản đặc tả",
+  "Thay (2;1) được 5 > 3 và 1 ≤ 1."
+ ],
+ "0501-06": [
+  12,
+  "Độ chính xác",
+  "NB",
+  "Bản đặc tả",
+  "Lấy giá trị 120 trừ và cộng sai số 0,5."
+ ],
+ "0501-07": [
+  5,
+  "Góc đặc biệt và góc bù",
+  "NB",
+  "Bản đặc tả",
+  "Hai góc bù nhau có cùng giá trị sin."
+ ],
+ "0501-08": [
+  6,
+  "Định lí côsin",
+  "NB",
+  "Bản đặc tả",
+  "Cạnh a đối diện góc A, nên trong định lí côsin phải trừ $2bc\\cos A$."
+ ],
+ "0501-09": [
+  6,
+  "Định lí sin",
+  "NB",
+  "Bản đặc tả",
+  "Định lí sin cho tỉ số giữa cạnh và sin góc đối diện bằng đường kính ngoại tiếp."
+ ],
+ "0501-10": [
+  6,
+  "Diện tích tam giác",
+  "TH",
+  "Bản đặc tả",
+  "Nhân hai cạnh với sin góc xen giữa rồi chia 2, được $12\\sqrt3$."
+ ],
+ "0501-11": [
+  7,
+  "Hướng và hai vectơ bằng nhau",
+  "NB",
+  "Bản đặc tả",
+  "Hai cạnh đối AB và DC song song, cùng chiều và bằng nhau."
+ ],
+ "0501-12": [
+  8,
+  "Cộng và trừ vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Đi từ A tới B rồi tới C tương đương đi thẳng từ A tới C."
+ ],
+ "0501-13": [
+  2,
+  "Phép toán tập hợp",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "A gồm các số từ −2 đến dưới 4, có 6 số nguyên. Khi m = 1, hợp là [−2;5). Để A nằm trong B chỉ cần m ≤ −2, bao gồm cả trường hợp bằng."
+ ],
+ "0501-14": [
+  13,
+  "Trung vị và tứ phân vị",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Tổng 72 chia 9 bằng 8. Giá trị 8 xuất hiện 3 lần. Nửa dưới gồm 6,7,7,8 nên Q₁ = 7. Khoảng biến thiên 10 − 6 = 4."
+ ],
+ "0501-15": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "AB có tọa độ (2;−4), độ dài √20. AC có tọa độ (4;2). Tích vô hướng bằng 0 nên tam giác vuông tại A."
+ ],
+ "0501-16": [
+  2,
+  "Đếm phần tử",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Có 25 + 20 − 12 = 33 học sinh thích ít nhất một môn. Số em không thích môn nào là 45 − 33 = 12."
+ ],
+ "0501-17": [
+  11,
+  "Hợp lực và vận tốc",
+  "VD",
+  "Gợi ý",
+  "Hai vận tốc vuông góc. Theo Pythagore, vận tốc thực là $\\sqrt{700^2+100^2}\\approx707$ km/h."
+ ],
+ "0501-18": [
+  2,
+  "Phép toán tập hợp",
+  "TH",
+  "Gợi ý",
+  "Ta có: $A=\\left[-3;2\\right]$ và $B=\\left(0;+∞\\right)$. • $A∩B=(0;2]$.\n• $A∪B=[-3;+∞)$.\n• $A\\setminus B=\\left[-3;0\\right]$.\n• $C_{ℝ}B=ℝ\\setminus B=(-∞;0]$."
+ ],
+ "0501-19": [
+  4,
+  "Tối ưu tuyến tính",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Gọi $x,y$ ($x,y∈ℕ$) lần lượt là số chiếc bình gốm và số chiếc đĩa trang trí xưởng sản xuất trong một ngày. Tổng lợi nhuận thu được (đơn vị: nghìn đồng) là: $F\\left(x;y\\right)=80x+50y$. Theo đề bài, ta có hệ bất phương trình ràng buộc: $\\left\\{\\begin{gathered}2x+y≤40\\\\3x+2y≤70\\\\x≥0\\\\y≥0\\end{gathered}\\right.$\nBiểu diễn miền nghiệm của hệ bất phương trình trên mặt phẳng tọa độ $Oxy$: Miền nghiệm là miền tứ giác $OABC$ (kể cả biên) với các đỉnh: $O\\left(0;0\\right)$, $A\\left(0;35\\right)$, $B\\left(10;20\\right)$, $C\\left(20;0\\right)$.\nTính giá trị của biểu thức $F\\left(x;y\\right)=80x+50y$ tại các đỉnh của tứ giác: • Tại $O\\left(0;0\\right)$: $F\\left(0;0\\right)=0$. • Tại $A\\left(0;35\\right)$: $F\\left(0;35\\right)=80⋅0+50⋅35=1750$. • Tại $B\\left(10;20\\right)$: $F\\left(10;20\\right)=80⋅10+50⋅20=1800$. • Tại $C\\left(20;0\\right)$: $F\\left(20;0\\right)=80⋅20+50⋅0=1600$.\nSo sánh các giá trị trên, $F\\left(x;y\\right)$ đạt giá trị lớn nhất bằng $1800$ (nghìn đồng) tại $x=10,y=20$. Vậy mỗi ngày xưởng nên sản xuất $10$ chiếc bình gốm và $20$ chiếc đĩa trang trí để thu được tổng lợi nhuận cao nhất."
+ ],
+ "0501-20": [
+  9,
+  "Trung điểm và trọng tâm",
+  "VD",
+  "Gợi ý",
+  "a) Vì $M$ là trung điểm của $BC$ nên $\\overrightarrow{AM}=\\frac{1}{2}\\left(\\overrightarrow{AB}+\\overrightarrow{AC}\\right)$. Vì $G$ là trọng tâm tam giác $ABC$ nên $\\overrightarrow{AG}=\\frac{2}{3}\\overrightarrow{AM}=\\frac{1}{3}\\overrightarrow{AB}+\\frac{1}{3}\\overrightarrow{AC}$.\nVì $N$ thuộc cạnh $AC$ sao cho $AN=2NC$ nên $\\overrightarrow{AN}=\\frac{2}{3}\\overrightarrow{AC}=0⋅\\overrightarrow{AB}+\\frac{2}{3}\\overrightarrow{AC}$.\nb) Theo quy tắc hiệu hai vectơ, ta có: $\\overrightarrow{BN}=\\overrightarrow{AN}-\\overrightarrow{AB}$.\nThay $\\overrightarrow{AN}=\\frac{2}{3}\\overrightarrow{AC}$ vào hệ thức trên, ta được: $\\overrightarrow{BN}=\\frac{2}{3}\\overrightarrow{AC}-\\overrightarrow{AB}=-\\overrightarrow{AB}+\\frac{2}{3}\\overrightarrow{AC}$."
+ ],
+ "0601-01": [
+  2,
+  "Biểu diễn tập hợp",
+  "NB",
+  "Bản đặc tả",
+  "Phân tích thành (2x − 1)(x − 1) = 0, suy ra x = 1/2 hoặc 1."
+ ],
+ "0601-02": [
+  2,
+  "Phép toán tập hợp",
+  "TH",
+  "Bản đặc tả",
+  "Chỉ các số lớn hơn 2 và nhỏ hơn 3 thuộc cả hai tập."
+ ],
+ "0601-03": [
+  12,
+  "Quy tròn",
+  "NB",
+  "Bản đặc tả",
+  "Chữ số hàng phần nghìn là 5 nên tăng chữ số hàng phần trăm lên 4."
+ ],
+ "0601-04": [
+  12,
+  "Độ chính xác",
+  "NB",
+  "Bản đặc tả",
+  "Chiều cao thật nằm từ 34 − 0,2 đến 34 + 0,2 mét."
+ ],
+ "0601-05": [
+  8,
+  "Độ dài tổng vectơ",
+  "TH",
+  "Bản đặc tả",
+  "Theo hình bình hành tổng là vectơ AC, có độ dài √(9 + 16) = 5."
+ ],
+ "0601-06": [
+  7,
+  "Hướng và hai vectơ bằng nhau",
+  "NB",
+  "Bản đặc tả",
+  "MN là đường trung bình, cùng hướng và bằng nửa BC, cũng chính là BP."
+ ],
+ "0601-07": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "TH",
+  "Bản đặc tả",
+  "Tích vô hướng bằng 5·8·cos60° = 20."
+ ],
+ "0601-08": [
+  1,
+  "Nhận diện mệnh đề",
+  "NB",
+  "Bản đặc tả",
+  "Câu hỏi không có giá trị đúng hoặc sai."
+ ],
+ "0601-09": [
+  3,
+  "Thử cặp nghiệm",
+  "NB",
+  "Bản đặc tả",
+  "Thay N vào vế trái được 2 + 6 = 8 ≥ 7."
+ ],
+ "0601-10": [
+  9,
+  "Trung điểm và trọng tâm",
+  "TH",
+  "Bản đặc tả",
+  "AM và MB cùng hướng, độ dài AM gấp đôi MB nên hệ số phải là +2."
+ ],
+ "0601-11": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Cộng riêng các hoành độ và tung độ, được (3;8)."
+ ],
+ "0601-12": [
+  6,
+  "Định lí côsin",
+  "NB",
+  "Bản đặc tả",
+  "Cạnh c đối diện góc C nên dùng định lí côsin với hai cạnh a, b."
+ ],
+ "0601-13": [
+  4,
+  "Tối ưu tuyến tính",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Hệ tuyến tính. Điểm (2;−3) vi phạm y ≥ 0. Các đỉnh (−1;0), (1;0), (0;1) cho F lần lượt −5, 5, 6. Nhỏ nhất tại (−1;0)."
+ ],
+ "0601-14": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "AB và DC cùng hướng. Ghép AB với BC được AC. Hiệu AB trừ AC là CB có độ dài 2. Tích AB với AC bằng AB² = 4."
+ ],
+ "0601-15": [
+  5,
+  "Biến đổi lượng giác",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Góc nhọn có cos bằng 1/2 là 60°. Do đó sin bằng √3/2, cot dương, tổng bình phương bằng 1. Thay vào biểu thức rồi khai triển bình phương."
+ ],
+ "0601-16": [
+  6,
+  "Đo khoảng cách và chiều cao",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Áp dụng định lí sin cho IKA và IKB. Lấy hiệu hai khoảng cách từ I, được $380(\\sin65^\\circ/\\sin55^\\circ-\\sin50^\\circ/\\sin70^\\circ)\\approx111$ m."
+ ],
+ "0601-17": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Viết đẳng thức vectơ theo tọa độ được M = B + C − A = (8;0), nên a + b = 8."
+ ],
+ "0601-18": [
+  2,
+  "Phép toán tập hợp",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "$A∩B=\\left\\{2 ; 7 ; d\\right\\}$\n$A∪B=\\left\\{1 ; 2 ; 3 ; 4 ; 6 ; 7 ; 8 ; a ; b ; c ; d ; e\\right\\}$"
+ ],
+ "0601-19": [
+  4,
+  "Tối ưu tuyến tính",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Gọi x là số nồi sâm cần nấu Gọi y là số nồi sữa bắp cần nấu Theo bài ra ta có hệ $\\left\\{\\begin{gathered}200x+400y≥2000\\\\0≤x≤8\\\\0≤y≤4\\end{gathered}\\right.⇔\\left\\{\\begin{gathered}x+2y≥10\\\\0≤x≤8\\\\0≤y≤4\\end{gathered}\\right.$\nHàm mục tiêu $F(x;y)=4x+6y$ Xác định các toạ độ giao điểm $M(2;4)⇒F(2;4)=4.2+6.4=32$ $N(8;4)⇒F(8;4)=4.8+6.4=56$ $P(8;1)⇒F(8;1)=4.8+6.1=38$\nVậy tổng số giờ tối thiểu cần dùng là 32 giờ khi nấu 2 nồi sâm và 4 nồi sữa bắp."
+ ],
+ "0601-20": [
+  14,
+  "Phương sai và độ lệch chuẩn",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Ta sắp xếp mẫu số liệu theo chiều không giảm 154; 155; 155; 160; 160; 162; 162; 162; 165; 165; 170; 180 Ta có: $\\overline{x}=\\frac{154+155.2+160.2+162.3+165.2+170+180}{12}$ $=162,5$\nTa có: $Q_{2}=\\frac{162+162}{2}=162$ Ta tìm $Q_{1}$ là trung vị của nửa số liệu bên trái $Q_{2}$ 154; 155; 155; 160; 160; 162 Khi đó $Q_{1}=\\frac{155+160}{2}=157,5$ Ta tìm $Q_{3}$ là trung vị của nửa số liệu bên phải $Q_{2}$ 162; 162; 165; 165; 170; 180 Khi đó: $Q_{3}=\\frac{165+165}{2}=165$\nPhương sai: $s^{2}=\\frac{1}{12}[\\left(154-162,5\\right)^{2}+\\left(155-162,5\\right)^{2}.2+\\left(160-162,5\\right)^{2}.2$ $+\\left(162-162,5\\right)^{2}.3+\\left(165-162,5\\right)^{2}.2+\\left(170-162,5\\right)^{2}+\\left(180-162,5\\right)^{2}]$ $=47,75$\nĐộ lệch chuẩn:$s≈\\sqrt{47,75}≈6,9$"
+ ],
+ "0602-01": [
+  1,
+  "Phủ định và lượng từ",
+  "NB",
+  "Bản đặc tả",
+  "Đổi mọi thành tồn tại, phủ định > bằng ≤. Chỉ cần một phản ví dụ."
+ ],
+ "0602-02": [
+  7,
+  "Hướng và hai vectơ bằng nhau",
+  "NB",
+  "Bản đặc tả",
+  "Hai cạnh đối AB và DC song song, cùng chiều và bằng nhau."
+ ],
+ "0602-03": [
+  2,
+  "Đếm phần tử",
+  "NB",
+  "Bản đặc tả",
+  "Mỗi phần tử có hai lựa chọn, lấy hoặc không lấy. Ba phần tử cho 2³ = 8 tập con."
+ ],
+ "0602-04": [
+  2,
+  "Phép toán tập hợp",
+  "TH",
+  "Bản đặc tả",
+  "Phần chung gồm các số lớn hơn 1 và không vượt quá 3."
+ ],
+ "0602-05": [
+  3,
+  "Nhận diện bất phương trình",
+  "NB",
+  "Bản đặc tả",
+  "Hai hệ số 2 và −3 không cùng bằng 0, cả hai ẩn đều bậc nhất."
+ ],
+ "0602-06": [
+  4,
+  "Nghiệm của hệ",
+  "NB",
+  "Bản đặc tả",
+  "Thay (1;2) được 3 > 1 và 0 ≤ 4."
+ ],
+ "0602-07": [
+  5,
+  "Góc đặc biệt và góc bù",
+  "NB",
+  "Bản đặc tả",
+  "Hai góc bù nhau có cùng giá trị sin."
+ ],
+ "0602-08": [
+  6,
+  "Định lí sin",
+  "NB",
+  "Bản đặc tả",
+  "Định lí sin cho R = 6/(2sin30°) = 6."
+ ],
+ "0602-09": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Nhân cả hai tọa độ (2;−3) với −2."
+ ],
+ "0602-10": [
+  9,
+  "Trung điểm và trọng tâm",
+  "TH",
+  "Bản đặc tả",
+  "M là trung điểm BC nên tổng hai vectơ xuất phát từ A bằng hai lần vectơ AM."
+ ],
+ "0602-11": [
+  12,
+  "Quy tròn",
+  "NB",
+  "Bản đặc tả",
+  "Quy tròn đến hàng nghìn theo độ chính xác 100, được 23 749 000."
+ ],
+ "0602-12": [
+  13,
+  "Trung bình cộng",
+  "NB",
+  "Bản đặc tả",
+  "Tổng giá 8 túi là 3120 nghìn đồng, chia 8 được 390 nghìn đồng."
+ ],
+ "0602-13": [
+  4,
+  "Tối ưu tuyến tính",
+  "VD",
+  "Gợi ý",
+  "Cần 2x + y ≤ 80 và x + 2y ≤ 100. Phương án (25;35) cần 85 giờ tạo hình. Lợi nhuận 150x + 200y tại các đỉnh (0;0), (40;0), (20;40), (0;50) là 0, 6000, 11000, 10000 nghìn đồng."
+ ],
+ "0602-14": [
+  6,
+  "Giải tam giác",
+  "TH",
+  "Gợi ý",
+  "A = 180° − 105° − 30° = 45°. Định lí sin cho AB = 3√2 và AC = 3(1 + √3). Do đó CK = 2(1 + √3). Trong tam giác CKM, áp dụng côsin với CM = 3 được KM² = 7 + 2√3."
+ ],
+ "0602-15": [
+  14,
+  "Phương sai và độ lệch chuẩn",
+  "TH",
+  "Gợi ý",
+  "Khoảng biến thiên 6,5 − 3,4 = 3,1. Trung bình 28,2/6 = 4,7. Tổng bình phương độ lệch chia 6 bằng 1,3467 (xấp xỉ). Cộng hằng số không làm đổi các độ lệch."
+ ],
+ "0602-16": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "M(x;0) cho vectơ (20 − 5x;−5). Bình phương độ dài nhỏ nhất khi 20 − 5x = 0, tức x = 4. S = 8."
+ ],
+ "0602-17": [
+  14,
+  "Khoảng tứ phân vị",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Sắp tăng dần rồi lấy số thứ 3 và thứ 8, được 6,2 và 7,8. Hiệu bằng 1,6 giờ."
+ ],
+ "0602-18": [
+  11,
+  "Hợp lực và vận tốc",
+  "VD",
+  "Gợi ý",
+  "Áp dụng công thức định nghĩa tích vô hướng của hai vectơ $\\vec{a}$ và $\\vec{b}$: $\\vec{a}⋅\\vec{b}=|\\vec{a}|.|\\vec{b}|.\\cos (\\vec{a},\\vec{b})=3.4.\\cos 120°$\nTính được giá trị tích vô hướng: $\\vec{a}⋅\\vec{b}=12⋅\\left(-\\frac{1}{2}\\right)=-6$.\nXét bình phương vô hướng của vectơ tổng $\\vec{a}+\\vec{b}$: $|\\vec{a}+\\vec{b}|^{2}=(\\vec{a}+\\vec{b})^{2}=\\vec{a}^{2}+2\\vec{a}⋅\\vec{b}+\\vec{b}^{2}=|\\vec{a}|^{2}+2\\vec{a}⋅\\vec{b}+|\\vec{b}|^{2}$ Thay số ta được: $|\\vec{a}+\\vec{b}|^{2}=3^{2}+2(-6)+4^{2}=9-12+16=13$.\nSuy ra độ dài của vectơ tổng cần tìm là: $|\\vec{a}+\\vec{b}|=\\sqrt{13}$."
+ ],
+ "0602-19": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Gọi $B(x_{B};y_{B})$ là tọa độ vị trí tàu thủy sau 1,5 giờ. Quãng đường tàu thủy di chuyển được sau 1,5 giờ là$s=v.t=30.1,5=45$km suy ra $AB=45$.\nĐộ dài vectơ $\\vec{u}$ là $\\left|\\vec{u}\\right|=\\sqrt{3^{2}+4^{2}}=5$\nDo $\\overrightarrow{AB}$ cùng hướng với $\\vec{u}$ nên $\\overrightarrow{AB}=\\frac{AB}{\\left|\\vec{u}\\right|}.\\vec{u}=\\frac{45}{5}.\\vec{u}=9\\vec{u}$ Theo quy tắc ba điểm: $\\overrightarrow{OB}=\\overrightarrow{OA}+\\overrightarrow{AB}=\\overrightarrow{OA}+9\\vec{u}$\nSuy ra $\\left\\{\\begin{gathered}x_{B}=1+9.3\\\\y_{B}=2+9.4\\end{gathered}\\right.$ hay $\\left\\{\\begin{gathered}x_{B}=28\\\\y_{B}=38\\end{gathered}\\right.$. Vậy $B\\left(28;38\\right)$."
+ ],
+ "0602-20": [
+  6,
+  "Diện tích tam giác",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Đường chéo $BD$ chia mảnh đất tứ giác $ABCD$ thành hai tam giác $ΔBCD$ và $ΔABD$. Trong tam giác $BCD$ có $BC=CD=4 m,\\widehat{BCD}=120°$. Diện tích tam giác $BCD$ là: $S_{1}=S_{ΔBCD}=\\frac{1}{2}BC.CD.\\sin 120°=\\frac{1}{2}⋅4⋅4⋅\\frac{\\sqrt{3}}{2}=4\\sqrt{3} (m^{2})$\nÁp dụng định lí côsin trong tam giác $BCD$: $BD^{2}=BC^{2}+CD^{2}-2BC.CD.\\cos 120°=48$ $⇒BD=\\sqrt{48}=4\\sqrt{3} (m)$. Vì tam giác $BCD$ cân tại $C$ nên $\\widehat{CBD}=\\frac{180°-120°}{2}=30°$.\nTrong tam giác $ABD$, do đường chéo $BD$ nằm bên trong tứ giác nên: $\\widehat{ABD}=\\widehat{ABC}-\\widehat{CBD}=100°-30°=70°$. Diện tích tam giác $ABD$ là: $S_{2}=S_{ΔABD}=\\frac{1}{2}AB.BD.\\sin 70°=\\frac{1}{2}.6.4\\sqrt{3}.\\sin 70°=12\\sqrt{3}.\\sin 70°(m^{2})$ Diện tích cả mảnh đất tứ giác $ABCD$ là: $S=S_{1}+S_{2}=4\\sqrt{3}+12\\sqrt{3}\\sin 70°(m^{2})$.\nĐơn giá lát gạch là $250 nghìn$ đồng $/m^{2}$ $=250 000$ đồng $/m^{2}$. Tổng số tiền cần trả để lát gạch toàn bộ mảnh đất là: $T=S×250 000=\\left(4\\sqrt{3}+12\\sqrt{3}\\sin 70°\\right)×250 000≈6 614 837$ đồng. Làm tròn kết quả đến hàng nghìn: $6 615 000$ đồng."
+ ],
+ "0701-01": [
+  1,
+  "Nhận diện mệnh đề",
+  "NB",
+  "Bản đặc tả",
+  "Câu hỏi không có giá trị đúng hoặc sai."
+ ],
+ "0701-02": [
+  3,
+  "Thử cặp nghiệm",
+  "NB",
+  "Bản đặc tả",
+  "Thay (−1;2) được −1 + 4 = 3 > 0."
+ ],
+ "0701-03": [
+  9,
+  "Trung điểm và trọng tâm",
+  "NB",
+  "Bản đặc tả",
+  "G chia trung tuyến AM theo tỉ số 2:1 kể từ A. Đảo hướng AG thành GA phải đổi dấu."
+ ],
+ "0701-04": [
+  4,
+  "Nhận diện hệ",
+  "NB",
+  "Bản đặc tả",
+  "Hệ đã chọn chứa dấu bằng, là hệ phương trình."
+ ],
+ "0701-05": [
+  2,
+  "Phép toán tập hợp",
+  "NB",
+  "Bản đặc tả",
+  "Phần bù gồm các số không vượt quá 2, kể cả 2."
+ ],
+ "0701-06": [
+  12,
+  "Quy tròn",
+  "NB",
+  "Bản đặc tả",
+  "Giữ ba chữ số sau dấu phẩy, chữ số kế tiếp làm tăng hàng phần nghìn."
+ ],
+ "0701-07": [
+  5,
+  "Góc đặc biệt và góc bù",
+  "NB",
+  "Bản đặc tả",
+  "Góc tù có sin dương, cos âm nên cot âm."
+ ],
+ "0701-08": [
+  6,
+  "Định lí côsin",
+  "NB",
+  "Bản đặc tả",
+  "Thay cos120° = −1/2 vào định lí côsin. Số hạng cuối trở thành +bc."
+ ],
+ "0701-09": [
+  8,
+  "Cộng và trừ vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Đổi thứ tự và ghép AC với CB được AB, trái hướng với BA."
+ ],
+ "0701-10": [
+  11,
+  "Góc giữa hai vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Chia tích vô hướng cho tích hai độ dài, được cos góc bằng −1 nên góc là 180°."
+ ],
+ "0701-11": [
+  13,
+  "Trung bình cộng",
+  "NB",
+  "Bản đặc tả",
+  "Tổng tần số là 49. Tổng thời gian 459,6 giây, chia 49 rồi làm tròn được 9,4 giây."
+ ],
+ "0701-12": [
+  7,
+  "Hướng và hai vectơ bằng nhau",
+  "NB",
+  "Bản đặc tả",
+  "AB và CD là hai cạnh đối song song, nên hai vectơ cùng phương dù ngược hướng."
+ ],
+ "0701-13": [
+  14,
+  "Khoảng biến thiên và phân tán",
+  "NB",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Dãy tăng là 149, 152, 154, 157, 160, 165, 166, 169, 177. Khoảng biến thiên 28, trung vị 160, hai tứ phân vị ngoài 153 và 167,5. Trung bình 161."
+ ],
+ "0701-14": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "AB và AC có tọa độ (−2;−1), (−5;1), không cùng phương. Trung điểm AB là (3;1,5). D = A + C − B = (1;4). Đoạn AC cắt Oy tại (0;2,8), cho tổng khoảng cách nhỏ nhất."
+ ],
+ "0701-15": [
+  6,
+  "Giải tam giác",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "A = 40°. Định lí sin cho tỉ số chung 2R = 137,5/sin40°. Suy ra R ≈ 106,96 cm và b = 2Rsin83° ≈ 212,3 cm."
+ ],
+ "0701-16": [
+  2,
+  "Đếm phần tử",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Có 45 − 4 = 41 bạn tham gia. Tổng hai nhóm đếm trùng 35 + 16 − 41 = 10 bạn."
+ ],
+ "0701-17": [
+  13,
+  "Trung vị và tứ phân vị",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Hai giá trị giữa cho x + x² + 1 = 21. Giải (x − 4)(x + 5) = 0, chọn x = 4 và kiểm tra thứ tự."
+ ],
+ "0701-18": [
+  2,
+  "Phép toán tập hợp",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Các phần tử chung phải lớn hơn 2 và không lớn hơn 4. Vậy $A\\cap B=(2;4]$."
+ ],
+ "0701-19": [
+  6,
+  "Giải tam giác",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Áp dụng định lí côsin, $\\cos A=(4^2+9^2-7^2)/(2\\cdot4\\cdot9)=2/3$. Suy ra $A\\approx48^\\circ$."
+ ],
+ "0701-20": [
+  4,
+  "Tối ưu tuyến tính",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Gọi x, y lần lượt là số tạ bánh chưng và bánh tét. Ta có x, y không âm, x + y ≤ 8 và 2x + 3y ≤ 18. Lợi nhuận F = 2x + 2,5y tại (0;0), (8;0), (6;2), (0;6) là 0, 16, 17, 15 triệu đồng. Chọn 6 tạ bánh chưng và 2 tạ bánh tét để thu 17 triệu đồng."
+ ],
+ "0701-21": [
+  11,
+  "Hợp lực và vận tốc",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Hai vectơ vận tốc tạo góc 45°. Cộng vận tốc theo quy tắc hình bình hành. Bình phương tốc độ là $650^2+35^2+2\\cdot650\\cdot35\\cos45^\\circ$. Lấy căn rồi làm tròn đến phần trăm, được 675,20 km/h."
+ ],
+ "0702-01": [
+  1,
+  "Nhận diện mệnh đề",
+  "NB",
+  "Bản đặc tả",
+  "3 là một khẳng định cụ thể về số nguyên tố lẻ nhỏ nhất, có thể xác định đúng sai."
+ ],
+ "0702-02": [
+  2,
+  "Phép toán tập hợp",
+  "NB",
+  "Bản đặc tả",
+  "Gom phần tử của hai tập, mỗi phần tử ghi một lần."
+ ],
+ "0702-03": [
+  1,
+  "Phủ định và lượng từ",
+  "NB",
+  "Bản đặc tả",
+  "Đổi mọi thành tồn tại, dấu bằng thành khác."
+ ],
+ "0702-04": [
+  4,
+  "Nghiệm của hệ",
+  "TH",
+  "Bản đặc tả",
+  "Thay (1;−2) được 7 > 5 và 0 < 3."
+ ],
+ "0702-05": [
+  4,
+  "Nhận diện hệ",
+  "NB",
+  "Bản đặc tả",
+  "Cả hai bất phương trình đều tuyến tính theo x và y."
+ ],
+ "0702-06": [
+  6,
+  "Diện tích tam giác",
+  "NB",
+  "Bản đặc tả",
+  "Diện tích bằng nửa tích hai cạnh 5, 7 và sin góc xen giữa."
+ ],
+ "0702-07": [
+  5,
+  "Góc đặc biệt và góc bù",
+  "TH",
+  "Bản đặc tả",
+  "Sin150° bằng sin30° vì hai góc bù nhau."
+ ],
+ "0702-08": [
+  7,
+  "Hướng và hai vectơ bằng nhau",
+  "NB",
+  "Bản đặc tả",
+  "O là trung điểm EB, nên EO và OB cùng hướng và cùng độ dài."
+ ],
+ "0702-09": [
+  8,
+  "Cộng và trừ vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Thay vectơ đối của AC bằng CA rồi ghép CA với AB được CB."
+ ],
+ "0702-10": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Đọc hệ số theo thứ tự hai vectơ đơn vị, được (5;3)."
+ ],
+ "0702-11": [
+  12,
+  "Quy tròn",
+  "NB",
+  "Bản đặc tả",
+  "Hàng phần trăm là 4 nên khi làm tròn đến phần mười giữ nguyên chữ số 3."
+ ],
+ "0702-12": [
+  13,
+  "Mốt",
+  "NB",
+  "Bản đặc tả",
+  "Giá trị 300 xuất hiện nhiều nhất nên là mốt."
+ ],
+ "0702-13": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "TH",
+  "Gợi ý",
+  "AB có tọa độ (5;−4), BC là (−4;5). Cả hai có bình phương độ dài 41. Tích vô hướng −40 khác 0 nên không vuông tại B."
+ ],
+ "0702-14": [
+  6,
+  "Giải tam giác",
+  "TH",
+  "Gợi ý",
+  "BC² = 2500 + 6400 − 2·50·80·cos60° = 4900. Diện tích 1000√3. Bán kính ngoại tiếp R = 70/(2sin60°) = 70√3/3."
+ ],
+ "0702-15": [
+  4,
+  "Tối ưu tuyến tính",
+  "VD",
+  "Gợi ý",
+  "(0;1) thỏa hệ, (4;1) vi phạm 2x + y ≤ 4. Các đỉnh là (0;0), (2;0), (4/3;4/3), (0;2). F lớn nhất bằng 49/3 tại (4/3;4/3)."
+ ],
+ "0702-16": [
+  2,
+  "Đếm phần tử",
+  "VD",
+  "Gợi ý",
+  "Số bạn bị đếm hai lần bằng 25 + 20 − 40 = 5 nếu 40 bạn thuộc hợp của hai câu lạc bộ."
+ ],
+ "0702-17": [
+  3,
+  "Thử cặp nghiệm",
+  "VD",
+  "Gợi ý",
+  "Còn 600 − 30·8 = 360 nghìn đồng. Chia cho 12 được tối đa 30 quyển."
+ ],
+ "0702-18": [
+  11,
+  "Góc giữa hai vectơ",
+  "VD",
+  "Gợi ý",
+  "$\\cos \\left(\\overrightarrow{u},\\overrightarrow{v}\\right)=\\frac{\\overrightarrow{u}.\\overrightarrow{v}}{\\left|\\overrightarrow{u}\\right|.\\left|\\overrightarrow{v}\\right|}$\n$\\cos \\left(\\overrightarrow{u},\\overrightarrow{v}\\right)=\\frac{6}{3.4}=\\frac{1}{2}$"
+ ],
+ "0702-19": [
+  14,
+  "Khoảng biến thiên và phân tán",
+  "VD",
+  "Gợi ý",
+  "a) Giá trị có tần số lớn nhất là 8 (tần số bằng 8) nên mốt của mẫu số liệu là $M_{o}=8$\nKhoảng biến thiên của mẫu số liệu là: R = 10 - 6 = 4.\nb) Số điểm trung bình của 20 học sinh trên là: $\\overline{x}=\\frac{6.2+7.5+8.8+9.3+10.2}{20}$\n$\\overline{x}=\\frac{158}{20}=7,9$"
+ ],
+ "0702-20": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "VD",
+  "Gợi ý",
+  "a) Ta có: $\\overrightarrow{AB}=\\left(3;2\\right),\\overrightarrow{AC}=\\left(6;-1\\right)⇒2\\overrightarrow{AB}=\\left(6;4\\right)$\nSuy ra $\\overrightarrow{u}=2\\overrightarrow{AB}-\\overrightarrow{AC}=\\left(6-6;4-(-1)\\right)=\\left(0;5\\right)$\nb) Gọi D(x; y). Ta có$\\overrightarrow{DC}=\\left(5-x;-y\\right)$. Tứ giác ABCD là hình bình hành ⇔$\\overrightarrow{AB}=\\overrightarrow{DC}$\n⇔$\\left\\{\\begin{gathered}5-x=3\\\\-y=2\\end{gathered}\\right.⇔\\left\\{\\begin{gathered}x=2\\\\y=-2\\end{gathered}\\right.$ Vậy D(2; -2)."
+ ],
+ "0702-21": [
+  11,
+  "Hợp lực và vận tốc",
+  "VD",
+  "Gợi ý",
+  "Trọng lượng của vật: $P=m.g=40\\sqrt{3}.10=400\\sqrt{3}$(N) Vật ở trạng thái cân bằng nên $\\overrightarrow{T_{1}}+\\overrightarrow{T_{2}}+\\overrightarrow{P}=\\overrightarrow{0}⇔\\overrightarrow{T_{1}}+\\overrightarrow{T}_{2}=-\\overrightarrow{P}$ Độ lớn của lực $\\left|\\overrightarrow{T}_{1}+\\overrightarrow{T_{2}}\\right|=\\left|\\overrightarrow{P}\\right|=P=400\\sqrt{3}$(N)\nVì $\\left|\\overrightarrow{T_{1}}\\right|=\\overrightarrow{\\left|T_{2}\\right|}=\\overrightarrow{\\left|T\\right|}=T$ và $\\left(\\overrightarrow{T}_{1},\\overrightarrow{T_{2}}\\right)=60^{\\circ}$ nên $\\left|\\overrightarrow{T_{1}}+\\overrightarrow{T_{2}}\\right|=\\sqrt{T^{2}+T^{2}+2.T.T.\\cos 60^{\\circ}}=T\\sqrt{3}$ Suy ra $T\\sqrt{3}=400\\sqrt{3}⇔T=400$(N)."
+ ],
+ "0703-01": [
+  1,
+  "Phủ định và lượng từ",
+  "NB",
+  "Gợi ý",
+  "Phủ định mệnh đề với mọi bằng tồn tại, phủ định ≥ 0 là < 0."
+ ],
+ "0703-02": [
+  2,
+  "Phép toán tập hợp",
+  "NB",
+  "Gợi ý",
+  "Các phần tử chung chạy từ 3 đến 7, lấy cả hai đầu."
+ ],
+ "0703-03": [
+  3,
+  "Thử cặp nghiệm",
+  "NB",
+  "Gợi ý",
+  "Vế trái tại (0;2) bằng 0 − 4 + 5 = 1 > 0."
+ ],
+ "0703-04": [
+  5,
+  "Góc đặc biệt và góc bù",
+  "NB",
+  "Gợi ý",
+  "Hai góc 120° và 60° bù nhau, nên cos120° = −cos60° = −1/2."
+ ],
+ "0703-05": [
+  6,
+  "Định lí côsin",
+  "TH",
+  "Gợi ý",
+  "BC² = 25 + 64 − 2·5·8·cos60° = 49. Lấy căn dương được 7."
+ ],
+ "0703-06": [
+  7,
+  "Hướng và hai vectơ bằng nhau",
+  "NB",
+  "Gợi ý",
+  "Viết điểm đầu M trước, điểm cuối N sau, đặt mũi tên trên MN."
+ ],
+ "0703-07": [
+  9,
+  "Trung điểm và trọng tâm",
+  "NB",
+  "Gợi ý",
+  "Hai vectơ từ trung điểm tới hai đầu mút đối nhau nên có tổng bằng vectơ không. Chiều ngược lại cũng đúng."
+ ],
+ "0703-08": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "TH",
+  "Gợi ý",
+  "Trừ tọa độ điểm đầu khỏi điểm cuối, được (5 − 2;−1 + 3) = (3;2)."
+ ],
+ "0703-09": [
+  11,
+  "Hợp lực và vận tốc",
+  "VD",
+  "Gợi ý",
+  "Hai lực vuông góc. Theo Pythagore, $F=\\sqrt{60^2+80^2}=100$ N. Tổng 140 N chỉ đúng khi hai lực cùng hướng."
+ ],
+ "0703-10": [
+  12,
+  "Quy tròn",
+  "NB",
+  "Gợi ý",
+  "Quy tròn đến hàng nghìn. Ba chữ số cuối là 275 nên làm tròn xuống."
+ ],
+ "0703-11": [
+  13,
+  "Mốt",
+  "NB",
+  "Gợi ý",
+  "Tần số lớn nhất 126 ứng với cỡ áo 38. Mốt là cỡ áo, không phải tần số."
+ ],
+ "0703-12": [
+  13,
+  "Trung bình cộng",
+  "TH",
+  "Gợi ý",
+  "Tổng 53 chia cho 9 bằng 5,888… nên chọn 5,9."
+ ],
+ "0703-13": [
+  6,
+  "Giải tam giác",
+  "TH",
+  "Gợi ý",
+  "AC² = 64 + 25 − 40 = 49. Vì 8² < 7² + 5² nên A nhọn. R = 7/(2sin60°) = 7√3/3. Theo định lí sin, T = (8 − 14 + 5)/(2R) khác 0."
+ ],
+ "0703-14": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "TH",
+  "Gợi ý",
+  "AB có tọa độ (2;3), trung điểm là (3;−0,5), trọng tâm là (2;−2/3). Lấy AB − 2AC được (6;1), cộng với tọa độ A được M(8;−1)."
+ ],
+ "0703-15": [
+  14,
+  "Phương sai và độ lệch chuẩn",
+  "TH",
+  "Gợi ý",
+  "Có 10 số, tổng 396 nên trung bình 39,6. Nửa trên gồm 43, 55, 59, 72, 74 nên Q₃ = 59. Phương sai bằng 549,64."
+ ],
+ "0703-16": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "VD",
+  "Gợi ý",
+  "AB có tọa độ (−3;1), AC có tọa độ (1;−4). Tích vô hướng là −3 − 4 = −7."
+ ],
+ "0703-17": [
+  14,
+  "Phương sai và độ lệch chuẩn",
+  "VD",
+  "Gợi ý",
+  "Tính trung bình và phương sai bằng trung bình bình phương trừ bình phương trung bình. Lấy căn phương sai 47,75 được xấp xỉ 6,9 cm."
+ ],
+ "0703-18": [
+  13,
+  "Trung bình cộng",
+  "TH",
+  "Gợi ý",
+  "Ta có sản lượng trung bình của 40 thửa ruộng là: $\\overline{x}=\\frac{1}{40}\\left(5.20+8.21+11.22+10.23+6.24\\right)=22,1$(tấn)."
+ ],
+ "0703-19": [
+  6,
+  "Đo khoảng cách và chiều cao",
+  "VD",
+  "Gợi ý",
+  "Từ hình vẽ, suy ra $\\widehat{BAC}=10^{\\circ}$ và $\\widehat{ABD}=180^{\\circ}-\\left(\\widehat{BAD}+\\widehat{ADB}\\right)=180^{\\circ}-\\left(50^{\\circ}+90^{\\circ}\\right)=40^{\\circ}$\nÁp dụng định lí sin trong tam giác $ABC$, ta có $\\frac{BC}{\\sin \\widehat{BAC}}=\\frac{AC}{\\sin \\widehat{ABC}}\\overline{→}AC=\\frac{BC.\\sin \\widehat{ABC}}{\\sin \\widehat{BAC}}=\\frac{6.\\sin 40^{\\circ}}{\\sin 10^{\\circ}}≈22,2 m$\nTrong tam giác vuông $ADC$, ta có $\\sin \\widehat{CAD}=\\frac{CD}{AC}\\overline{→}CD=AC.\\sin \\widehat{CAD}=14,3 m.$\nChiều cao của tòa nhà là $CH=CD+DH=14,3+7=21,3 m.$"
+ ],
+ "0703-20": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "VD",
+  "Gợi ý",
+  "Ta có $\\overrightarrow{AK}=(1;-1)$; $I$ là trung điểm $AC ⇒ C(4;-1)$ Gọi $B(x;y)$, $D(2t;t)$ là điểm cần tìm $⇒ \\overrightarrow{AB}=(x+2;y-3), \\overrightarrow{DC}=(4-2t;-1-t)$\nVectơ $\\overrightarrow{AB}, \\overrightarrow{AK}$ cùng phương nên $\\frac{x+2}{1}=\\frac{y-3}{-1}⇔x+2=3-y⇔y=1-x ⇒ B(x;1-x) ⇒ \\overrightarrow{AB}=(x+2;-x-2)$\n$ABCD$ là hình bình hành $⇒ \\overrightarrow{AB}=\\overrightarrow{DC}$ $⇔\\left\\{\\begin{matrix}x+2=4-2t\\\\-x-2=-1-t\\end{matrix}⇔\\right.\\left\\{\\begin{matrix}x+2t=2\\\\-x+t=1\\end{matrix}⇔\\left\\{\\begin{matrix}x=0\\\\t=1\\end{matrix}\\right.\\right.$ Vậy $B(0;1)$, $D(2;1)$"
+ ],
+ "0704-01": [
+  1,
+  "Nhận diện mệnh đề",
+  "NB",
+  "Gợi ý",
+  "15 = 3·5. Đây là một khẳng định sai nhưng vẫn là mệnh đề vì có giá trị chân lí."
+ ],
+ "0704-02": [
+  2,
+  "Phép toán tập hợp",
+  "NB",
+  "Gợi ý",
+  "Lọc các phần tử thuộc đồng thời hai tập, được 2, 3 và 5."
+ ],
+ "0704-03": [
+  3,
+  "Thử cặp nghiệm",
+  "NB",
+  "Gợi ý",
+  "Thay (3;2) được 6 − 2 = 4 > 3."
+ ],
+ "0704-04": [
+  5,
+  "Góc đặc biệt và góc bù",
+  "NB",
+  "Gợi ý",
+  "Hai góc bù có cùng sin, cos đối nhau. Vì vậy cot cũng phải đổi dấu khi xác định."
+ ],
+ "0704-05": [
+  6,
+  "Định lí côsin",
+  "TH",
+  "Gợi ý",
+  "BC² = 25 + 36 − 2·5·6·cos60° = 31. Lấy căn dương."
+ ],
+ "0704-06": [
+  8,
+  "Cộng và trừ vectơ",
+  "NB",
+  "Gợi ý",
+  "Đi từ A tới B rồi tới C tương đương đi thẳng từ A tới C."
+ ],
+ "0704-07": [
+  9,
+  "Trung điểm và trọng tâm",
+  "NB",
+  "Gợi ý",
+  "Tách MA và MB qua I. Hai vectơ IA, IB đối nhau nên chỉ còn hai lần MI."
+ ],
+ "0704-08": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "TH",
+  "Gợi ý",
+  "Bình phương khoảng cách là tổng bình phương hai hiệu tọa độ, bằng 25."
+ ],
+ "0704-09": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "TH",
+  "Gợi ý",
+  "Nhân các tọa độ tương ứng rồi cộng, hai tích triệt tiêu."
+ ],
+ "0704-10": [
+  12,
+  "Quy tròn",
+  "NB",
+  "Gợi ý",
+  "Sai số 0,005 ứng với nửa đơn vị hàng phần trăm. Chữ số phần nghìn là 1, giữ 3,14."
+ ],
+ "0704-11": [
+  13,
+  "Mốt",
+  "NB",
+  "Gợi ý",
+  "Đếm số lần xuất hiện, 8 có tần số cao nhất."
+ ],
+ "0704-12": [
+  14,
+  "Khoảng biến thiên và phân tán",
+  "NB",
+  "Gợi ý",
+  "Lấy chiều cao lớn nhất trừ nhỏ nhất, 171 − 158 = 13 cm."
+ ],
+ "0704-13": [
+  4,
+  "Tối ưu tuyến tính",
+  "VD",
+  "Gợi ý",
+  "Hệ tuyến tính, M cho 7 ≤ 10 và 9 ≤ 16. Giao hai đường biên xiên là (6;4). Tại bốn đỉnh O, A, B, C thu được 0, 24, 26, 20 nên cực đại là 26."
+ ],
+ "0704-14": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "TH",
+  "Gợi ý",
+  "AB và AC có tọa độ (3;4) và (−4;3), vuông góc và cùng dài 5. Trung điểm AC là (−1;2,5). BC dài 5√2. D = B + C − A = (0;8)."
+ ],
+ "0704-15": [
+  14,
+  "Phương sai và độ lệch chuẩn",
+  "TH",
+  "Gợi ý",
+  "Tổng bằng 82. Hai giá trị giữa đều là 8. Q₁ = 7, Q₃ = 9. Độ lệch chuẩn √1,56 ≈ 1,25 lớn hơn 0,85 nên nhóm B đồng đều hơn."
+ ],
+ "0704-16": [
+  6,
+  "Định lí sin",
+  "VD",
+  "Gợi ý",
+  "Định lí sin cho AB = 8sin45°/sin60° ≈ 6,53."
+ ],
+ "0704-17": [
+  11,
+  "Công của lực",
+  "VD",
+  "Gợi ý",
+  "Công bằng 100·20·cos30° = 1000√3 ≈ 1732 J."
+ ],
+ "0704-18": [
+  2,
+  "Phép toán tập hợp",
+  "TH",
+  "Gợi ý",
+  "• $A ∩ B = \\left[1; 5\\right]$.\n• $A ∪ B = \\left(-3; 8\\right)$.\n• $A \\setminus B = \\left(-3; 1\\right)$.\n• $C_{ℝ}A = ℝ \\setminus A = \\left(-∞; -3\\right] ∪ \\left(5; +∞\\right)$."
+ ],
+ "0704-19": [
+  9,
+  "Trung điểm và trọng tâm",
+  "VD",
+  "Gợi ý",
+  "a) Vì $O$ là tâm hình bình hành $ABCD$ nên $O$ là trung điểm của $AC$ và $BD$.\nVới điểm $M$ bất kì, ta có: $\\overrightarrow{MA} + \\overrightarrow{MC} = 2\\overrightarrow{MO}$ và $\\overrightarrow{MB} + \\overrightarrow{MD} = 2\\overrightarrow{MO}$. Vậy $\\overrightarrow{MA} + \\overrightarrow{MC} = \\overrightarrow{MB} + \\overrightarrow{MD}$.\n2b) Vì $G$ là trọng tâm $ΔABC$ nên $\\overrightarrow{DG} = \\frac{1}{3}\\left(\\overrightarrow{DA} + \\overrightarrow{DB} + \\overrightarrow{DC}\\right)$.\nThay $\\overrightarrow{DA} = -\\overrightarrow{AD}$, $\\overrightarrow{DB} = \\overrightarrow{AB} - \\overrightarrow{AD}$ và $\\overrightarrow{DC} = \\overrightarrow{AB}$ vào ta được: $\\overrightarrow{DG} = \\frac{1}{3}\\left(-\\overrightarrow{AD} + \\overrightarrow{AB} - \\overrightarrow{AD} + \\overrightarrow{AB}\\right) = \\frac{2}{3}\\overrightarrow{AB} - \\frac{2}{3}\\overrightarrow{AD}$."
+ ],
+ "0704-20": [
+  6,
+  "Đo khoảng cách và chiều cao",
+  "VD",
+  "Gợi ý",
+  "Vì ba điểm $A, B, C$ thẳng hàng và $B$ nằm giữa $A, C$ nên $\\widehat{ABD} = 180^{\\circ} - \\widehat{CBD} = 180^{\\circ} - 58^{\\circ}= 122^{\\circ}$. Suy ra $\\widehat{ADB} = 180^{\\circ} - \\left(\\widehat{DAB} + \\widehat{ABD}\\right) = 180^{\\circ}- \\left(42^{\\circ}+ 122^{\\circ}\\right) = 16^{\\circ}$.\nXét $ΔABD$, áp dụng định lí sin ta có: $\\frac{BD}{\\sin \\widehat{DAB}} = \\frac{AB}{\\sin \\widehat{ADB}} ⇒ BD = \\frac{AB ⋅ \\sin 42^{\\circ}}{\\sin 16^{\\circ}} = \\frac{35 ⋅ \\sin 42^{\\circ}}{\\sin 16^{\\circ}} ≈ 84,97 \\left(m\\right)$.\nXét $ΔBCD$ vuông tại $C$, ta có: $CD = BD ⋅ \\sin \\widehat{CBD} = \\frac{35 ⋅ \\sin 42^{\\circ} ⋅ \\sin 58^{\\circ}}{\\sin 16^{\\circ}}$ $≈ 72,0545 \\left(m\\right)$\nVậy chiều cao của tháp phát sóng là $72,1 m$"
+ ],
+ "0801-01": [
+  1,
+  "Phủ định và lượng từ",
+  "NB",
+  "Bản đặc tả",
+  "Đổi mọi thành tồn tại và > thành ≤. Phủ định sai vì bình phương một số thực cộng 1 luôn dương."
+ ],
+ "0801-02": [
+  2,
+  "Phép toán tập hợp",
+  "NB",
+  "Bản đặc tả",
+  "Loại khỏi A các phần tử có trong B, còn 1 và 2."
+ ],
+ "0801-03": [
+  3,
+  "Nhận diện bất phương trình",
+  "NB",
+  "Bản đặc tả",
+  "Chi phí là 3x + 2y theo đơn vị đề dùng, không được vượt quá 30."
+ ],
+ "0801-04": [
+  6,
+  "Định lí côsin",
+  "NB",
+  "Bản đặc tả",
+  "c² = 64 + 100 − 2·8·10·cos60° = 84 nên c = 2√21."
+ ],
+ "0801-05": [
+  8,
+  "Cộng và trừ vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Đổi −AD thành DA rồi ghép DA với AB được DB."
+ ],
+ "0801-06": [
+  9,
+  "Trung điểm và trọng tâm",
+  "TH",
+  "Bản đặc tả",
+  "Tổng GB và GC bằng GA đổi hướng. Trung tuyến từ A dài 12/2 = 6 nên AG dài 2·6/3 = 4."
+ ],
+ "0801-07": [
+  9,
+  "Trung điểm và trọng tâm",
+  "NB",
+  "Bản đặc tả",
+  "I là trung điểm nên IA và IB đối nhau, tổng bằng vectơ không."
+ ],
+ "0801-08": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Nhân từng tọa độ của a với 2 rồi cộng với tọa độ tương ứng của b, được (1;2)."
+ ],
+ "0801-09": [
+  11,
+  "Góc giữa hai vectơ",
+  "TH",
+  "Bản đặc tả",
+  "Tích vô hướng là −1 + 3 = 2. Hai độ dài đều bằng 2 nên cos góc bằng 1/2."
+ ],
+ "0801-10": [
+  12,
+  "Quy tròn",
+  "NB",
+  "Bản đặc tả",
+  "Với độ chính xác 0,01 m, quy tròn đến hàng phần mười."
+ ],
+ "0801-11": [
+  13,
+  "Trung bình cộng",
+  "NB",
+  "Bản đặc tả",
+  "Tổng có trọng số là 25·2 + 26·3 + 27·4 + 29·3 + 30·3 + 31 = 444. Chia cho 16 được 27,75."
+ ],
+ "0801-12": [
+  14,
+  "Phương sai và độ lệch chuẩn",
+  "NB",
+  "Bản đặc tả",
+  "Tính trung bình các bình phương rồi trừ bình phương của trung bình, kết quả bằng 8."
+ ],
+ "0801-13": [
+  2,
+  "Phép toán tập hợp",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Khoảng mở không lấy hai đầu. Giao là [1;4], hợp là (−3;6). Phần B ngoài A là (4;6), chỉ chứa số nguyên 5."
+ ],
+ "0801-14": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Hai cặp (2;−3) và (−4;1) không tỉ lệ. Giải 2m − 4n = 0, −3m + n = −10 được (4;2). Tích của (2;−3) và (10;−5) là 35."
+ ],
+ "0801-15": [
+  14,
+  "Giá trị ngoại lệ",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Tổng 5904 chia 12 bằng 492, mốt 450, trung vị 440. Q₁ = 398 và Q₃ = 535 cho hai ngưỡng 192,5 và 740,5. Chỉ 1002 là ngoại lệ."
+ ],
+ "0801-16": [
+  6,
+  "Đo khoảng cách và chiều cao",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Đặt x = AC. Theo định lí côsin, x² − 10x cos37° + 25 − 144 = 0. Chọn nghiệm dương x ≈ 15,6 km."
+ ],
+ "0801-17": [
+  4,
+  "Tối ưu tuyến tính",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Với x, y là hai diện tích, ta có x + y ≤ 10 và 2x + 3y ≤ 24. Lợi nhuận 30x + 40y tại (0;0), (10;0), (6;4), (0;8) là 0, 300, 340, 320 triệu đồng."
+ ],
+ "0801-18": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "a) Ta có $\\overrightarrow{AB} = \\left( 3 - 1;2 - ( - 2) \\right) = (2;4)$ và $\\overrightarrow{AC} = \\left( - 1 - 1;4 - ( - 2) \\right) = ( - 2;6)$.\nb) Gọi $E(x;0) \\in Ox \\Rightarrow \\overrightarrow{AE} = (x - 1;2)$. Để $A,B,E$ thẳng hàng thì $\\overrightarrow{AE},\\overrightarrow{AB}$ cùng phương:\n$\\frac{x - 1}{2} = \\frac{2}{4} \\Leftrightarrow x - 1 = 1 \\Leftrightarrow x = 2$. Vậy $E(2;0)$.\nc) Ta có $\\overrightarrow{BC} = ( - 4;2) \\Rightarrow 2\\overrightarrow{AB} - \\overrightarrow{BC} = (8;6)$. Gọi $D\\left( x_{D};y_{D} \\right) \\Rightarrow \\overrightarrow{AD} = \\left( x_{D} - 1;y_{D} + 2 \\right) = (8;6) \\Leftrightarrow x_{D} = 9,y_{D} = 4$. Vậy $D(9;4)$."
+ ],
+ "0801-19": [
+  11,
+  "Công của lực",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Xe dịch chuyển thẳng từ $A$ đến $B$ nên $\\left| \\overrightarrow{AB} \\right| = 150\\text{ m}$. Công $m$ của lực kéo $\\overrightarrow{F}$ là: $m = \\overrightarrow{F} \\cdot \\overrightarrow{AB} = \\left| \\overrightarrow{F} \\right| \\cdot \\left| \\overrightarrow{AB} \\right| \\cdot \\cos 60^{\\circ} = 80 \\cdot 150 \\cdot \\frac{1}{2} = 6000\\text{ (J)}$.\nVì ${\\overrightarrow{F}}_{1}$ hướng thẳng đứng và $\\overrightarrow{AB}$ nằm ngang nên ${\\overrightarrow{F}}_{1}\\bot\\overrightarrow{AB} \\Rightarrow {\\overrightarrow{F}}_{1} \\cdot \\overrightarrow{AB} = 0$. Vậy công $n = 0\\text{ (J)}$.\nCông $k$ của lực ${\\overrightarrow{F}}_{2}$ là: $k = {\\overrightarrow{F}}_{2} \\cdot \\overrightarrow{AB} = \\left( \\overrightarrow{F} - {\\overrightarrow{F}}_{1} \\right) \\cdot \\overrightarrow{AB} = \\overrightarrow{F} \\cdot \\overrightarrow{AB} - {\\overrightarrow{F}}_{1} \\cdot \\overrightarrow{AB} = 6000 - 0 = 6000\\text{ (J)}$.\nGiá trị biểu thức $S = m - n + 2k = 6000 - 0 + 2 \\cdot 6000 = 18\\, 000$."
+ ],
+ "0801-20": [
+  14,
+  "Phương sai và độ lệch chuẩn",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "a) Số bài tập hoàn thành trung bình của hai lớp: Lớp 10A: ${\\overline{x}}_{A} = \\frac{12 + 14 + 15 + 16 + 18}{5} = \\frac{75}{5} = 15$ (bài); Lớp 10B: ${\\overline{x}}_{B} = \\frac{10 + 13 + 15 + 17 + 20}{5} = \\frac{75}{5} = 15$ (bài).\nb) Phương sai và độ lệch chuẩn của Lớp 10A: $s_{A}^{2} = \\frac{(12 - 15)^{2} + (14 - 15)^{2} + (15 - 15)^{2} + (16 - 15)^{2} + (18 - 15)^{2}}{5} = \\frac{20}{5} = 4 \\Rightarrow s_{A} = \\sqrt{4} = 2$ (bài).\nPhương sai và độ lệch chuẩn của Lớp 10B: $s_{B}^{2} = \\frac{(10 - 15)^{2} + (13 - 15)^{2} + (15 - 15)^{2} + (17 - 15)^{2} + (20 - 15)^{2}}{5} = \\frac{58}{5} = 11,6 \\Rightarrow s_{B} = \\sqrt{11,6} \\approx 3,41$ (bài).\nKết luận: Vì $s_{A} = 2 < s_{B} \\approx 3,41$ (hay $s_{A}^{2} < s_{B}^{2}$) nên học sinh Lớp 10A có mức độ rèn luyện bài tập đồng đều hơn Lớp 10B."
+ ],
+ "0901-01": [
+  1,
+  "Phủ định và lượng từ",
+  "NB",
+  "Bản đặc tả",
+  "Đổi mọi thành tồn tại, phủ định > bằng ≤. Chỉ cần một phản ví dụ."
+ ],
+ "0901-02": [
+  4,
+  "Nhận diện hệ",
+  "NB",
+  "Bản đặc tả",
+  "Cả hai điều kiện đều là bất phương trình bậc nhất theo x và y."
+ ],
+ "0901-03": [
+  6,
+  "Định lí côsin",
+  "NB",
+  "Bản đặc tả",
+  "c² = 36 + 100 − 120cos120° = 196 nên c = 14."
+ ],
+ "0901-04": [
+  12,
+  "Quy tròn",
+  "NB",
+  "Bản đặc tả",
+  "Chữ số hàng phần nghìn là 6, tăng hàng phần trăm lên 8."
+ ],
+ "0901-05": [
+  14,
+  "Khoảng biến thiên và phân tán",
+  "NB",
+  "Bản đặc tả",
+  "Giá trị lớn nhất là 5 và nhỏ nhất là 0, hiệu bằng 5."
+ ],
+ "0901-06": [
+  7,
+  "Hướng và hai vectơ bằng nhau",
+  "NB",
+  "Bản đặc tả",
+  "Viết điểm đầu M trước, điểm cuối N sau, đặt mũi tên trên MN."
+ ],
+ "0901-07": [
+  7,
+  "Hướng và hai vectơ bằng nhau",
+  "NB",
+  "Bản đặc tả",
+  "Cạnh AD và BC cùng chiều và có độ dài bằng nhau."
+ ],
+ "0901-08": [
+  8,
+  "Cộng và trừ vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Ghép hai vectơ tại K, đi từ I qua K tới J."
+ ],
+ "0901-09": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "NB",
+  "Bản đặc tả",
+  "Nhân hai độ dài với cos45° = √2/2, được 4."
+ ],
+ "0901-10": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Đọc hai hệ số theo thứ tự trục Ox, Oy là 2 và −7."
+ ],
+ "0901-11": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Lấy trung bình hai hoành độ và hai tung độ, được (3;2)."
+ ],
+ "0901-12": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Lấy từng tọa độ của a trừ hai lần tọa độ tương ứng của b, được (−7;1)."
+ ],
+ "0901-13": [
+  14,
+  "Phương sai và độ lệch chuẩn",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Sắp tăng được 180,182,185,185,188,190,192,198. Trung bình 187,5, trung vị 186,5. Hai tứ phân vị ngoài 183,5 và 191. Phương sai 29,5."
+ ],
+ "0901-14": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Hai cạnh đối song song. O là trung điểm AC nên AC bằng 2AO, cùng hướng. Góc giữa AC và AB là 45°. Tổng AB và BC là AC dài 4√2."
+ ],
+ "0901-15": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "AB và AC có tọa độ (3;4), (7;1), tích vô hướng bằng 25. Cos góc bằng 25/(5√50) = √2/2 nên góc là 45°."
+ ],
+ "0901-16": [
+  4,
+  "Tối ưu tuyến tính",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Ràng buộc 3x + 2y ≤ 180, x + 2y ≤ 100. Đỉnh giao là (40;30). Lợi nhuận tại đây là 32 triệu đồng, lớn hơn 30 triệu tại (60;0) và 20 triệu tại (0;50). Chọn x = 40."
+ ],
+ "0901-17": [
+  11,
+  "Hợp lực và vận tốc",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Hợp lực có bình phương độ lớn 50² + 65² + 2·50·65·cos60° = 9975. Lấy căn được khoảng 99,9 N."
+ ],
+ "0901-18": [
+  2,
+  "Phép toán tập hợp",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "$\\left(-5;7\\right]∩\\left[4;9\\right)=\\left[4;7\\right]$"
+ ],
+ "0901-19": [
+  13,
+  "Mốt",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Lập bảng tần số. Giá trị 34°C xuất hiện nhiều nhất nên mốt là 34°C."
+ ],
+ "0901-20": [
+  6,
+  "Diện tích tam giác",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "$S=\\frac{1}{2}ac\\sin \\widehat{B}=\\frac{1}{2}.5.4.\\sin 135°=5\\sqrt{2}$"
+ ],
+ "0901-21": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Đặt H(x;y). Điều kiện AH vuông góc BC và BH vuông góc AC cho $-3(x+3)+6y=0$ và $5(x-5)+6y=0$. Trừ hai phương trình được 8x = 16. Suy ra H(2;2,5)."
+ ],
+ "0901-22": [
+  4,
+  "Tối ưu tuyến tính",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Miền tứ giác $OABC$ với các đỉnh $O\\left(0;0\\right),A\\left(0;2\\right),B\\left(2;1\\right),C\\left(1;0\\right)$ Ta có: $F=x-4y+2025$. Khi đó: $F\\left(0;0\\right)=2025$ $F\\left(0;2\\right)=2017$ $F\\left(2;1\\right)=2023$ $F\\left(1;0\\right)=2026$ Vậy $F_{max}=2026$"
+ ],
+ "0902-01": [
+  1,
+  "Phủ định và lượng từ",
+  "NB",
+  "Bản đặc tả",
+  "Đổi mọi thành tồn tại, phủ định > bằng ≤. Chỉ cần một phản ví dụ."
+ ],
+ "0902-02": [
+  2,
+  "Phép toán tập hợp",
+  "NB",
+  "Bản đặc tả",
+  "Chỉ 2 và 5 cùng thuộc cả hai tập."
+ ],
+ "0902-03": [
+  3,
+  "Thử cặp nghiệm",
+  "NB",
+  "Bản đặc tả",
+  "Thay (2;1) được 4 − 3 = 1 ≤ 5."
+ ],
+ "0902-04": [
+  6,
+  "Định lí côsin",
+  "NB",
+  "Bản đặc tả",
+  "Cạnh a đối diện góc A, nên trong định lí côsin phải trừ $2bc\\cos A$."
+ ],
+ "0902-05": [
+  7,
+  "Hướng và hai vectơ bằng nhau",
+  "NB",
+  "Bản đặc tả",
+  "Chọn 1 trong 3 điểm làm đầu và 1 trong 2 điểm còn lại làm cuối. Có 3·2 = 6 vectơ."
+ ],
+ "0902-06": [
+  8,
+  "Cộng và trừ vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Áp dụng quy tắc hình bình hành tại A, tổng hai vectơ cạnh là vectơ đường chéo AC."
+ ],
+ "0902-07": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "NB",
+  "Bản đặc tả",
+  "Hiệu tọa độ là (5 − 2;1 + 3) = (3;4)."
+ ],
+ "0902-08": [
+  9,
+  "Trung điểm và trọng tâm",
+  "TH",
+  "Bản đặc tả",
+  "Trọng tâm chia trung tuyến theo tỉ số 2:1 kể từ đỉnh. AG cùng hướng và bằng 2/3 AM."
+ ],
+ "0902-09": [
+  11,
+  "Hợp lực và vận tốc",
+  "TH",
+  "Bản đặc tả",
+  "Bình phương hợp lực là 30² + 50² + 2·30·50·cos60° = 4900 nên độ lớn là 70 N."
+ ],
+ "0902-10": [
+  12,
+  "Quy tròn",
+  "NB",
+  "Bản đặc tả",
+  "Với độ chính xác 500, quy tròn đến hàng nghìn, được 3 457 000."
+ ],
+ "0902-11": [
+  13,
+  "Mốt",
+  "NB",
+  "Bản đặc tả",
+  "Tần số lớn nhất 62 ứng với cỡ giày 40."
+ ],
+ "0902-12": [
+  14,
+  "Khoảng biến thiên và phân tán",
+  "NB",
+  "Bản đặc tả",
+  "Lấy giá trị lớn nhất trừ nhỏ nhất, 10 − 5 = 5."
+ ],
+ "0902-13": [
+  2,
+  "Phép toán tập hợp",
+  "TH",
+  "Gợi ý",
+  "Số nhỏ nhất của A là −2. Giao là (1;4), hợp là [−2;6]. Hiệu [−2;1] chứa 4 số nguyên. Điều kiện −2 ≤ m < 1 cho 3 số nguyên."
+ ],
+ "0902-14": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "TH",
+  "Gợi ý",
+  "AB là (3;−3), AC là (1;3), trung điểm BC là (3;2). Tích vô hướng −6. Đặt D(x;0), điều kiện vuông góc cho 3(x − 1) + 6 = 0 nên x = −1."
+ ],
+ "0902-15": [
+  14,
+  "Khoảng tứ phân vị",
+  "TH",
+  "Gợi ý",
+  "Có 10 số, mốt 2 xuất hiện 3 lần. Trung bình 24/10 = 2,4. Hai tứ phân vị ngoài 2 và 3 nên khoảng tứ phân vị bằng 1."
+ ],
+ "0902-16": [
+  6,
+  "Đo khoảng cách và chiều cao",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "BC² = 80² + 100² − 2·80·100·cos60° = 8400. Suy ra BC ≈ 91,7 m."
+ ],
+ "0902-17": [
+  4,
+  "Tối ưu tuyến tính",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Hai điều kiện 2x + y ≤ 80 và x + 2y ≤ 100 có giao điểm (20;40) trên hai biên. Lợi nhuận tại đây 8 + 20 = 28 triệu, cao hơn tại (40;0), (0;50) và gốc tọa độ."
+ ],
+ "0902-18": [
+  14,
+  "Phương sai và độ lệch chuẩn",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Số trung bình cộng của mẫu số liệu là: $\\overline{x} = \\frac{2 \\cdot 2 + 3 \\cdot 5 + 4 \\cdot 6 + 5 \\cdot 5 + 6 \\cdot 2}{20} = \\frac{80}{20} = 4$ (quyển sách).\nPhương sai của mẫu số liệu là: $s^{2} = \\frac{2(2 - 4)^{2} + 5(3 - 4)^{2} + 6(4 - 4)^{2} + 5(5 - 4)^{2} + 2(6 - 4)^{2}}{20} = \\frac{26}{20} = 1,3$.\nĐộ lệch chuẩn của mẫu số liệu là: $s = \\sqrt{1,3} \\approx 1,14$."
+ ],
+ "0902-19": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "TH",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "a) Ta có: $\\overrightarrow{AB} = (5 - 1;3 - 1) = (4;2)$ và $\\overrightarrow{BC} = (3 - 5;7 - 3) = ( - 2;4)$.\nTa có $\\overrightarrow{AB} \\cdot \\overrightarrow{BC} = 4 \\cdot ( - 2) + 2 \\cdot 4 = - 8 + 8 = 0 \\Rightarrow AB\\bot BC$. Vậy tam giác $ABC$ vuông tại $B$.\nb) Gọi $D(x;y)$. Vì $\\bigtriangleup ABC$ vuông tại $B$, tứ giác $ABCD$ là hình chữ nhật khi và chỉ khi $ABCD$ là hình bình hành $\\Leftrightarrow \\overrightarrow{AD} = \\overrightarrow{BC}$.\nTa có $\\overrightarrow{AD} = (x - 1;y - 1)$. Suy ra $\\left\\{ \\begin{matrix} x - 1 = - 2 \\\\ y - 1 = 4 \\end{matrix} \\right.\\ \\Leftrightarrow \\left\\{ \\begin{matrix} x = - 1 \\\\ y = 5 \\end{matrix} \\right.$. Vậy $D( - 1;5)$."
+ ],
+ "0902-20": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "VD",
+  "Cao nhất trong các ý đã nhận diện ở bản đặc tả",
+  "Vì trạm $B$ có tung độ gấp đôi hoành độ nên gọi $B(t;2t)$. Ta có $\\overrightarrow{AK} = (0 - 1; - 4 - 0) = ( - 1; - 4)$ và $\\overrightarrow{AB} = (t - 1;2t)$.\nVì ba điểm $K,A,B$ thẳng hàng nên hai vectơ $\\overrightarrow{AK}$ và $\\overrightarrow{AB}$ cùng phương: $( - 1) \\cdot 2t - ( - 4)(t - 1) = 0 \\Leftrightarrow - 2t + 4t - 4 = 0 \\Leftrightarrow 2t = 4 \\Leftrightarrow t = 2$. Suy ra $B(2;4)$.\nVì $ABCD$ là hình bình hành tâm $I(4;3)$ nên $I$ là trung điểm của đoạn thẳng $BD$. Suy ra $\\left\\{ \\begin{matrix} x_{D} = 2x_{I} - x_{B} = 2 \\cdot 4 - 2 = 6 \\\\ y_{D} = 2y_{I} - y_{B} = 2 \\cdot 3 - 4 = 2 \\end{matrix} \\right.\\ \\Rightarrow D(6;2)$. Vậy tọa độ hai trạm đèn cần tìm là $B(2;4)$ và $D(6;2)$."
+ ],
+ "1001-01": [
+  1,
+  "Nhận diện mệnh đề",
+  "NB",
+  "Gợi ý",
+  "5 chỉ có hai ước dương 1 và 5. Đây là khẳng định xác định được đúng sai."
+ ],
+ "1001-02": [
+  3,
+  "Nhận diện bất phương trình",
+  "NB",
+  "Gợi ý",
+  "Hai hệ số 5 và −6 không đồng thời bằng 0 và cả hai ẩn đều bậc nhất."
+ ],
+ "1001-03": [
+  4,
+  "Nhận diện hệ",
+  "NB",
+  "Gợi ý",
+  "Mỗi dòng là một bất phương trình tuyến tính theo x, y."
+ ],
+ "1001-04": [
+  5,
+  "Góc đặc biệt và góc bù",
+  "NB",
+  "Gợi ý",
+  "Hai góc bù nhau có tang đối nhau khi xác định, vì cos đổi dấu còn sin giữ nguyên."
+ ],
+ "1001-05": [
+  6,
+  "Diện tích tam giác",
+  "TH",
+  "Gợi ý",
+  "Hai cạnh b và c xen góc A. Đường cao ứng với c bằng b sin A, nên diện tích là bc sin A/2."
+ ],
+ "1001-06": [
+  6,
+  "Định lí sin",
+  "NB",
+  "Gợi ý",
+  "Định lí sin cho tỉ số giữa cạnh và sin góc đối diện bằng đường kính ngoại tiếp."
+ ],
+ "1001-07": [
+  6,
+  "Định lí côsin",
+  "TH",
+  "Gợi ý",
+  "Định lí côsin có số hạng −2ac cos B. Công thức đã thiếu hệ số 2."
+ ],
+ "1001-08": [
+  8,
+  "Cộng và trừ vectơ",
+  "NB",
+  "Gợi ý",
+  "Hiệu EF và EG là tổng GE với EF, bằng GF chứ không phải FG."
+ ],
+ "1001-09": [
+  9,
+  "Trung điểm và trọng tâm",
+  "NB",
+  "Gợi ý",
+  "I là trung điểm AB nên AI cùng hướng và dài bằng một nửa AB."
+ ],
+ "1001-10": [
+  11,
+  "Tích vô hướng và vuông góc",
+  "TH",
+  "Gợi ý",
+  "Trong hệ trục trực chuẩn, nhân hai hoành độ, nhân hai tung độ rồi cộng hai kết quả."
+ ],
+ "1001-11": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "TH",
+  "Gợi ý",
+  "Đọc hệ số theo hai trục tọa độ, được (2;−3)."
+ ],
+ "1001-12": [
+  12,
+  "Quy tròn",
+  "NB",
+  "Gợi ý",
+  "Độ chính xác 0,07 nhỏ hơn 0,1 nên quy tròn đến hàng phần mười. Chữ số hàng phần trăm là 3."
+ ],
+ "1001-13": [
+  2,
+  "Phép toán tập hợp",
+  "TH",
+  "Gợi ý",
+  "−2 thuộc A nhưng 7 không thuộc A. B gồm 0, 1, 2, 3, 4 nên có 5 phần tử và không có 5."
+ ],
+ "1001-14": [
+  10,
+  "Tọa độ điểm và vectơ",
+  "TH",
+  "Gợi ý",
+  "Trung điểm AB là (3;−1). Trọng tâm có tọa độ (14/3;7/3). AB có tọa độ (−2;−4), độ dài √20 = 2√5."
+ ],
+ "1001-15": [
+  13,
+  "Trung bình cộng",
+  "TH",
+  "Gợi ý",
+  "Tổng tần số là 55. Tổng số thiệp 394, trung bình xấp xỉ 7 thiệp. Cột cao nhất là 15 lớp ứng với 8 thiệp. Khoảng biến thiên 10 − 5 = 5."
+ ],
+ "1001-16": [
+  2,
+  "Đếm phần tử",
+  "VD",
+  "Gợi ý",
+  "Áp dụng công thức đếm hợp, 16 + 20 − 8 = 28 học sinh."
+ ],
+ "1001-17": [
+  4,
+  "Tối ưu tuyến tính",
+  "VD",
+  "Gợi ý",
+  "Từ 5x + y ≤ 150 và y ≤ 50 suy ra 5(x + y) ≤ 150 + 4·50 = 350. Chọn x = 20 và y = 50 thỏa mọi điều kiện nên tối đa 70 lượt."
+ ],
+ "1001-18": [
+  6,
+  "Giải tam giác",
+  "VD",
+  "Gợi ý",
+  "Theo định lí côsin, $a^2=7^2+8^2-2\\cdot7\\cdot8\\cos120^\\circ=169$ nên a = 13.\nDiện tích $S=\\frac12\\cdot7\\cdot8\\sin120^\\circ=14\\sqrt3$."
+ ],
+ "1001-19": [
+  11,
+  "Hợp lực và vận tốc",
+  "VD",
+  "Gợi ý",
+  "Vì $\\overrightarrow{T_{1}}+\\overrightarrow{T_{2}}+\\overrightarrow{P}=\\overrightarrow{0}$ nên $\\left|\\overrightarrow{T_{1}}+\\overrightarrow{T_{2}}\\right|=\\left|\\overrightarrow{P}\\right|=700$.\nDo nhánh dây đối xứng nên$\\left|\\overrightarrow{T_{1}}\\right|=\\left|\\overrightarrow{T_{2}}\\right|=T$ và góc giữa hai lực $\\overrightarrow{T_{1}}$, $\\overrightarrow{T_{2}}$ là $140°$.\nTa có: $\\left|\\overrightarrow{T_{1}}+\\overrightarrow{T_{2}}\\right|^{2}=T^{2}+T^{2}+2T^{2}.\\cos 140°=2T^{2}\\left(1+\\cos 140°\\right)$\n$T=\\frac{\\left|\\overrightarrow{T_{1}}+\\overrightarrow{T}_{2}\\right|}{\\sqrt{2\\left(1+\\cos 140°\\right)}}=\\frac{700}{\\sqrt{2\\left(1+\\cos 140°\\right)}}≈1023$ Vậy lực căng của dây treo là 1023 N."
+ ],
+ "1001-20": [
+  13,
+  "Trung vị và tứ phân vị",
+  "TH",
+  "Gợi ý",
+  "a) Sắp xếp theo thứ tự không giảm: 12,02 19,08 25,95 81,26 338,28 339,98 340,82 362,24 501,89 1059,64 Cỡ mẫu $n=10$ (chẵn) nên $Q_{2}=\\frac{338,28+339,98}{2}=339,13$. Nửa số liệu bên trái: 12,02 19,08 25,95 81,26 338,28 có trung vị $Q_{1}=25,95$. Nửa số liệu bên phải: 339,98 340,82 362,24 501,89 1059,64 có trung vị $Q_{3}=362,24$ Vậy $Q_{1}=25,95$, $Q_{2}=339,13$, $Q_{3}=362,24$.\nb) Ý nghĩa: $Q_{1}=25,95$: khoảng $25\\%$ số nước có GDP không vượt quá 25,95 tỉ đô la Mỹ. $Q_{2}=339,13$: một nừa số nước có GDP thấp hơn 339,13 tỉ đô la Mỹ, một nửa số nước cao hơn 339,13 tỉ đô la Mỹ. $Q_{3}=362,24$: khoảng $25\\%$ số nước có GDP cao hơn 362,24 tỉ đô la Mỹ. Nhóm 25% quốc gia có GDP cao nhất là các nước có GDP lớn hơn $Q_{3}=362,24$. Việt Nam có GDP là 340,82 < 362,24 nên Việt Nam không thuộc nhóm này."
+ ]
+};
 const content:Record<string,string[]> = {
  "0101-01": [
   "Trong các câu sau, câu nào là mệnh đề toán học?",
@@ -120,7 +2553,7 @@ const content:Record<string,string[]> = {
   "Để đo chiều cao $CD$ của một ngọn tháp cổ (với $D$ là chân tháp không thể đến trực tiếp), người ta chọn hai điểm $A$, $B$ thẳng hàng với $D$ trên mặt đất nằm ngang sao cho $AB=40$ m (như hình vẽ). Tại $A$ và $B$, người ta đo được các góc nâng lên đỉnh $C$ lần lượt là $\\widehat{CAD}=30^{\\circ}$ và $\\widehat{CBD}=45^{\\circ}$. Tính chiều cao $CD$ của ngọn tháp (kết quả làm tròn đến hàng phần mười của mét)."
  ],
  "0101-20": [
-  "Trong mặt phẳng tọa độ $Oxy$, cho tam giác $ABC$ có các đỉnh $A(2;6)$, $B(-1;-3)$ và $C(6;-2).$ Tìm tọa độ tâm $I$ của đường tròn ngoại tiếp tam giác $ABC$ và tính bán kính $R$ của đường tròn đó. Thí sinh không được sử dụng tài liệu. Giám thi coi thi không giải thích gì thêm."
+  "Trong mặt phẳng tọa độ $Oxy$, cho tam giác $ABC$ có các đỉnh $A(2;6)$, $B(-1;-3)$ và $C(6;-2).$ Tìm tọa độ tâm $I$ của đường tròn ngoại tiếp tam giác $ABC$ và tính bán kính $R$ của đường tròn đó."
  ],
  "0102-01": [
   "Mệnh đề nào sau đây là mệnh đề phủ định của mệnh đề $P$: \"$\\forall x\\in\\mathbb{R},x^{2} + 1 > 0$\"?",
@@ -240,7 +2673,7 @@ const content:Record<string,string[]> = {
   "(1,0 điểm). Để đo khoảng cách giữa hai vị trí $A$ và $B$ nằm ở hai bên bờ một khúc sông Tiền (thuộc tỉnh An Giang) mà không thể đo trực tiếp, nhóm học sinh chọn một vị trí quan sát $C$ ở cùng bờ sông với $A$. Từ $C$, nhóm đo được khoảng cách $AC = 120\\text{~m}$, các góc ngắm $\\widehat{CAB} = 65^{\\circ}$ và $\\widehat{ACB} = 75^{\\circ}$ (như hình vẽ bên dưới). Tính khoảng cách giữa hai vị trí $A$ và $B$ (kết quả làm tròn đến hàng đơn vị theo mét)."
  ],
  "0102-20": [
-  "(1,0 điểm). Trong mặt phẳng toạ độ $Oxy$, cho tam giác $ABC$ có toạ độ ba đỉnh là $A( - 1;2)$, $B(3;0)$ và $C(1;4)$. a) (0,75 điểm) Tìm toạ độ điểm $M$ trên cạnh $BC$ sao cho $MB = 2MC$. b) (0,25 điểm) Tìm toạ độ điểm $N$ thuộc trục hoành $Ox$ sao cho độ dài của vectơ $\\overrightarrow{NA} + \\overrightarrow{NB} + \\overrightarrow{NC}$ đạt giá trị nhỏ nhất. Thí sinh không được sử dụng tài liệu. Cán bộ coi thi không giải thích gì thêm."
+  "(1,0 điểm). Trong mặt phẳng toạ độ $Oxy$, cho tam giác $ABC$ có toạ độ ba đỉnh là $A( - 1;2)$, $B(3;0)$ và $C(1;4)$. a) (0,75 điểm) Tìm toạ độ điểm $M$ trên cạnh $BC$ sao cho $MB = 2MC$. b) (0,25 điểm) Tìm toạ độ điểm $N$ thuộc trục hoành $Ox$ sao cho độ dài của vectơ $\\overrightarrow{NA} + \\overrightarrow{NB} + \\overrightarrow{NC}$ đạt giá trị nhỏ nhất."
  ],
  "0201-01": [
   "Câu nào sau đây không phải là mệnh đề?",
@@ -285,7 +2718,7 @@ const content:Record<string,string[]> = {
   "$\\overrightarrow{OM}=\\left(-1;3\\right)$."
  ],
  "0201-07": [
-  "Giá trị $\\cos 45^{O}+\\sin 45^{O}$ bằng bao nhiêu?",
+  "Giá trị $\\cos 45^{\\circ}+\\sin 45^{\\circ}$ bằng bao nhiêu?",
   "$\\sqrt{2}$.",
   "$\\sqrt{3}$.",
   "$0$.",
@@ -306,7 +2739,7 @@ const content:Record<string,string[]> = {
   "$\\overrightarrow{BC}$."
  ],
  "0201-10": [
-  "Cho bốn điểm $A, B, C, D$. Tính tổng $\\overrightarrow{AB}+\\overrightarrow{CD}+B\\overrightarrow{C}$",
+  "Cho bốn điểm $A, B, C, D$. Tính tổng $\\overrightarrow{AB}+\\overrightarrow{CD}+\\overrightarrow{BC}$",
   "$\\overrightarrow{DA}.$",
   "$\\overrightarrow{AB}.$",
   "$\\overrightarrow{AC}.$",
@@ -385,10 +2818,10 @@ const content:Record<string,string[]> = {
  ],
  "0301-04": [
   "Trong các đẳng thức sau đây, đẳng thức nào đúng?",
-  "$\\sin 60^{^{\\circ}}=\\frac{\\sqrt{3}}{3}$.",
-  "$\\cos 60^{^{\\circ}}=\\frac{1}{2}$.",
-  "$\\tan 60^{^{\\circ}}=\\frac{1}{\\sqrt{3}}$.",
-  "$\\cot 60^{^{\\circ}}=-\\sqrt{3}$."
+  "$\\sin 60^{\\circ}=\\frac{\\sqrt{3}}{3}$.",
+  "$\\cos 60^{\\circ}=\\frac{1}{2}$.",
+  "$\\tan 60^{\\circ}=\\frac{1}{\\sqrt{3}}$.",
+  "$\\cot 60^{\\circ}=-\\sqrt{3}$."
  ],
  "0301-05": [
   "Trong mặt phẳng tọa độ $Oxy$, cho ba điểm $A\\left(1;2\\right)$, $B\\left(3;m\\right)$ và $C\\left(5;8\\right)$. Để ba điểm $A$, $B$, $C$ thẳng hàng thì giá trị của $m$ là:",
@@ -591,7 +3024,7 @@ const content:Record<string,string[]> = {
   "Cho hai tập hợp $A=\\left\\{1;2;4;5;7;9\\right\\}$ và $B=\\left\\{0;2;4;5;6;8\\right\\}$. Tập hợp $A\\cap B$ có bao nhiêu phần tử ?"
  ],
  "0401-17": [
-  "Một người dùng một lực $\\vec{F}$ có độ lớn $90 N$ làm một vật dịch chuyển một đoạn $100 m$. Biết lực $\\vec{F}$ hợp với hướng dịch chuyển một góc $60^{^{\\circ}}$. Tính công sinh ra bởi lực $\\vec{F}$ bằng $x (J)$. Số $x$ bằng bao nhiêu ? (Kết quả làm tròn đến hàng đơn vị)"
+  "Một người dùng một lực $\\vec{F}$ có độ lớn $90 N$ làm một vật dịch chuyển một đoạn $100 m$. Biết lực $\\vec{F}$ hợp với hướng dịch chuyển một góc $60^{\\circ}$. Tính công sinh ra bởi lực $\\vec{F}$ bằng $x (J)$. Số $x$ bằng bao nhiêu ? (Kết quả làm tròn đến hàng đơn vị)"
  ],
  "0401-18": [
   "(0,5 điểm). Cho hai tập hợp $A = \\lbrack - 2;5)$ và $B = (1;7\\rbrack$. Xác định các tập hợp $A \\cap B$ và $A\\setminus B$."
@@ -1184,7 +3617,7 @@ const content:Record<string,string[]> = {
   "Điểm $M\\left(0; b\\right)$ thì tổng $MA+MC$ nhỏ nhất thì $b=2,8$."
  ],
  "0701-15": [
-  "Cho tam giác $ABC$ biết cạnh $a=137,5 cm,\\hat{B}=83^{\\circ},\\hat{C}=57^{^{\\circ}}$. Các mệnh đề sau đúng hay sai?",
+  "Cho tam giác $ABC$ biết cạnh $a=137,5 cm,\\hat{B}=83^{\\circ},\\hat{C}=57^{\\circ}$. Các mệnh đề sau đúng hay sai?",
   "$\\hat{A}=40^{\\circ}$.",
   "$\\frac{a}{\\sin A}=\\frac{b}{\\sin B}=\\frac{c}{\\sin C}=R$.",
   "$R\\approx 106,96 cm$.",
@@ -1323,7 +3756,7 @@ const content:Record<string,string[]> = {
   "(0,5 điểm) Cho hai vectơ $\\overrightarrow{u}$ và $\\overrightarrow{v}$ thỏa mãn $\\overrightarrow{u}.\\overrightarrow{v}=6,\\left|\\overrightarrow{u}\\right|=3$ và $\\left|\\overrightarrow{v}\\right|=4$. Tính giá trị của $\\cos \\left(\\overrightarrow{u},\\overrightarrow{v}\\right)$."
  ],
  "0702-19": [
-  "Điểm kiểm tra thường xuyên môn Toán của 20 học sinh tổ 1 và tổ 2 được thống kê trong bẳng sau: Điểm 6 7 8 9 10 Số học sinh 2 5 8 3 2 a) (0,5 điểm) Tìm mốt và khoảng biến thiên của mẫu số liệu trên. b) (0,5 điểm) Tính số điểm trung bình của 20 học sinh trên."
+  "Điểm kiểm tra thường xuyên môn Toán của 20 học sinh tổ 1 và tổ 2 được thống kê trong bảng sau\n|Điểm|6|7|8|9|10|\n|Số học sinh|2|5|8|3|2|\na) (0,5 điểm) Tìm mốt và khoảng biến thiên của mẫu số liệu trên. b) (0,5 điểm) Tính số điểm trung bình của 20 học sinh trên."
  ],
  "0702-20": [
   "Trong mặt phẳng tọa độ $Oxy$, cho tam giác $ABC$ có các đỉnh $A\\left(-1;1\\right),B\\left(2;3\\right)$ và $C\\left(5;0\\right)$. a. (0,5 điểm) Tìm tọa độ vectơ $\\overrightarrow{u}=2\\overrightarrow{AB}-\\overrightarrow{AC}$. b. (0,5 điểm) Tìm tọa độ điểm $D$ sao cho tứ giác $ABCD$ là hình bình hành."
@@ -1563,7 +3996,7 @@ const content:Record<string,string[]> = {
   "Một người kéo một kiện hàng trượt trên sàn nhà nằm ngang bằng một lực $\\vec{F}$ có độ lớn $100 N$, hướng của lực $\\vec{F}$ hợp với phương chuyển động nằm ngang một góc $30^{\\circ}$. Tính công $A$ (đơn vị: Jun) của lực $\\vec{F}$ thực hiện được khi kiện hàng dịch chuyển một quãng đường dài $20 m$ (làm tròn kết quả đến hàng đơn vị)."
  ],
  "0704-18": [
-  "(1,0 điểm) Cho hai tập hợp $A = \\left(-3; 5\\right]$ và $B = \\left[1; 8\\right)$. Tìm các tập hợp $A \\cap B$, $A \\cup B$, $A \\ B$ và $C_{\\mathbb{R} }A$."
+  "(1,0 điểm) Cho hai tập hợp $A = \\left(-3; 5\\right]$ và $B = \\left[1; 8\\right)$. Tìm các tập hợp $A \\cap B$, $A \\cup B$, $A \\setminus B$ và $C_{\\mathbb{R} }A$."
  ],
  "0704-19": [
   "(1,0 điểm) Cho hình bình hành $ABCD$ có tâm $O$. a) Chứng minh rằng với điểm $M$ bất kì, ta có: $\\overrightarrow{MA} + \\overrightarrow{MC} = \\overrightarrow{MB} + \\overrightarrow{MD}$. b) Gọi $G$ là trọng tâm tam giác $ABC$. Hãy phân tích vectơ $\\overrightarrow{DG}$ theo hai vectơ $\\overrightarrow{AB}$ và $\\overrightarrow{AD}$."
@@ -1689,7 +4122,7 @@ const content:Record<string,string[]> = {
   "Một chiếc xe được kéo từ $A$ đến $B$ trên một đoạn đường thẳng nằm ngang dài $150\\text{ m}$. Lực kéo $\\overrightarrow{F}$ không đổi, có độ lớn $80\\text{ N}$ và hợp với hướng chuyển động $\\overrightarrow{AB}$ một góc $60^{\\circ}$. Lực kéo $\\overrightarrow{F}$ được phân tích thành hai lực thành phần ${\\overrightarrow{F}}_{1}$ và ${\\overrightarrow{F}}_{2}$ sao cho $\\overrightarrow{F} = {\\overrightarrow{F}}_{1} + {\\overrightarrow{F}}_{2}$, trong đó ${\\overrightarrow{F}}_{1}$ hướng thẳng đứng lên trên và ${\\overrightarrow{F}}_{2}$ cùng hướng với $\\overrightarrow{AB}$ (tham khảo hình vẽ). Biết rằng công của lực $\\overrightarrow{F}$ không đổi khi điểm đặt của lực dịch chuyển thẳng từ $A$ đến $B$ được tính theo công thức $A = \\overrightarrow{F} \\cdot \\overrightarrow{AB}$, trong đó cường độ lực tính bằng Newton ($\\text{N}$), quãng đường tính bằng mét ($\\text{m}$), còn công của lực tính bằng Jun ($\\text{J}$). Gọi $m,n,k$ lần lượt là công của các lực $\\overrightarrow{F},{\\overrightarrow{F}}_{1}$ và ${\\overrightarrow{F}}_{2}$ khi xe đi từ $A$ đến $B$. Tính giá trị biểu thức $S = m - n + 2k$."
  ],
  "0801-20": [
-  "Để khảo sát mức độ rèn luyện bài tập hàng tuần của hai nhóm học sinh Lớp 10A và Lớp 10B, giáo viên ghi nhận số bài tập hoàn thành trong tuần của đại diện học sinh mỗi lớp trong $5$ tuần liên tiếp như sau: a) Tính số bài tập hoàn thành trung bình (${\\overline{x}}_{A},{\\overline{x}}_{B}$) của mỗi lớp. b) Tính phương sai ($s_{A}^{2},s_{B}^{2}$) và độ lệch chuẩn ($s_{A},s_{B}$) về số bài tập hoàn thành của hai lớp (làm tròn kết quả đến hàng phần trăm). Từ đó cho biết học sinh lớp nào có mức độ rèn luyện đồng đều hơn?"
+  "Để khảo sát mức độ rèn luyện bài tập hàng tuần của hai nhóm học sinh Lớp 10A và Lớp 10B, giáo viên ghi nhận số bài tập hoàn thành trong tuần của đại diện học sinh mỗi lớp trong $5$ tuần liên tiếp như sau\n|Lớp|Tuần 1|Tuần 2|Tuần 3|Tuần 4|Tuần 5|\n|10A|12|14|15|16|18|\n|10B|10|13|15|17|20|\na) Tính số bài tập hoàn thành trung bình (${\\overline{x}}_{A},{\\overline{x}}_{B}$) của mỗi lớp. b) Tính phương sai ($s_{A}^{2},s_{B}^{2}$) và độ lệch chuẩn ($s_{A},s_{B}$) về số bài tập hoàn thành của hai lớp (làm tròn kết quả đến hàng phần trăm). Từ đó cho biết học sinh lớp nào có mức độ rèn luyện đồng đều hơn?"
  ],
  "0901-01": [
   "Mệnh đề phủ định của mệnh đề “$\\forall x\\in \\mathbb{R} , x^{2}+3x-2>0$” là",
@@ -2059,7 +4492,7 @@ const content:Record<string,string[]> = {
  ]
 };
 type Row=[string,string,string,string[],string,number[],number[],number,number];
-const rows:Row[]=[["0101", "CBCCBBBBCCAB", "DDSDDSDDDSDD", ["14", "600"], "11122233444413424234", [1, 1, 1], [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4], 5, 14], ["0102", "ADCDBACBADBC", "DDSDDDDSDDDS", ["10,5", "12,5"], "11223344445513445234", [1, 1, 1], [15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16, 16, 16, 16, 16, 16, 17, 17], 18, 20], ["0201", "BBDDDAACCDAC", "DSDSDDSDDDSD", ["87", "-4"], "11224433444424534153", [1, 1, 1], [21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 22, 22, 22, 22, 23, 23, 23], 24, 30], ["0301", "ADDBBCBACBCC", "DSSDDDSSSDSD", ["295", "85"], "34134325451542243143", [1, 1, 1], [31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 32, 32, 32, 33, 33, 33, 33, 33], 34, 35], ["0401", "CABDBBCDABBB", "SDDSDDSSSDDS", ["3", "4500"], "112334444455345141443", [0.5, 1, 0.5, 1], [36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 37, 37, 37, 37, 37, 37, 37, 37], 39, 44], ["0402", "DBABADBDCCAC", "DDSDSDDDDSDD", ["14", "27,8"], "11122334445513523344", [0.5, 0.75, 1.75], [45, 45, 45, 45, 45, 45, 45, 45, 46, 46, 46, 46, 46, 46, 46, 47, 47, 47, 47, 47], 48, 49], ["0501", "BACDBACDBACD", "DDDSDDSDDDSD", ["12", "707"], "11122533334415414124", [1, 1, 1], [50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 51, 51, 51, 51, 51, 51, 51, 51], 52, 56], ["0601", "ACBADABDCCDD", "DSDSDDSDDSDD", ["111", "8"], "11554441244324334125", [1, 1, 1], [57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 58, 58, 58, 58, 58, 59, 59, 59], 60, 61], ["0602", "ABCBABCDCBAD", "DSDSDDSSDDSD", ["8", "1,6"], "14112233445523543443", [1, 1, 1], [62, 62, 62, 62, 62, 62, 62, 62, 62, 63, 63, 63, 63, 63, 64, 64, 64, 64, 64, 65], 66, 67], ["0701", "DCCBCDDBDDBB", "DSDSDSDDDSDS", ["10", "4"], "124215334454543151324", [0.5, 0.5, 1, 1], [68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 69, 69, 69, 69, 70, 70, 70, 70, 70, 70], 71, 72], ["0702", "BDDBCCDCDBAB", "SDSSDDDSSSDS", ["5", "30"], "111223344455432124544", [0.5, 1, 1, 0.5], [73, 73, 73, 73, 73, 73, 73, 73, 73, 74, 74, 74, 74, 74, 74, 75, 75, 75, 75, 75, 76], 77, 78], ["0703", "DABCCDCCDBAB", "DSDSSSDDSDDD", ["-7", "6,9"], "11233444455534545534", [1, 1, 1], [79, 79, 79, 79, 79, 79, 79, 79, 79, 80, 80, 80, 80, 80, 81, 81, 81, 81, 81, 81], 83, 84], ["0704", "CACDAABCBABC", "DDDSDDDDDSDD", ["6,53", "1732"], "11233444455524534143", [1, 1, 1], [85, 85, 85, 85, 85, 85, 85, 85, 85, 86, 86, 86, 86, 86, 86, 86, 87, 87, 87, 87], 88, 89], ["0801", "BACDBBAAAABB", "DDSSDDDDDDDS", ["15,6", "340"], "11234444455514532445", [1, 1, 1], [90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 91, 91, 91, 91, 91, 91, 92, 92, 92, 92], 93, 94], ["0901", "DBDACADBCACB", "DDDSDSSDDSDS", ["40", "99,9"], "1235544444445442315342", [0.5, 0.5, 0.5, 1, 0.5], [95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 96, 96, 96, 96, 96, 96, 96, 97, 97, 97], 98, 99], ["0902", "ABDCCADBBADC", "DDSSDDSDDSDD", ["91,7", "28"], "11234444455514532543", [1, 1, 1], [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 101, 101, 101, 101, 101, 101, 102, 102, 102, 102], 103, 104], ["1001", "DCACABDDCABB", "DSSDDSSDDDSD", ["28", "70"], "12233334444514512345", [1, 1, 1], [105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 106, 106, 106, 106, 106, 106, 107, 107, 107], 108, 109]];
+const rows:Row[]=[["0101", "CBCCBBBBCCAB", "DDSDDSDDDSDD", ["14", "600"], "11122233444413424234", [1, 1, 1], [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4], 5, 14], ["0102", "ADCDBACBADBC", "DDSDDDDSDDDS", ["10,5", "12,5"], "11223344445513445234", [1, 1, 1], [15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 16, 16, 16, 16, 16, 16, 17, 17], 18, 20], ["0201", "BBDDDAACCDAC", "DSDSDDSDDDSD", ["87", "-4"], "11224433444424534153", [1, 1, 1], [21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 21, 22, 22, 22, 22, 23, 23, 23], 24, 30], ["0301", "ADDBBCBACBCC", "DSSDDDSSSDSD", ["295", "85"], "34134325451542243143", [1, 1, 1], [31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 31, 32, 32, 32, 33, 33, 33, 33, 33], 34, 35], ["0401", "CABDBBCDABBB", "SDDSDDSSSDDS", ["3", "4500"], "112334444455345141443", [0.5, 1, 0.5, 1], [36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 37, 37, 37, 37, 37, 37, 37, 37], 39, 44], ["0402", "DBABADBDCCAC", "DDSDSDDDDSDD", ["14", "27,8"], "11122334445513523344", [0.5, 0.75, 1.75], [45, 45, 45, 45, 45, 45, 45, 45, 46, 46, 46, 46, 46, 46, 46, 47, 47, 47, 47, 47], 48, 49], ["0501", "BACDBACDBACD", "DDDSDDSDDDSD", ["12", "707"], "11122533334415414124", [1, 1, 1], [50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 51, 51, 51, 51, 51, 51, 51, 51], 52, 56], ["0601", "ACBADABDCCDD", "DSDSDDSDDSDD", ["111", "8"], "11554441244324334125", [1, 1, 1], [57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 57, 58, 58, 58, 58, 58, 59, 59, 59], 60, 61], ["0602", "ABCBABCDCBAD", "DSDSDDSSDDSD", ["8", "1,6"], "14112233445523543443", [1, 1, 1], [62, 62, 62, 62, 62, 62, 62, 62, 62, 63, 63, 63, 63, 63, 64, 64, 64, 64, 64, 65], 66, 67], ["0701", "DCCBCDDBDDBB", "DSDSDSDDDSDS", ["10", "4"], "124215334454543151324", [0.5, 0.5, 1, 1], [68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 69, 69, 69, 69, 70, 70, 70, 70, 70, 70], 71, 72], ["0702", "BDDBCCDCDBAB", "SDSSDDDSSSDS", ["5", "30"], "111223344455432124544", [0.5, 1, 1, 0.5], [73, 73, 73, 73, 73, 73, 73, 73, 73, 74, 74, 74, 74, 74, 74, 75, 75, 75, 75, 75, 76], 77, 78], ["0703", "DABCCDCCABAB", "DSDSSSDDSDDD", ["-7", "6,9"], "11233444455534545534", [1, 1, 1], [79, 79, 79, 79, 79, 79, 79, 79, 79, 80, 80, 80, 80, 80, 81, 81, 81, 81, 81, 81], 83, 84], ["0704", "CACDAABCBABC", "DDDSDDDDDSDD", ["6,53", "1732"], "11233444455524534143", [1, 1, 1], [85, 85, 85, 85, 85, 85, 85, 85, 85, 86, 86, 86, 86, 86, 86, 86, 87, 87, 87, 87], 88, 89], ["0801", "BACDBBAAAABB", "DDSSDDDDDDDS", ["15,6", "340"], "11234444455514532445", [1, 1, 1], [90, 90, 90, 90, 90, 90, 90, 90, 90, 90, 91, 91, 91, 91, 91, 91, 92, 92, 92, 92], 93, 94], ["0901", "DBDACADBCACB", "DDDSDSSDDSDS", ["40", "99,9"], "1235544444445442315342", [0.5, 0.5, 0.5, 1, 0.5], [95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 95, 96, 96, 96, 96, 96, 96, 96, 97, 97, 97], 98, 99], ["0902", "ABDCCADBBADC", "DDSSDDSDDSDD", ["91,7", "28"], "11234444455514532543", [1, 1, 1], [100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 101, 101, 101, 101, 101, 101, 102, 102, 102, 102], 103, 104], ["1001", "DCACABDDCABB", "DSSDDSSDDDSD", ["28", "70"], "12233334444514512345", [1, 1, 1], [105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 105, 106, 106, 106, 106, 106, 106, 107, 107, 107], 108, 109]];
 export const linearAG=(id:string)=>/^ag26-(0102|0402|0704)-/.test(id);
 export const agNames=['Mệnh đề và tập hợp','Bất phương trình và hệ bất phương trình','Hệ thức lượng trong tam giác','Vectơ','Thống kê và số gần đúng'];
 export const agDocs:ReferenceLibraryDoc[]=rows.map(([code,mc,tf,sa,chapters,es,pages,lo,hi])=>{
@@ -2070,19 +4503,20 @@ export const agDocs:ReferenceLibraryDoc[]=rows.map(([code,mc,tf,sa,chapters,es,p
    const part=i<12?'I':i<15?'II':i<17?'III':'IV';
    const no=code==='0901'?num:i<12?num:i<15?num-12:i<17?num-15:num-17;
    const ref=title+' · '+part+'.'+no+' · tr. '+pages[i];
-   const ans=i<12?mc[i]:i<15?tf.slice((i-12)*4,(i-11)*4).replace(/D/g,'Đ'):i<17?sa[i-15]:'Giáo viên chấm';
    const [stem,...choices]=content[file],figure=agFigures[file];
-   const q:Question={id,type,chapterId:'chuong-'+c,chapterTitle:agNames[Number(c)-1],examType:'cuoi-hk1',isReviewExam:true,
+   const [lesson,,difficulty,,solution]=notes82[file];
+   const unit=lesson<=2?1:lesson<=4?2:lesson<=6?3:lesson<=11?4:5;
+   const q:Question={id,type,lessonId:'bai-'+lesson,chapterId:'chuong-'+unit,chapterTitle:agNames[unit-1],examType:'cuoi-hk1',isReviewExam:true,
      sourceTitle:ref,prompt:stem+(figure?'\n[[IMG:'+id+']]':''),
      ...(figure?{images:[{id,dataUrl:figure,alt:'Hình minh họa · '+ref,inline:false}]}:{}),
-     difficulty:i>=15?'VD':i>=12?'TH':i<6?'NB':'TH',
+     difficulty,
      defaultPoints:i<12?.25:i<15?1:i<17?.5:es[i-17],
-     explanation:ans+' · Hướng dẫn chấm trong bản tổng hợp, trang '+lo+'–'+hi+'.'};
-   if(code==='0402') q.difficulty=(['NB','TH','NB','NB','NB','NB','TH','NB','TH','NB','NB','TH','TH','TH','TH','TH','VD','NB','TH','VD'] as const)[i];
-   if(type==='mcq'){q.options=choices;q.correctOptionIndex='ABCD'.indexOf(mc[i])}
+     explanation:solution};
+
+   if(type==='mcq'){q.options=choices.map((v,j)=>'ABCD'[j]+'. '+v);q.correctOptionIndex='ABCD'.indexOf(mc[i])}
    if(type==='true_false')q.tfStatements=Array.from('abcd',(l,k)=>({id:'s'+(k+1),statement:choices[k],isCorrect:tf[(i-12)*4+k]==='D'}));
    if(type==='short_answer')q.shortAnswerKey=sa[i-15];
-   if(type==='essay')q.essaySolution=q.explanation;
+   if(type==='essay'){q.essaySolution=solution; q.explanation='';}
    return q;
  });
  return {id:'ag26-'+code,kind:'exam',semester:'hk1',semesterLabel:'Học kì I',examPeriods:['ck1'],title,
