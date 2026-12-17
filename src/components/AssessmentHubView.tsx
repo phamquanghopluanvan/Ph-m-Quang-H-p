@@ -8,7 +8,9 @@ import {
   StudentInfo,
 } from '../types/math';
 import { PracticeView } from './PracticeView';
-import { ExamGeneratorModal } from './ExamGeneratorModal';
+const ExamGeneratorModal = React.lazy(() =>
+  import('./ExamGeneratorModal').then(m => ({default: m.ExamGeneratorModal}))
+);
 import { OnlineExamLobby } from './OnlineExamLobby';
 import { FormulaHandbookModal } from './FormulaHandbookModal';
 import { Sparkles, PenTool, BookMarked } from 'lucide-react';
@@ -135,12 +137,14 @@ export const AssessmentHubView: React.FC<AssessmentHubViewProps> = ({
           onOpenHandbook={handleOpenHandbook}
         />
       ) : (
+        <React.Suspense fallback={<p role="status" className="p-5 text-center text-slate-600">Đang tải công cụ tạo đề…</p>}>
         <ExamGeneratorModal
           studentInfo={studentInfo}
           onStartExam={onStartExam}
           onOpenStudentModal={onOpenStudentModal}
           mode="student"
         />
+        </React.Suspense>
       )}
 
       {/* Floating Quick-Access Button for "Sổ tay tra cứu nhanh" (Bottom-Left so it never overlaps AI Tutor) */}

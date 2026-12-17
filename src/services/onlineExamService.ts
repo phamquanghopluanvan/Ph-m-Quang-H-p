@@ -3,6 +3,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocFromServer,
   getDocs,
   getDocsFromServer,
   onSnapshot,
@@ -12,6 +13,7 @@ import {
   Timestamp,
   Unsubscribe,
   updateDoc,
+  writeBatch,
   where,
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '../firebase';
@@ -978,7 +980,7 @@ export async function joinOnlineExamRoom(params: {
   assignedVariantCode?: string;
 }): Promise<ExamRoomParticipant> {
   const safeCode = normalizeRoomCode(params.room.roomCode);
-  const participantId = generateSafeId('p');
+  let participantId = generateSafeId('p');
   const clientKey = getOrCreateClientKey();
   const ownerUid = auth.currentUser?.uid || '';
   const now = Date.now();
@@ -1022,8 +1024,38 @@ export async function joinOnlineExamRoom(params: {
     updatedAt: serverTimestamp(),
   };
 
+  const cap=limit743(params.room.title);
+  if(cap){
+    if(!params.studentInfo.verified||params.studentInfo.isGuest||!params.room.targetClasses.map(normalizeClassName).includes(normalizedCls))
+      throw Error('Bài tập · Hãy đăng nhập tài khoản học sinh đúng lớp.');
+    if(getEffectiveRoomStatus(params.room)!=='active'||computeEffectiveRemainingSeconds(params.room)<=5)
+      throw Error('Bài tập · Chưa đến giờ hoặc đã hết thời gian vào làm.');
+    const rosterId=params.studentInfo.studentDocId;
+    if(!rosterId)throw Error('Bài tập · Vui lòng đăng nhập bằng mã học sinh trong sổ lớp.');
+    const record=await getDocFromServer(doc(db,'classStudents',rosterId));
+    const student=record.data();
+    if(!student||student.status!=='active'||student.className!==normalizedCls||student.studentId!==safeStudentCode||
+       student.fullName.trim().normalize('NFC')!==safeName.normalize('NFC'))
+      throw Error('Bài tập · Hồ sơ chưa khớp sổ lớp. Hãy đăng nhập lại hoặc liên hệ giáo viên.');
+    const ref=(id:string)=>doc(db,'examRooms',safeCode,'participants',id);
+    participantId=await reserve743(normalizedCls,safeStudentCode.toUpperCase(),cap,async id=>{
+      try{
+        const snap=await getDocFromServer(ref(id));
+        return snap.exists()?String(snap.data().status):undefined;
+      }catch(e){
+        // A missing record may be unreadable under the current read rules.
+        // A new write includes createdAt, which cannot replace an existing creation timestamp.
+        if((e as {code?:string}).code==='permission-denied')return undefined;
+        throw e;
+      }
+    },async id=>{
+      if(computeEffectiveRemainingSeconds(params.room)<=5)throw Error('Bài tập · Đã hết giờ.');
+      try{await setDoc(ref(id),{...docPayload,participantId:id})}
+      catch{throw Error('Bài tập · Không tạo được lượt. Kiểm tra kết nối, tài khoản và lượt đang mở trên thiết bị khác.')}
+    });
+  }
   try {
-    await setDoc(doc(db, 'examRooms', safeCode, 'participants', participantId), docPayload);
+    if(!cap)await setDoc(doc(db, 'examRooms', safeCode, 'participants', participantId), docPayload);
     return {
       participantId,
       roomCode: safeCode,
@@ -1150,6 +1182,33 @@ export async function submitParticipantResult(
     updatedAt: serverTimestamp(),
   };
 
+  // The result and its optional analysis must refer to the very same submission.
+  // If the project still runs the old rules, retry using the original score-only path.
+  try {
+    const items=outcomes745(submission);
+    const essays=submission.status==='completed'?submission.questionsSnapshot.filter(q=>q.type==='essay').map(q=>({id:q.id,prompt:q.prompt,text:submission.answers[q.id]?.essayAnswerText||''})):[];
+    if(essays.length||(items.length>0&&items.length<=800)){
+      const batch=writeBatch(db);
+      batch.update(docRef,payload);
+      if(essays.length)batch.set(doc(db,'examRooms',safeCode,'papers746',participantId),{items:essays,time:payload.submittedAtMs,rev:0});
+      if(items.length&&items.length<=800)batch.set(doc(db,'examRooms',safeCode,'analysis745',participantId),{
+        items,time:payload.submittedAtMs,createdAt:serverTimestamp()
+      });
+      await batch.commit();
+      return;
+    }
+  } catch {
+    if(submission.questionsSnapshot?.some(q=>q.type==='essay')){
+      if(window.confirm('Chưa đồng bộ được bài tự luận. Hãy báo giáo viên. Bấm OK để tải bản sao câu trả lời về máy. Điểm khách quan sẽ được thử lưu riêng.')){
+        try{
+          const body=submission.questionsSnapshot.filter(q=>q.type==='essay').map((q,i)=>'Câu '+(i+1)+' ('+q.id+')\n'+(submission.answers[q.id]?.essayAnswerText||'')).join('\n\n');
+          const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));a.download='Bai_tu_luan.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+        }catch{console.warn('Không tải được bản sao.')}
+      }
+    }
+    console.info('V07.4.5 · Dùng luồng nộp điểm thông thường.');
+  }
+
   const retryDelays = [500, 1200];
   for (let attempt = 0; attempt <= retryDelays.length; attempt++) {
     try {
@@ -1258,15 +1317,38 @@ const ONLINE_DRAFT_KEY_PREFIX = 'toan10_online_exam_draft_v1_';
 const ACTIVE_ONLINE_ROOM_KEY = 'toan10_active_online_room_code_v1';
 const PENDING_PARTICIPANT_RESULTS_KEY = 'toan10_pending_participant_results_v1';
 
-export function saveOnlineExamDraft(draft: SavedOnlineExamDraft): void {
-  const safeCode = normalizeRoomCode(draft.roomCode);
-  if (safeCode.length !== 6) return;
-  try {
-    localStorage.setItem(`${ONLINE_DRAFT_KEY_PREFIX}${safeCode}`, JSON.stringify(draft));
-    localStorage.setItem(ACTIVE_ONLINE_ROOM_KEY, safeCode);
-  } catch {
-    // ignore storage quota errors gracefully
-  }
+// A full snapshot first, then synchronous progress writes for the same immutable exam.
+let cache712:{key:string;tag:string;config:SavedOnlineExamDraft['config'];questions:SavedOnlineExamDraft['questions'];student:SavedOnlineExamDraft['studentInfo'];pid:string;start:number}|null=null;
+if(typeof window!=='undefined')window.addEventListener('storage',e=>{
+ if(!e.key||e.key.startsWith(ONLINE_DRAFT_KEY_PREFIX))cache712=null;
+});
+export function saveOnlineExamDraft(draft:SavedOnlineExamDraft):boolean{
+ const code=normalizeRoomCode(draft.roomCode);
+ if(code.length!==6)return false;
+ const key=ONLINE_DRAFT_KEY_PREFIX+code;
+ const delta=key+':state712';
+ const {config,questions,studentInfo,...state}=draft;
+ function full(){
+   const tag=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+   localStorage.setItem(key,JSON.stringify({...draft,base712:tag}));
+   localStorage.removeItem(delta);
+   cache712={key,tag,config,questions,student:studentInfo,pid:draft.participantId,start:draft.startedAtMs};
+ }
+ try{
+   const a=cache712;
+   if(a&&a.key===key&&a.config===config&&a.questions===questions&&a.student===studentInfo&&a.pid===draft.participantId&&a.start===draft.startedAtMs&&key in localStorage){
+     localStorage.setItem(delta,JSON.stringify({...state,base712:a.tag}));
+   }else full();
+   if(localStorage.getItem(ACTIVE_ONLINE_ROOM_KEY)!==code)localStorage.setItem(ACTIVE_ONLINE_ROOM_KEY,code);
+   return true;
+ }catch{
+   cache712=null;
+   try{
+     full();
+     localStorage.setItem(ACTIVE_ONLINE_ROOM_KEY,code);
+     return true;
+   }catch{return false}
+ }
 }
 
 export function getOnlineExamDraft(roomCode: string): SavedOnlineExamDraft | null {
@@ -1278,6 +1360,16 @@ export function getOnlineExamDraft(roomCode: string): SavedOnlineExamDraft | nul
     const parsed = JSON.parse(raw) as SavedOnlineExamDraft;
     if (!parsed || parsed.roomCode !== safeCode || !parsed.participantId || !parsed.startedAtMs) {
       return null;
+    }
+    const tag=(parsed as SavedOnlineExamDraft & {base712?:string}).base712;
+    if(tag){
+      const patch=localStorage.getItem(ONLINE_DRAFT_KEY_PREFIX+safeCode+':state712');
+      if(patch){
+        const state=JSON.parse(patch);
+        if(state.base712===tag&&state.participantId===parsed.participantId&&state.startedAtMs===parsed.startedAtMs&&state.roomCode===safeCode){
+          return {...parsed,...state,config:parsed.config,studentInfo:parsed.studentInfo,questions:parsed.questions};
+        }
+      }
     }
     return parsed;
   } catch {
@@ -1301,6 +1393,8 @@ export function clearOnlineExamDraft(roomCode?: string): void {
       const safeCode = normalizeRoomCode(roomCode);
       if (safeCode) {
         localStorage.removeItem(`${ONLINE_DRAFT_KEY_PREFIX}${safeCode}`);
+        localStorage.removeItem(ONLINE_DRAFT_KEY_PREFIX+safeCode+':state712');
+        cache712=null;
         const currentActive = localStorage.getItem(ACTIVE_ONLINE_ROOM_KEY);
         if (currentActive === safeCode) {
           localStorage.removeItem(ACTIVE_ONLINE_ROOM_KEY);
@@ -1310,6 +1404,8 @@ export function clearOnlineExamDraft(roomCode?: string): void {
       const currentActive = localStorage.getItem(ACTIVE_ONLINE_ROOM_KEY);
       if (currentActive) {
         localStorage.removeItem(`${ONLINE_DRAFT_KEY_PREFIX}${currentActive}`);
+        localStorage.removeItem(ONLINE_DRAFT_KEY_PREFIX+currentActive+':state712');
+        cache712=null;
       }
       localStorage.removeItem(ACTIVE_ONLINE_ROOM_KEY);
     }
@@ -1390,3 +1486,50 @@ export async function flushPendingParticipantResults(): Promise<boolean> {
   }
 }
 
+
+// V07.4.3. The prefix travels with the existing room schema.
+export function limit743(title:string){
+  return Number(/^\[BT ([123]) lượt\] /.exec(title)?.[1]||0);
+}
+export async function reserve743(cls:string,code:string,limit:number,
+ read:(id:string)=>Promise<string|undefined>,create:(id:string)=>Promise<void>){
+ if(!/^[A-Z0-9_-]{1,30}$/.test(cls)||!/^[A-Z0-9_-]{1,40}$/.test(code))throw Error('Bài tập · Kiểm tra mã học sinh và lớp đăng nhập.');
+ for(let n=1;n<=limit;n++){
+   const id='bt743_'+cls.length+'_'+cls+'_'+code+'_'+n;
+   const status=await read(id);
+   if(status==='submitted')continue;
+   if(status==='locked')throw Error('Bài tập · Lượt làm đã bị khóa. Hãy liên hệ giáo viên.');
+   if(status)throw Error('Bài tập · Có lượt chưa kết thúc. Hãy tiếp tục trên thiết bị ban đầu hoặc liên hệ giáo viên.');
+   await create(id);
+   return id;
+ }
+ throw Error('Bài tập · Đã dùng hết '+limit+' lượt làm bài.');
+}
+
+export type Item745={q:string;part:string;r:'D'|'S'|'B'};
+// Only item identifiers and correctness are sent. No selected answer or free text.
+export function outcomes745(sub:ExamSubmission):Item745[]{
+ if(sub.status!=='completed')return [];
+ const out:Item745[]=[];
+ for(const q of sub.questionsSnapshot){
+  const a=sub.answers[q.id];
+  if(q.type==='essay'||!q.id||q.id.length>128)continue;
+  const add=(part:string,blank:boolean,right:boolean)=>out.push({q:q.id,part,r:blank?'B':right?'D':'S'});
+  if(q.type==='mcq'&&q.options?.length===4&&[0,1,2,3].includes(q.correctOptionIndex??-1))
+    add('',a?.selectedOption==null,a?.selectedOption===q.correctOptionIndex);
+  if(q.type==='short_answer'&&q.shortAnswerKey?.trim()){
+    const norm=(s:string)=>s.trim().toLowerCase().replace(/\s+/g,'').replace(',','.');
+    const t=norm(a?.shortAnswerText||'');
+    add('',!t,t===norm(q.shortAnswerKey));
+  }
+  if(q.type==='true_false'){
+    const list=q.tfStatements||[];
+    if(new Set(list.map(x=>x.id)).size!==list.length)continue;
+    for(const st of list){
+      const v=a?.tfSelections?.[st.id];
+      if(st.id&&st.id.length<=128&&typeof st.isCorrect==='boolean')add(st.id,typeof v!=='boolean',v===st.isCorrect);
+    }
+  }
+ }
+ return out;
+}

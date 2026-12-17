@@ -204,6 +204,9 @@ function docDataToQuestion(docId: string, data: Record<string, unknown>): Questi
     createdAtMs,
   };
 
+  if (typeof data.illustration733 === 'string' && data.illustration733.startsWith('data:image/jpeg;base64,') && data.illustration733.length <= 120000) {
+    question.images = [{id:'figure733',dataUrl:data.illustration733,alt:'Hình minh họa'}];
+  }
   if (type === 'mcq') {
     question.options = normalizeMcqOptions(data.options as string[] | undefined);
     const idx = Number(data.correctOptionIndex);
@@ -290,7 +293,8 @@ export async function loadCustomQuestionsFromFirestore(force = false): Promise<Q
  */
 export async function saveCustomQuestionsToFirestore(
   drafts: Question[],
-  actor: { uid: string } | User | null
+  actor: { uid: string } | User | null,
+  onSaved733?: (question: Question) => void
 ): Promise<{ savedCount: number; savedIds: string[] }> {
   if (!actor || !actor.uid) {
     throw new Error('Vui lòng đăng nhập tài khoản Giáo viên hoặc Quản trị viên trước khi lưu vào kho đề.');
@@ -368,10 +372,17 @@ export async function saveCustomQuestionsToFirestore(
         .slice(0, 8000);
     }
 
+    const image733 = q.images?.find(image=>image.id==='figure733');
+    if(image733){
+      if (!image733.dataUrl.startsWith('data:image/jpeg;base64,') || image733.dataUrl.length>120000)
+        throw new Error('Ảnh minh họa không hợp lệ.');
+      payload.illustration733=image733.dataUrl;
+    }
     const docPath = `customQuestions/${docId}`;
     try {
       await setDoc(doc(db, 'customQuestions', docId), payload);
       savedIds.push(docId);
+      onSaved733?.(q);
     } catch (error) {
       handleFirestoreError(error, OperationType.CREATE, docPath);
     }

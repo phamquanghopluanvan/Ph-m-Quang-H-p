@@ -44,6 +44,39 @@ interface ExamRoomProps {
   onExitExam: () => void;
 }
 
+// Toán 10A V05 — isolate the clock from the question tree.
+function ExamClock({initial, listener}: {
+  initial: number;
+  listener: React.MutableRefObject<((value: number) => void) | null>;
+}) {
+  const [secondsRemaining, setSecondsRemaining] = useState(initial);
+  React.useLayoutEffect(() => {
+    listener.current = setSecondsRemaining;
+    return () => { listener.current = null; };
+  }, [listener]);
+  // Format MM:SS
+  const minutes = Math.floor(secondsRemaining / 60);
+  const seconds = secondsRemaining % 60;
+  const timeFormatted = `${minutes.toString().padStart(2, '0')}:${seconds
+    .toString()
+    .padStart(2, '0')}`;
+  const isUrgent = secondsRemaining < 300; // under 5 min
+
+  return (
+        <div
+          className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-xl border font-mono font-bold text-xs sm:text-sm tracking-wider shadow-inner shrink-0 ${
+            isUrgent
+              ? 'bg-rose-950/80 border-rose-500 text-rose-300 animate-pulse'
+              : 'bg-slate-900 border-slate-700 text-amber-300'
+          }`}
+        >
+          <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+          <span>{timeFormatted}</span>
+        </div>
+
+  );
+}
+
 export const ExamRoom: React.FC<ExamRoomProps> = ({
   config,
   studentInfo,
@@ -104,6 +137,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
   );
 
   // Student Answers Map
+  const [saveError712,setSaveError712]=useState(false);
   const [answers, setAnswers] = useState<Record<string, StudentAnswer>>(() => resumeDraft?.answers || {});
   const [flagged, setFlagged] = useState<Record<string, boolean>>(() => resumeDraft?.flagged || {});
 
@@ -134,9 +168,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
     return Math.max(0, deadlineMs - Date.now());
   };
 
-  const [secondsRemaining, setSecondsRemaining] = useState(() =>
-    Math.max(0, Math.ceil(computeRemainingMs() / 1000))
-  );
+  const tickListener = useRef<((value: number) => void) | null>(null);
 
   // Anti-Cheat State
   const [violationCount, setViolationCount] = useState(() => resumeDraft?.violationCount || 0);
@@ -197,7 +229,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
     const checkExpiryAndTick = () => {
       const remainingMs = computeRemainingMs();
       const nextRemaining = Math.max(0, Math.ceil(remainingMs / 1000));
-      setSecondsRemaining(nextRemaining);
+      tickListener.current?.(nextRemaining);
       if (remainingMs <= 0 && !hasSubmittedRef.current) {
         handleSubmitExamRef.current('completed', 'Hết thời gian làm bài.');
         return true;
@@ -236,7 +268,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
   // Auto-save online exam checkpoint to survive connection loss / reload
   useEffect(() => {
     if (!config.onlineRoomCode || !config.onlineParticipantId || hasSubmittedRef.current) return;
-    saveOnlineExamDraft({
+    const stored712=saveOnlineExamDraft({
       roomCode: config.onlineRoomCode,
       participantId: config.onlineParticipantId,
       studentInfo,
@@ -252,6 +284,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
       ...(effectiveRoomCloseAtMs > 0 ? { roomCloseAtMs: effectiveRoomCloseAtMs } : {}),
       updatedAtMs: Date.now(),
     });
+    setSaveError712(stored712===false);
   }, [
     config,
     studentInfo,
@@ -273,12 +306,23 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
   }, [forceAutoSubmit]);
 
   const questionPanel = useRef<HTMLDivElement>(null);
-  const hiddenVisit = useRef(false);
+  const hiddenVisit = useRef<number | null>(null);
+  const lastMove = useRef({at: -Infinity, direction: 0});
+  const move = (direction: number) => {
+    const now = performance.now();
+    if (lastMove.current.direction === direction && now - lastMove.current.at < 200) return;
+    lastMove.current = {at: now, direction};
+    setCurrentIndex(i => Math.max(0, Math.min(examQuestions.length - 1, i + direction)));
+  };
+  const jump = React.useCallback((index: number) => {
+    lastMove.current.direction = 0;
+    setCurrentIndex(index);
+  },[]);
   React.useLayoutEffect(() => {
     const panel = questionPanel.current;
     if (!panel) return;
     panel.scrollTop = 0;
-    const current = panel.querySelector<HTMLButtonElement>('button[aria-current="step"]');
+    const current = containerRef.current?.querySelector<HTMLButtonElement>('button[aria-current="step"]');
     if (current && current.offsetWidth) current.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }, [currentIndex]);
 
@@ -308,7 +352,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
       );
     } else {
       setWarningMessage(
-        `LƯU Ý PHÒNG THI: ${reason}\n\nLần vi phạm: ${newCount}/${config.maxViolations}.\nNếu tiếp tục rời màn hình hoặc chuyển tab, bài thi sẽ bị TỰ ĐỘNG KHÓA và gửi báo cáo về ${teacherLabel}!`
+        `${reason}\n\nĐã ghi nhận ${newCount}/${config.maxViolations} lần. Bài sẽ tự khóa ở lần thứ ${config.maxViolations + 1}.\nĐồng hồ vẫn chạy. Hãy tiếp tục làm bài.`
       );
       setShowWarningModal(true);
     }
@@ -318,12 +362,32 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
   useEffect(() => {
     if (!antiCheatEnabled || isLocked) return;
 
-    const handleVisibilityChange = () => {
-      // Window focus can move to a keyboard or browser control without hiding the exam.
-      if (!document.hidden) { hiddenVisit.current = false; return; }
-      if (hiddenVisit.current) return;
-      hiddenVisit.current = true;
-      triggerViolation('Trang làm bài đã bị ẩn');
+    // V07.4.13 · A busy UI must not extend an already finished hidden visit.
+    const limitMs = 1000;
+    let pending: ReturnType<typeof setTimeout> | undefined;
+    const recordHidden = (end: number) => {
+      const start = hiddenVisit.current;
+      if (start === null || start < 0 || end - start < limitMs) return;
+      hiddenVisit.current = -1;
+      if (computeRemainingMs() > 0) triggerViolation('Trình duyệt báo trang làm bài bị ẩn ít nhất 1 giây. Nếu thiết bị tự khóa hoặc có cuộc gọi, hãy báo giáo viên.');
+    };
+    const handleVisibilityChange = (event: Event) => {
+      const now = performance.now();
+      // Some engines give timestamps in Unix time rather than the performance timebase.
+      const stamp = event.timeStamp > 1e12 ? event.timeStamp - performance.timeOrigin : event.timeStamp;
+      const at = Number.isFinite(stamp) && stamp > 0 && stamp <= now ? stamp : now;
+      if (document.visibilityState === 'visible') {
+        clearTimeout(pending);
+        recordHidden(at);
+        hiddenVisit.current = null;
+      } else if (document.visibilityState === 'hidden' && hiddenVisit.current === null) {
+        hiddenVisit.current = at;
+        pending = setTimeout(() => {
+          if (document.visibilityState === 'hidden' && hiddenVisit.current === at) {
+            recordHidden(performance.now());
+          }
+        }, Math.max(0, limitMs + 10 - (now - at)));
+      }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -352,16 +416,19 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
     window.addEventListener('copy', handleCopy);
 
     return () => {
+      clearTimeout(pending);
+      hiddenVisit.current = null;
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('contextmenu', handleContextMenu);
       window.removeEventListener('copy', handleCopy);
     };
-  }, [antiCheatEnabled, violationCount, isLocked]);
+  }, [antiCheatEnabled, config.maxViolations, isLocked]);
 
   // Answer handlers
   const handleSelectMCQ = (qId: string, optIndex: number) => {
     if (isLocked) return;
+    lastMove.current.direction = 0;
     setAnswers((prev) => ({
       ...prev,
       [qId]: {
@@ -374,6 +441,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
 
   const handleSelectTF = (qId: string, sId: string, val: boolean) => {
     if (isLocked) return;
+    lastMove.current.direction = 0;
     setAnswers((prev) => {
       const currentTF = prev[qId]?.tfSelections || {};
       return {
@@ -392,6 +460,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
 
   const handleUpdateShort = (qId: string, text: string) => {
     if (isLocked) return;
+    lastMove.current.direction = 0;
     setAnswers((prev) => ({
       ...prev,
       [qId]: {
@@ -404,6 +473,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
 
   const handleUpdateEssay = (qId: string, text: string) => {
     if (isLocked) return;
+    lastMove.current.direction = 0;
     setAnswers((prev) => ({
       ...prev,
       [qId]: {
@@ -469,24 +539,35 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
 
   const currentQ = examQuestions[currentIndex];
 
-  // Format MM:SS
-  const minutes = Math.floor(secondsRemaining / 60);
-  const seconds = secondsRemaining % 60;
-  const timeFormatted = `${minutes.toString().padStart(2, '0')}:${seconds
-    .toString()
-    .padStart(2, '0')}`;
-  const isUrgent = secondsRemaining < 300; // under 5 min
-
-  // Count answered
-  const answeredCount = examQuestions.filter((q) => {
+  const progress = useMemo(() => examQuestions.map(q => {
     const a = answers[q.id];
-    if (!a) return false;
-    if (q.type === 'mcq') return a.selectedOption !== undefined;
-    if (q.type === 'true_false') return a.tfSelections && Object.keys(a.tfSelections).length > 0;
-    if (q.type === 'short_answer') return (a.shortAnswerText || '').trim().length > 0;
-    if (q.type === 'essay') return (a.essayAnswerText || '').trim().length > 0;
-    return false;
-  }).length;
+    if (q.type === 'true_false') {
+      const total = q.tfStatements?.length ?? 0;
+      const count = q.tfStatements?.filter(t => typeof a?.tfSelections?.[t.id] === 'boolean').length ?? 0;
+      return { done: total > 0 && count === total, partial: count > 0 && count < total, count, total };
+    }
+    const done = q.type === 'mcq' ? a?.selectedOption !== undefined :
+      Boolean((q.type === 'essay' ? a?.essayAnswerText : a?.shortAnswerText)?.trim());
+    return { done, partial: false, count: Number(done), total: 1 };
+  }), [examQuestions, answers]);
+  const answeredCount = progress.filter(p => p.done).length;
+  const partialCount = progress.filter(p => p.partial).length;
+  const review715 = useRef<HTMLDialogElement>(null);
+  const reviewing715 = showSubmitConfirm && !showWarningModal && !isLocked;
+  React.useLayoutEffect(()=>{
+    const box=review715.current;
+    if (!box || !reviewing715) return;
+    if (typeof box.showModal==='function') box.showModal();
+    else box.setAttribute('open','');
+    box.querySelector<HTMLElement>('h3')?.focus();
+    return ()=>{ if(box.open) box.close?.() };
+  },[reviewing715]);
+  const nextGap = () => {
+    const after = progress.findIndex((p,i) => i > currentIndex && !p.done);
+    const target = after < 0 ? progress.findIndex(p => !p.done) : after;
+    if (target >= 0) jump(target);
+    setShowSubmitConfirm(false);
+  };
 
   // Real-time live progress sync for Online Exam Rooms
   useEffect(() => {
@@ -511,11 +592,124 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
     };
   }, [answeredCount, violationCount, examQuestions.length, onProgressUpdate]);
 
+  const [large714,setLarge714]=useState(false);
+  const wide712=React.useSyncExternalStore(watch712,desktopMode712,()=>true);
+  const navKey712=progress.map(x=>x.done?'D':x.partial?'P':'B').join('');
+  const desktop712=useMemo(()=>wide712?(
+          <div className="space-y-4">
+            <div className="flex items-center justify-between text-xs text-slate-400">
+              <span className="font-bold uppercase tracking-wider text-[11px]">Bảng câu hỏi</span>
+              <span>
+                {answeredCount}/{examQuestions.length} đã làm
+              </span>
+            </div>
+
+            {/* Questions Grid grouped by MoET Part I-IV */}
+            <div className="space-y-3.5">
+              {examSections.map((sec) => (
+                <div key={sec.type} className="space-y-1.5">
+                  <div className="text-[11px] font-bold text-indigo-300 flex items-center justify-between">
+                    <span>{sec.shortLabel}</span>
+                    <span className="text-slate-500">{sec.items.length} câu</span>
+                  </div>
+                  <div className="grid grid-cols-5 gap-2">
+                    {sec.items.map(({ question: q, partNumber, globalIndex }) => {
+                      const isCurrent = currentIndex === globalIndex;
+                      const isFlagged = flagged[q.id];
+                      const { done: isDone, partial } = progress[globalIndex];
+
+                      let btnStyle = 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700';
+                      if (partial) btnStyle = 'bg-amber-950 border-amber-500 text-amber-200';
+                      if (isDone) {
+                        btnStyle = 'bg-blue-600 border-blue-500 text-white font-bold';
+                      }
+                      if (isCurrent) {
+                        btnStyle += ' ring-2 ring-amber-400 border-amber-400 text-white';
+                      }
+
+                      return (
+                        <button
+                          key={q.id}
+                          aria-current={isCurrent ? "step" : undefined}
+                          aria-label={`${sec.shortLabel}, câu ${partNumber}, ${isDone?'đã làm':partial?'làm dở':'chưa làm'}${flagged[q.id]?', đã đánh dấu':''}`}
+                      onClick={() => jump(globalIndex)}
+                          className={`h-10 rounded-xl border flex flex-col items-center justify-center text-xs relative transition cursor-pointer ${btnStyle}`}
+                        >
+                          <span>{partNumber}</span>
+                          {isFlagged && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 absolute top-1 right-1" />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+  ):null,[wide712,examSections,answeredCount,currentIndex,flagged,navKey712,jump]);
+  const mobile712=useMemo(()=>!wide712?(
+          <div className="md:hidden flex items-center gap-1.5 p-1 mb-2 overflow-x-auto border-b border-slate-800 mb-3 shrink-0">
+            {examSections.map((sec) => (
+              <div key={sec.type} className="flex items-center gap-1.5 shrink-0">
+                <span className="px-2 py-1 rounded-md bg-slate-800/90 text-[10px] font-bold text-indigo-300 shrink-0">
+                  {sec.shortLabel}
+                </span>
+                {sec.items.map(({ question: q, partNumber, globalIndex }) => {
+                  const isCurrent = currentIndex === globalIndex;
+                  const { done: isDone, partial } = progress[globalIndex];
+
+                  return (
+                    <button
+                      key={q.id}
+                      aria-current={isCurrent ? "step" : undefined}
+                      aria-label={`${sec.shortLabel}, câu ${partNumber}, ${isDone?'đã làm':partial?'làm dở':'chưa làm'}${flagged[q.id]?', đã đánh dấu':''}`}
+                      onClick={() => jump(globalIndex)}
+                      className={`w-10 h-10 rounded-lg shrink-0 text-xs font-bold transition flex items-center justify-center cursor-pointer ${
+                        isCurrent
+                          ? 'bg-amber-400 text-slate-950 shadow-md ring-2 ring-white'
+                          : isDone
+                          ? 'bg-blue-600 text-white'
+                          : partial ? 'bg-amber-950 text-amber-200 border border-amber-500' : 'bg-slate-800 text-slate-300'
+                      }`}
+                    >
+                      {partNumber}{flagged[q.id] ? '⚑' : ''}
+                    </button>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+  ):null,[wide712,examSections,answeredCount,currentIndex,flagged,navKey712,jump]);
   return (
     <div
       ref={containerRef}
       className="fixed inset-0 z-50 bg-slate-900 text-slate-100 flex flex-col select-none overflow-hidden"
     >
+      {saveError712&&<p role="alert" className="shrink-0 p-2 text-sm bg-amber-100 text-amber-950">Chưa lưu được bản nháp trên máy. Giữ trang mở, không tải lại và báo giáo viên.</p>}
+      <style>{`
+.sheet714{--size:17px;background:#f8fafc;padding:clamp(12px,2vw,24px);border-radius:18px;color:#142b46;box-shadow:0 8px 22px #02061724}
+.sheet714.big714{--size:21px}
+.sheet714 .hint714{font-size:13px;color:#405b77;margin-bottom:10px}
+.sheet714 .prompt714{font-size:calc(var(--size) + 1px);line-height:1.72;overflow-x:auto;padding:2px 0 16px;margin-bottom:15px;border-bottom:1px solid #d9e2ee}
+.sheet714 .katex{font-size:1.14em}
+.sheet714 .katex-inline{display:inline-block;max-width:100%;padding-block:3px}
+.choices714{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.choice714{display:flex;align-items:center;gap:10px;padding:11px;border-radius:13px;min-height:58px;border:1px solid #c4d1e2;background:white;text-align:left;color:#122943;cursor:pointer}
+.letter714{display:grid;place-items:center;flex:none;background:#eaf0f8;color:#325277;border-radius:50%;width:32px;height:32px;font-weight:700;font-size:15px}
+.body714{min-width:0;flex:1;font-size:var(--size);overflow-x:auto;padding:2px 0;line-height:1.65}
+.choice714[aria-pressed=true]{border-color:#1162bf;box-shadow:inset 0 0 0 1px #1162bf;background:#e8f2ff;color:#0b4385}
+.choice714[aria-pressed=true] .letter714{background:#145bb3;color:white}
+.sheet714 :focus-visible{outline:3px solid #0284c7;outline-offset:2px}
+.sheet714 .tf714,.sheet714 input,.sheet714 textarea{background:white;border-color:#c4d1e2;color:#142b46;font-size:var(--size)}
+.sheet714 .text-slate-300:not(button),.sheet714 .text-slate-400,.sheet714 .text-amber-400{color:#365571}
+.sheet714 .tf714 .body714{color:#142b46}
+.sheet714 .tf714 button{min-height:44px}
+.sheet714 input::placeholder,.sheet714 textarea::placeholder{color:#60728a}
+@media(hover:hover){.choice714:hover{border-color:#1162bf}}
+@media(min-width:640px) and (max-width:767px),(min-width:960px){.sheet714:not(.big714) .short714{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:639px){.sheet714{--size:16px}.sheet714.big714{--size:20px}.choice714{min-height:48px;padding:7px 10px}.choices714{gap:8px}.sheet714 .prompt714{padding-bottom:10px;margin-bottom:10px}}
+      `}</style>
       {/* Top Header Bar */}
       <div className="bg-slate-950 border-b border-slate-800 px-3 sm:px-4 py-2.5 sm:py-3 shrink-0 flex items-center justify-between gap-2 sm:gap-4 max-w-full overflow-hidden">
         {/* Left: Exam Info & Code */}
@@ -540,18 +734,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
           </div>
         </div>
 
-        {/* Center: Realtime Countdown Timer */}
-        <div
-          className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-xl border font-mono font-bold text-xs sm:text-sm tracking-wider shadow-inner shrink-0 ${
-            isUrgent
-              ? 'bg-rose-950/80 border-rose-500 text-rose-300 animate-pulse'
-              : 'bg-slate-900 border-slate-700 text-amber-300'
-          }`}
-        >
-          <Clock className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-          <span>{timeFormatted}</span>
-        </div>
-
+        <ExamClock initial={Math.ceil(computeRemainingMs()/1000)} listener={tickListener} />
         {/* Right: Anti-Cheat Badge & Submit */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {antiCheatEnabled ? (
@@ -583,145 +766,52 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
         </div>
       </div>
 
+      <div className="shrink-0 bg-slate-950 px-3 sm:px-6 py-2">
+        <div className="flex items-center gap-2 text-xs">
+          <span className="font-bold text-teal-300">Đã làm {answeredCount}/{examQuestions.length}</span>
+          {partialCount > 0 && <span className="text-amber-300">Dở {partialCount}</span>}
+          {answeredCount < examQuestions.length &&
+            <button type="button" className="ml-auto text-sky-200 font-semibold py-1 px-2 rounded-lg bg-sky-950" onClick={nextGap}>
+              Còn {examQuestions.length-answeredCount} câu →
+            </button>}
+        </div>
+        <div className="flex h-1.5 mt-1.5 rounded-full overflow-hidden bg-slate-800">
+          <div className="bg-teal-400" style={{width: (100*answeredCount/Math.max(1,examQuestions.length))+'%'}} />
+          <div className="bg-amber-400" style={{width: (100*partialCount/Math.max(1,examQuestions.length))+'%'}} />
+        </div>
+      </div>
       {/* Main Workspace Layout */}
       <div className="flex-1 flex overflow-hidden">
         {/* Left Sidebar: Question Navigator (Desktop) */}
         <div className="w-72 bg-slate-950/60 border-r border-slate-800 p-4 flex flex-col justify-between shrink-0 hidden md:flex overflow-y-auto">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between text-xs text-slate-400">
-              <span className="font-bold uppercase tracking-wider text-[11px]">Bảng câu hỏi</span>
-              <span>
-                {answeredCount}/{examQuestions.length} đã làm
-              </span>
-            </div>
-
-            {/* Questions Grid grouped by MoET Part I-IV */}
-            <div className="space-y-3.5">
-              {examSections.map((sec) => (
-                <div key={sec.type} className="space-y-1.5">
-                  <div className="text-[11px] font-bold text-indigo-300 flex items-center justify-between">
-                    <span>{sec.shortLabel}</span>
-                    <span className="text-slate-500">{sec.items.length} câu</span>
-                  </div>
-                  <div className="grid grid-cols-4 gap-2">
-                    {sec.items.map(({ question: q, partNumber, globalIndex }) => {
-                      const isCurrent = currentIndex === globalIndex;
-                      const isFlagged = flagged[q.id];
-                      const a = answers[q.id];
-                      let isDone = false;
-                      if (q.type === 'mcq') isDone = a?.selectedOption !== undefined;
-                      if (q.type === 'true_false')
-                        isDone = Boolean(a?.tfSelections && Object.keys(a.tfSelections).length > 0);
-                      if (q.type === 'short_answer')
-                        isDone = Boolean((a?.shortAnswerText || '').trim().length > 0);
-                      if (q.type === 'essay')
-                        isDone = Boolean((a?.essayAnswerText || '').trim().length > 0);
-
-                      let btnStyle = 'bg-slate-900 border-slate-800 text-slate-400 hover:border-slate-700';
-                      if (isDone) {
-                        btnStyle = 'bg-blue-600 border-blue-500 text-white font-bold';
-                      }
-                      if (isCurrent) {
-                        btnStyle += ' ring-2 ring-amber-400 border-amber-400 text-white';
-                      }
-
-                      return (
-                        <button
-                          key={q.id}
-                          onClick={() => setCurrentIndex(globalIndex)}
-                          className={`h-10 rounded-xl border flex flex-col items-center justify-center text-xs relative transition cursor-pointer ${btnStyle}`}
-                        >
-                          <span>{partNumber}</span>
-                          {isFlagged && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-400 absolute top-1 right-1" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          {desktop712}
 
           {/* Teacher Credit Notice */}
           <div className="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-[11px] text-slate-400 leading-relaxed">
             <span className="font-semibold text-slate-200 block">Quy chế phòng thi:</span>
             {antiCheatEnabled
-              ? `Giữ toàn màn hình, không mở tab khác. Khi trang thi bị ẩn, hệ thống ghi nhật ký và báo về ${teacherLabel}.`
+              ? `Giữ toàn màn hình, không mở tab khác. Khi trang thi bị ẩn từ 1 giây, hệ thống ghi nhật ký và báo về ${teacherLabel}.`
               : `Bài kiểm tra mở do ${teacherLabel} tổ chức. Vui lòng hoàn thành và nộp bài trước khi hết giờ.`}
           </div>
         </div>
 
         {/* Center: Current Question Area */}
-        <div ref={questionPanel} className="flex-1 min-w-0 bg-slate-900 flex flex-col overflow-y-auto p-3 sm:p-8">
+        <div className="flex flex-col flex-1 min-w-0 min-h-0">
+        <div ref={questionPanel} className="flex-1 min-w-0 bg-slate-900 flex flex-col overflow-y-auto p-2 sm:p-5">
           {/* Mobile Horizontal Questions Bar */}
-          <div className="md:hidden flex items-center gap-1.5 pb-3 overflow-x-auto border-b border-slate-800 mb-3 shrink-0">
-            {examSections.map((sec) => (
-              <div key={sec.type} className="flex items-center gap-1.5 shrink-0">
-                <span className="px-2 py-1 rounded-md bg-slate-800/90 text-[10px] font-bold text-indigo-300 shrink-0">
-                  {sec.shortLabel}
-                </span>
-                {sec.items.map(({ question: q, partNumber, globalIndex }) => {
-                  const isCurrent = currentIndex === globalIndex;
-                  const a = answers[q.id];
-                  let isDone = false;
-                  if (q.type === 'mcq') isDone = a?.selectedOption !== undefined;
-                  if (q.type === 'true_false')
-                    isDone = Boolean(a?.tfSelections && Object.keys(a.tfSelections).length > 0);
-                  if (q.type === 'short_answer')
-                    isDone = Boolean((a?.shortAnswerText || '').trim().length > 0);
-                  if (q.type === 'essay')
-                    isDone = Boolean((a?.essayAnswerText || '').trim().length > 0);
-
-                  return (
-                    <button
-                      key={q.id}
-                      aria-current={isCurrent ? "step" : undefined}
-                      onClick={() => setCurrentIndex(globalIndex)}
-                      className={`w-8 h-8 rounded-lg shrink-0 text-xs font-bold transition flex items-center justify-center cursor-pointer ${
-                        isCurrent
-                          ? 'bg-amber-400 text-slate-950 shadow-md ring-2 ring-white'
-                          : isDone
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-slate-800 text-slate-400'
-                      }`}
-                    >
-                      {partNumber}
-                    </button>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
+          {mobile712}
 
           {currentQ ? (
-            <div key={currentIndex} className="max-w-3xl mx-auto w-full space-y-5">
-              {/* Standardized MoET Part Header */}
-              {(() => {
-                const secMeta = sectionMetaByIndex.get(currentIndex);
-                if (!secMeta) return null;
-                return (
-                  <div className="px-4 py-2.5 rounded-xl bg-indigo-950/60 border border-indigo-500/30">
-                    <div className="text-xs sm:text-sm font-bold text-indigo-200">
-                      {secMeta.title}
-                    </div>
-                    <div className="text-[11px] sm:text-xs italic text-slate-300 mt-0.5">
-                      {secMeta.instruction}
-                    </div>
-                  </div>
-                );
-              })()}
-
+            <div key={currentIndex} className="max-w-3xl mx-auto w-full space-y-3 sm:space-y-4">
               {/* Question Meta */}
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800">
-                <div className="flex items-center gap-2 min-w-0">
+              <div className="flex flex-wrap gap-2 items-center justify-between">
+                <div className="flex flex-wrap items-center gap-2 min-w-0">
                   <span className="px-2.5 py-1 rounded-lg bg-blue-600 text-white font-extrabold text-xs shrink-0">
                     {sectionMetaByIndex.get(currentIndex)
                       ? `${sectionMetaByIndex.get(currentIndex)!.shortLabel} • Câu ${sectionMetaByIndex.get(currentIndex)!.partNumber} / ${sectionMetaByIndex.get(currentIndex)!.partTotal}`
                       : `Câu ${currentIndex + 1} / ${examQuestions.length}`}
                   </span>
-                  <span className="text-xs font-semibold text-slate-300 truncate">
+                  <span className="hidden sm:inline text-xs font-semibold text-slate-300 truncate">
                     {currentQ.type === 'mcq' && 'Trắc nghiệm 4 lựa chọn'}
                     {currentQ.type === 'true_false' && 'Trắc nghiệm Đúng / Sai'}
                     {currentQ.type === 'short_answer' && 'Trả lời ngắn / Điền số'}
@@ -734,7 +824,12 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
                   )}
                 </div>
 
-                <button
+                <div className="flex items-center gap-2">
+                <button type="button" aria-label="Phóng to chữ và công thức" aria-pressed={large714}
+                  onClick={()=>setLarge714(v=>!v)} className="rounded-lg border border-slate-600 px-2 text-sm font-bold" style={{height:40,background:large714?'#0369a1':'#1e293b'}}>
+                  {large714?'A−':'A+'}
+                </button>
+                <button aria-pressed={!!flagged[currentQ.id]} style={{minHeight:40}}
                   type="button"
                   onClick={() =>
                     setFlagged((prev) => ({ ...prev, [currentQ.id]: !prev[currentQ.id] }))
@@ -742,17 +837,20 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
                   className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium border transition cursor-pointer shrink-0 ${
                     flagged[currentQ.id]
                       ? 'bg-amber-500/20 text-amber-300 border-amber-500'
-                      : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
+                      : 'bg-slate-800 text-slate-200 border-slate-700 hover:text-white'
                   }`}
                 >
                   <Flag className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">{flagged[currentQ.id] ? 'Đã đánh dấu xem lại' : 'Đánh dấu xem lại'}</span>
-                  <span className="sm:hidden">{flagged[currentQ.id] ? 'Đã dấu' : 'Đánh dấu'}</span>
+                  <span className="sm:hidden">{flagged[currentQ.id] ? 'Đã đánh dấu' : 'Đánh dấu'}</span>
                 </button>
               </div>
 
+              </div>
+              <div className={large714?'sheet714 big714':'sheet714'}>
+                <p className="hint714">{sectionMetaByIndex.get(currentIndex)?.instruction.replace("từ câu 1 đến câu 1.","câu 1.")}</p>
               {/* Question Prompt */}
-              <div className="text-[15px] sm:text-base text-white font-medium leading-relaxed bg-slate-950/70 p-4 sm:p-5 rounded-2xl border border-slate-800 max-w-full overflow-x-auto">
+              <div className="prompt714">
                 <MathView text={currentQ.prompt} images={currentQ.images} />
                 <QuestionImagesBlock question={currentQ} className="mt-3" />
               </div>
@@ -760,11 +858,8 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
               {/* Answers Input by Type */}
               {/* 1. MCQ */}
               {currentQ.type === 'mcq' && currentQ.options && (
-                <div className="space-y-3">
-                  <div className="text-xs text-slate-300 font-semibold uppercase tracking-wider">
-                    Chọn một phương án đúng nhất:
-                  </div>
-                  <div className="grid grid-cols-1 gap-2.5">
+                <div>
+                  <div className={currentQ.options.every(o=>o.length<=36&&!o.includes('\n')&&!o.includes('$$')&&!o.includes('!['))?'choices714 short714':'choices714'}>
                     {currentQ.options.map((opt, optIdx) => {
                       const isSelected =
                         answers[currentQ.id]?.selectedOption === optIdx;
@@ -772,25 +867,15 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
                         <button
                           key={optIdx}
                           type="button"
+                          aria-pressed={isSelected}
                           onClick={() => handleSelectMCQ(currentQ.id, optIdx)}
-                          className={`p-3.5 sm:p-4 rounded-xl border text-left text-[15px] sm:text-base font-medium transition flex items-center justify-between gap-3 cursor-pointer ${
-                            isSelected
-                              ? 'bg-blue-600 text-white border-blue-500 shadow-lg ring-2 ring-blue-400/30'
-                              : 'bg-slate-950/50 border-slate-800 text-slate-200 hover:bg-slate-800/60'
-                          }`}
+                          className="choice714"
                         >
-                          <div className="min-w-0 max-w-full overflow-x-auto pr-2">
-                            <MathView text={opt} images={currentQ.images} />
-                          </div>
-                          <div
-                            className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
-                              isSelected
-                                ? 'border-white bg-white text-blue-600'
-                                : 'border-slate-600'
-                            }`}
-                          >
-                            {isSelected && <div className="w-2.5 h-2.5 rounded-full bg-blue-600" />}
-                          </div>
+                          <span className="letter714">{String.fromCharCode(65+optIdx)}</span>
+                          <span className="body714">
+                            <MathView text={opt.replace(new RegExp('^'+String.fromCharCode(65+optIdx)+'[.)]\\s*'),'')} images={currentQ.images} />
+                          </span>
+                          <span aria-hidden="true" style={{width:14}}>{isSelected?'✓':''}</span>
                         </button>
                       );
                     })}
@@ -801,7 +886,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
               {currentQ.type === 'true_false' && currentQ.tfStatements && (
                 <div className="space-y-3">
                   <div className="text-xs text-slate-300 font-semibold uppercase tracking-wider">
-                    Đánh giá tính Đúng / Sai của từng mệnh đề sau:
+                    Đúng / Sai · Đã chọn {progress[currentIndex].count}/{progress[currentIndex].total} ý
                   </div>
                   <div className="space-y-2.5">
                     {currentQ.tfStatements.map((stmt, sIdx) => {
@@ -811,17 +896,17 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
                       return (
                         <div
                           key={stmt.id}
-                          className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                          className="tf714 p-3 rounded-xl bg-slate-950/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                         >
                           <div className="flex items-start gap-2.5 max-w-xl min-w-0 text-[15px] sm:text-base text-slate-200">
                             <span className="font-bold text-amber-400 shrink-0">{letter})</span>
-                            <MathView text={stmt.statement} images={currentQ.images} />
+                            <span className="body714"><MathView text={stmt.statement} images={currentQ.images} /></span>
                           </div>
                           <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
                             <button
                               type="button"
-                              onClick={() => handleSelectTF(currentQ.id, stmt.id, true)}
-                              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+                              aria-pressed={currentVal === true} onClick={() => handleSelectTF(currentQ.id, stmt.id, true)}
+                              className={`px-4 py-3 rounded-lg text-xs font-bold border transition ${
                                 currentVal === true
                                   ? 'bg-blue-600 text-white border-blue-500 shadow-md'
                                   : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
@@ -831,8 +916,8 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
                             </button>
                             <button
                               type="button"
-                              onClick={() => handleSelectTF(currentQ.id, stmt.id, false)}
-                              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+                              aria-pressed={currentVal === false} onClick={() => handleSelectTF(currentQ.id, stmt.id, false)}
+                              className={`px-4 py-3 rounded-lg text-xs font-bold border transition ${
                                 currentVal === false
                                   ? 'bg-blue-600 text-white border-blue-500 shadow-md'
                                   : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
@@ -858,7 +943,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
                     type="text"
                     value={answers[currentQ.id]?.shortAnswerText || ''}
                     onChange={(e) => handleUpdateShort(currentQ.id, e.target.value)}
-                    placeholder="Nhập giá trị số (ví dụ: 12 hoặc -3/4 hoặc 5.5)..."
+                    aria-label="Kết quả" placeholder="Nhập giá trị số (ví dụ: 12 hoặc -3/4 hoặc 5.5)..."
                     className="w-full max-w-md px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-white font-mono text-base focus:ring-2 focus:ring-blue-500 focus:outline-none"
                   />
                   <p className="text-[11px] text-slate-400">
@@ -874,7 +959,7 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
                     Trình bày bài làm tự luận của bạn:
                   </div>
                   <textarea
-                    rows={6}
+                    aria-label="Bài làm tự luận" rows={5}
                     value={answers[currentQ.id]?.essayAnswerText || ''}
                     onChange={(e) => handleUpdateEssay(currentQ.id, e.target.value)}
                     placeholder="Trình bày lời giải tự luận của bạn tại đây..."
@@ -886,31 +971,6 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
                 </div>
               )}
 
-              {/* Bottom Navigation */}
-              <div className="flex items-center justify-between pt-6 border-t border-slate-800">
-                <button
-                  type="button"
-                  disabled={currentIndex === 0}
-                  onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl text-xs font-semibold text-white transition"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  <span>Câu trước</span>
-                </button>
-
-                <span className="text-xs text-slate-500">
-                  {currentIndex + 1} / {examQuestions.length}
-                </span>
-
-                <button
-                  type="button"
-                  disabled={currentIndex === examQuestions.length - 1}
-                  onClick={() => setCurrentIndex((i) => Math.min(examQuestions.length - 1, i + 1))}
-                  className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl text-xs font-semibold text-white transition"
-                >
-                  <span>Câu tiếp theo</span>
-                  <ChevronRight className="w-4 h-4" />
-                </button>
               </div>
             </div>
           ) : (
@@ -919,16 +979,43 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
             </div>
           )}
         </div>
+              {/* Bottom Navigation */}
+              <div className="flex items-center justify-between shrink-0 px-2 sm:px-8 py-2 bg-slate-950 border-t border-slate-700">
+                <button
+                  type="button"
+                  disabled={currentIndex === 0}
+                  onClick={() => move(-1)}
+                  className="flex items-center gap-1.5 px-2 sm:px-4 py-3 touch-manipulation bg-slate-800 hover:bg-slate-700 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl text-xs font-semibold text-white transition"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                  <span>Câu trước</span>
+                </button>
+
+                <span className="text-xs text-slate-300">
+                  {currentIndex + 1} / {examQuestions.length}
+                </span>
+
+                <button
+                  type="button"
+                  disabled={currentIndex === examQuestions.length - 1}
+                  onClick={() => move(1)}
+                  className="flex items-center gap-1.5 px-2 sm:px-4 py-3 touch-manipulation bg-blue-600 hover:bg-blue-500 disabled:opacity-30 disabled:cursor-not-allowed rounded-xl text-xs font-semibold text-white transition"
+                >
+                  <span>Câu tiếp theo</span>
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+        </div>
       </div>
 
       {/* Warning Anti-Cheat Modal */}
       {showWarningModal && (
         <div className="fixed inset-0 z-60 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-slate-900 border-2 border-rose-500 rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl text-center space-y-4">
+          <div role="alertdialog" aria-label="Lưu ý phòng thi" style={{maxHeight:"90vh",overflowY:"auto"}} className="bg-slate-900 border-2 border-rose-500 rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl text-center space-y-4">
             <div className="w-14 h-14 bg-rose-500/20 border border-rose-500 rounded-2xl flex items-center justify-center mx-auto text-rose-500">
               <ShieldAlert className="w-8 h-8" />
             </div>
-            <h3 className="text-lg font-black text-rose-400">LƯU Ý KHI LÀM BÀI</h3>
+            <h3 className="text-lg font-black text-rose-400">Lưu ý phòng thi</h3>
             <p className="text-xs text-slate-300 leading-relaxed whitespace-pre-line text-left bg-slate-950 p-4 rounded-xl border border-slate-800">
               {warningMessage}
             </p>
@@ -943,53 +1030,90 @@ export const ExamRoom: React.FC<ExamRoomProps> = ({
         </div>
       )}
 
-      {/* Submit Confirmation Modal */}
-      {showSubmitConfirm && (
-        <div className="fixed inset-0 z-60 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-slate-900 border border-slate-700 rounded-3xl p-6 sm:p-7 max-w-md w-full shadow-2xl space-y-4">
-            <div className="text-center space-y-2">
-              <div className="w-12 h-12 bg-blue-600/20 text-blue-400 border border-blue-500/30 rounded-2xl flex items-center justify-center mx-auto">
-                <Send className="w-6 h-6" />
-              </div>
-              <h3 className="text-lg font-bold text-white">Xác Nhận Nộp Bài Thi</h3>
-              <p className="text-xs text-slate-300">
-                Bạn đã hoàn thành <strong className="text-amber-400">{answeredCount}</strong> /{' '}
-                <strong>{examQuestions.length}</strong> câu hỏi.
-              </p>
-            </div>
-
-            {answeredCount < examQuestions.length && (
-              <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-xl text-amber-300 text-xs flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>
-                  Vẫn còn {examQuestions.length - answeredCount} câu chưa trả lời. Bạn có chắc chắn
-                  muốn nộp ngay không?
-                </span>
-              </div>
-            )}
-
-            <div className="flex items-center gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowSubmitConfirm(false)}
-                className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold rounded-xl transition"
-              >
-                Tiếp tục làm bài
-              </button>
-              <button
-                type="button"
-                onClick={() => {
+      {reviewing715 && (()=>{
+        const ids=examQuestions.map((_,i)=>i);
+        const blank=ids.filter(i=>!progress[i].done&&!progress[i].partial);
+        const partial=ids.filter(i=>progress[i].partial);
+        const marked=ids.filter(i=>flagged[examQuestions[i].id]);
+        const missing=blank.length+partial.length;
+        const group=(title:string,list:number[])=>list.length>0 && (
+          <section key={title}>
+            <h4>{title} · {list.length}</h4>
+            <div className="links715">
+              {list.map(i=>{
+                const meta=sectionMetaByIndex.get(i);
+                const p=progress[i];
+                const label=meta?meta.shortLabel+' · Câu '+meta.partNumber:'Câu '+(i+1);
+                return <button key={i} type="button" onClick={()=>{
                   setShowSubmitConfirm(false);
-                  handleSubmitExam('completed');
-                }}
-                className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow-md transition"
-              >
-                Đồng ý nộp bài
-              </button>
+                  jump(i);
+                  if(questionPanel.current) questionPanel.current.scrollTop=0;
+                }}>
+                  {label}{p.partial?' ('+p.count+'/'+p.total+' ý)':''}
+                </button>
+              })}
             </div>
-          </div>
-        </div>
-      )}
+          </section>
+        );
+        return <dialog className="review715" ref={review715} aria-labelledby="title715"
+          onCancel={ev=>{ev.preventDefault();setShowSubmitConfirm(false)}}>
+          <style>{`
+.review715[open]{position:fixed;inset:0;margin:auto;padding:0;width:min(540px,94vw);max-width:94vw;max-height:92vh;max-height:92dvh;border:0;border-radius:20px;display:flex;flex-direction:column;overflow:hidden;color:#183250;background:#fff;box-shadow:0 18px 65px #02061755;font-size:14px;line-height:1.45;z-index:90}
+.review715::backdrop{background:#020a1cc9}
+.review715 header{background:#102b49;color:white;padding:16px 20px}
+.review715 header h3{font-size:20px;font-weight:700;outline:none}
+.review715 header p{font-size:13px;color:#c3e6fa;margin-top:3px}
+.review715 article{overflow-y:auto;min-height:0;padding:16px;overscroll-behavior:contain}
+.review715 .counts715{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;text-align:center}
+.counts715 div{background:#eef3fa;border-radius:12px;padding:8px 1px;font-size:13px;font-weight:600}
+.counts715 div:first-child{color:#06675a;background:#def6ef}
+.counts715 div:nth-child(2){color:#924508;background:#fff2d8}
+.counts715 b{display:block;font-size:23px}
+.review715 h4{font-weight:700;margin:14px 0 6px}
+.links715{display:flex;flex-wrap:wrap;gap:7px}
+.review715 button{font-weight:600;cursor:pointer;border-radius:10px;min-height:44px;padding:8px 10px;font-size:13px}
+.links715 button{border:1px solid #c5d8ef;background:#f5f9ff;color:#164d8c}
+.links715 button:hover{background:#dcecff}
+.review715 button:focus-visible{outline:3px solid #0284c7;outline-offset:2px}
+.review715 footer{padding:12px 16px 16px;border-top:1px solid #dce5ee}
+.review715 footer p{margin-bottom:10px;font-size:13px;font-weight:600}
+.review715 footer div{display:flex;gap:8px}
+.review715 footer button{flex:1}
+@media(max-height:470px){.review715 header,.review715 footer{padding:6px 12px}.review715 header p{display:none}.review715 header h3{font-size:16px}.review715 footer p{margin-bottom:4px}}
+          `}</style>
+          <header><h3 id="title715" tabIndex={-1}>Kiểm tra trước khi nộp</h3>
+            <p>Mã đề {config.examCode} · {ids.length} câu · Đồng hồ vẫn chạy</p>
+          </header>
+          <article>
+            <div className="counts715">
+              <div><b>{answeredCount}</b>Đã làm</div>
+              <div><b>{partial.length}</b>Làm dở</div>
+              <div><b>{blank.length}</b>Chưa làm</div>
+            </div>
+            {(missing>0||marked.length>0)&&<p style={{marginTop:12,color:'#435d77',fontSize:13}}>Chọn số câu để quay lại làm bài.</p>}
+            {group('Đã đánh dấu',marked)}
+            {group('Làm dở',partial)}
+            {group('Chưa làm',blank)}
+          </article>
+          <footer>
+            <p style={{color:missing?'#963a12':'#076757'}}>{missing?
+              'Còn '+missing+' câu chưa hoàn tất. Sau khi nộp, em không thể sửa bài.':
+              'Đã trả lời đủ '+ids.length+' câu. Sau khi nộp, em không thể sửa bài.'}</p>
+            <div>
+              <button type="button" style={{background:'#e8eff7',color:'#173b61'}} onClick={()=>setShowSubmitConfirm(false)}>Tiếp tục làm bài</button>
+              <button type="button" style={{background:missing?'#aa400c':'#057565',color:'white'}} onClick={()=>handleSubmitExam('completed')}>{missing?'Vẫn nộp bài':'Xác nhận nộp'}</button>
+            </div>
+          </footer>
+        </dialog>
+      })()}
+
     </div>
   );
 };
+
+function desktopMode712(){return window.matchMedia('(min-width: 48rem)').matches}
+function watch712(onChange:()=>void){
+ const m=window.matchMedia('(min-width: 48rem)');
+ m.addEventListener('change',onChange);
+ return ()=>m.removeEventListener('change',onChange)
+}

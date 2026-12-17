@@ -1,3 +1,4 @@
+import katex from 'katex';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { TOAN_10_CHAPTERS } from '../data/toan10Curriculum';
 import { useQuestionBank } from '../services/questionBankStore';
@@ -282,16 +283,12 @@ interface ExerciseDraftStorageData {
   manualShortKey: string;
   manualEssaySolution: string;
   manualExplanation: string;
+  picture733?: string;
   savedAt?: number;
   isDirty?: boolean;
 }
 
-const DEFAULT_MANUAL_OPTIONS = [
-  'Phương án A',
-  'Phương án B',
-  'Phương án C',
-  'Phương án D',
-];
+const DEFAULT_MANUAL_OPTIONS = ['', '', '', ''];
 
 const DEFAULT_MANUAL_TF_STATEMENTS: TrueFalseStatement[] = [
   { id: 's1', statement: '', isCorrect: true },
@@ -354,7 +351,7 @@ export const StudyGuideAddQuestionModal: React.FC<StudyGuideAddQuestionModalProp
       : [...DEFAULT_MANUAL_OPTIONS]
   );
   const [manualCorrectIdx, setManualCorrectIdx] = useState<number>(
-    () => initialExerciseDraft?.manualCorrectIdx ?? 0
+    () => initialExerciseDraft?.manualCorrectIdx ?? -1
   );
   const [manualTfStatements, setManualTfStatements] = useState<TrueFalseStatement[]>(() =>
     initialExerciseDraft?.manualTfStatements?.length === 4
@@ -370,6 +367,9 @@ export const StudyGuideAddQuestionModal: React.FC<StudyGuideAddQuestionModalProp
   const [manualExplanation, setManualExplanation] = useState<string>(
     () => initialExerciseDraft?.manualExplanation ?? ''
   );
+  const [picture733,setPicture733]=useState(initialExerciseDraft?.picture733||'');
+  const [reading733,setReading733]=useState(false);
+  const pictureVersion=useRef(0);
   const [manualError, setManualError] = useState<string | null>(null);
   const [manualLastSavedAt, setManualLastSavedAt] = useState<number | null>(
     () => initialExerciseDraft?.savedAt ?? null
@@ -389,6 +389,7 @@ export const StudyGuideAddQuestionModal: React.FC<StudyGuideAddQuestionModalProp
       manualShortKey,
       manualEssaySolution,
       manualExplanation,
+      picture733,
     }),
     [
       manualType,
@@ -400,6 +401,7 @@ export const StudyGuideAddQuestionModal: React.FC<StudyGuideAddQuestionModalProp
       manualShortKey,
       manualEssaySolution,
       manualExplanation,
+      picture733,
     ]
   );
 
@@ -467,9 +469,10 @@ export const StudyGuideAddQuestionModal: React.FC<StudyGuideAddQuestionModalProp
     removeDraftFromStorage(DRAFT_STORAGE_KEYS.EXERCISE);
     setManualType('mcq');
     setManualDifficulty('TH');
+    pictureVersion.current++;setReading733(false);setPicture733('');
     setManualPrompt('');
     setManualOptions([...DEFAULT_MANUAL_OPTIONS]);
-    setManualCorrectIdx(0);
+    setManualCorrectIdx(-1);
     setManualTfStatements(DEFAULT_MANUAL_TF_STATEMENTS.map((s) => ({ ...s })));
     setManualShortKey('');
     setManualEssaySolution('');
@@ -829,6 +832,7 @@ export const StudyGuideAddQuestionModal: React.FC<StudyGuideAddQuestionModalProp
           : 'Xem hướng dẫn giải chi tiết.'),
       defaultPoints,
       isCustom: true,
+      ...(picture733 ? {images:[{id:'figure733',dataUrl:picture733,alt:'Hình minh họa'}]}:{}),
     };
 
     if (manualType === 'mcq') {
@@ -842,6 +846,7 @@ export const StudyGuideAddQuestionModal: React.FC<StudyGuideAddQuestionModalProp
         id: `s${idx + 1}`,
         statement: st.statement.trim() || `Mệnh đề ${idx + 1}`,
         isCorrect: Boolean(st.isCorrect),
+        ...(st.explanation?.trim()?{explanation:st.explanation.trim()}:{}),
       }));
       newQuestion.tfStatements = cleanedStmts;
     } else if (manualType === 'short_answer') {
@@ -852,9 +857,13 @@ export const StudyGuideAddQuestionModal: React.FC<StudyGuideAddQuestionModalProp
       newQuestion.shortAnswerKey = manualShortKey.trim();
     } else if (manualType === 'essay') {
       newQuestion.essaySolution =
-        manualEssaySolution.trim() || manualExplanation.trim() || 'Lời giải chi tiết.';
+        manualEssaySolution.trim();
+      newQuestion.explanation=newQuestion.essaySolution;
     }
 
+    if(reading733)return;
+    const issue=check733(newQuestion);
+    if(issue){setManualError(issue);return;}
     onAddQuestions([newQuestion]);
     handleResetManualDraft();
     onClose();
@@ -870,12 +879,12 @@ export const StudyGuideAddQuestionModal: React.FC<StudyGuideAddQuestionModalProp
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header + Mode Switcher Tabs */}
-        <div className="px-5 py-4 border-b border-slate-200 bg-slate-50/80 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-3 py-2 sm:px-5 sm:py-4 border-b border-slate-200 bg-slate-50/80 flex flex-nowrap items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-extrabold text-slate-900">
               {title}
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="hidden sm:block text-xs text-slate-500 mt-0.5">
               {subtitle}
             </p>
           </div>
@@ -1246,7 +1255,7 @@ export const StudyGuideAddQuestionModal: React.FC<StudyGuideAddQuestionModalProp
           </>
         ) : (
           /* TAB 2: MANUAL QUESTION COMPOSER */
-          <form onSubmit={handleConfirmAddManual} className="flex-1 flex flex-col overflow-hidden">
+          <form onInput={()=>setManualError(null)} onSubmit={handleConfirmAddManual} className="flex-1 flex flex-col overflow-hidden">
             <div className="flex-1 overflow-y-auto p-5 space-y-4">
               <DraftStatusBar
                 compact
@@ -1291,159 +1300,46 @@ export const StudyGuideAddQuestionModal: React.FC<StudyGuideAddQuestionModalProp
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Nội dung câu hỏi (hỗ trợ công thức LaTeX trong $...$ hoặc $$...$$)
+              <Write733 label="Nội dung câu hỏi" value={manualPrompt} change={setManualPrompt} rows={3} limit={5000}/>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="cursor-pointer rounded-xl bg-slate-100 px-3 py-2 text-xs font-bold text-blue-800">
+                  {reading733?'Đang xử lý…':picture733?'Đổi ảnh':'Chèn hình minh họa'}
+                  <input aria-label="Hình minh họa" className="hidden" disabled={reading733} type="file" accept="image/jpeg,image/png,image/webp" onChange={async e=>{
+                    const file=e.currentTarget.files?.[0];e.currentTarget.value='';if(!file)return;
+                    setReading733(true);setManualError(null);
+                    const id=++pictureVersion.current;
+                    try{const picture=await readImage733(file);if(id===pictureVersion.current)setPicture733(picture)}
+                    catch(err){if(id===pictureVersion.current)setManualError(err instanceof Error?err.message:'Hãy chọn ảnh khác.')}
+                    finally{if(id===pictureVersion.current)setReading733(false)}
+                  }}/>
                 </label>
-                <textarea
-                  rows={3}
-                  value={manualPrompt}
-                  onChange={(e) => setManualPrompt(e.target.value)}
-                  placeholder="Ví dụ: Tìm tập xác định của hàm số $y = \frac{1}{\sqrt{x-2}}$..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"
-                />
-                {manualPrompt.trim() && (
-                  <div className="mt-1.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
-                      Xem trước công thức:
-                    </span>
-                    <MathView text={manualPrompt} />
-                  </div>
-                )}
+                {picture733&&<button type="button" className="text-rose-700 text-xs p-2" onClick={()=>{pictureVersion.current++;setReading733(false);setPicture733('')}}>Gỡ hình</button>}
+                <span className="text-xs text-slate-500">Một ảnh JPG, PNG hoặc WebP, tối đa 6 MB.</span>
               </div>
-
-              {manualType === 'mcq' && (
-                <div className="space-y-2">
-                  <label className="block text-xs font-bold text-slate-700">
-                    4 phương án lựa chọn (tích chọn đáp án đúng)
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {OPTION_LETTERS.map((letter, idx) => (
-                      <div
-                        key={letter}
-                        className={`flex items-center gap-2 p-2 rounded-xl border ${
-                          manualCorrectIdx === idx
-                            ? 'bg-emerald-50 border-emerald-300'
-                            : 'bg-slate-50 border-slate-200'
-                        }`}
-                      >
-                        <input
-                          type="radio"
-                          name="manual_mcq_correct"
-                          checked={manualCorrectIdx === idx}
-                          onChange={() => setManualCorrectIdx(idx)}
-                          className="cursor-pointer"
-                        />
-                        <span className="text-xs font-bold text-slate-700">{letter}.</span>
-                        <input
-                          type="text"
-                          value={manualOptions[idx]}
-                          onChange={(e) => {
-                            const next = [...manualOptions];
-                            next[idx] = e.target.value;
-                            setManualOptions(next);
-                          }}
-                          className="flex-1 px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
-                        />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {manualType === 'true_false' && (
-                <div className="space-y-2">
-                  <label className="block text-xs font-bold text-slate-700">
-                    4 mệnh đề Đúng / Sai
-                  </label>
-                  <div className="space-y-2">
-                    {manualTfStatements.map((st, idx) => (
-                      <div
-                        key={st.id}
-                        className="flex items-center gap-2 p-2 rounded-xl border border-slate-200 bg-slate-50"
-                      >
-                        <span className="text-xs font-bold text-slate-700 w-5">
-                          {String.fromCharCode(97 + idx)})
-                        </span>
-                        <input
-                          type="text"
-                          value={st.statement}
-                          onChange={(e) => {
-                            const next = [...manualTfStatements];
-                            next[idx] = { ...next[idx], statement: e.target.value };
-                            setManualTfStatements(next);
-                          }}
-                          placeholder={`Nhập mệnh đề ${String.fromCharCode(97 + idx)}...`}
-                          className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-900 focus:outline-none focus:border-indigo-500"
-                        />
-                        <select
-                          value={st.isCorrect ? 'true' : 'false'}
-                          onChange={(e) => {
-                            const next = [...manualTfStatements];
-                            next[idx] = { ...next[idx], isCorrect: e.target.value === 'true' };
-                            setManualTfStatements(next);
-                          }}
-                          className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-800"
-                        >
-                          <option value="true">Đúng</option>
-                          <option value="false">Sai</option>
-                        </select>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {manualType === 'short_answer' && (
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Đáp số chuẩn (VD: 12, -3/4, 4.5)
-                  </label>
-                  <input
-                    type="text"
-                    value={manualShortKey}
-                    onChange={(e) => setManualShortKey(e.target.value)}
-                    placeholder="Nhập đáp số chính xác..."
-                    className="w-full sm:w-64 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"
-                  />
-                </div>
-              )}
-
-              {manualType === 'essay' && (
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Lời giải chi tiết bài tự luận
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={manualEssaySolution}
-                    onChange={(e) => setManualEssaySolution(e.target.value)}
-                    placeholder="Nhập các bước giải chi tiết..."
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"
-                  />
-                </div>
-              )}
-
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Giải thích / Hướng dẫn giải (tùy chọn)
-                </label>
-                <textarea
-                  rows={2}
-                  value={manualExplanation}
-                  onChange={(e) => setManualExplanation(e.target.value)}
-                  placeholder="Hướng dẫn giải ngắn gọn để xuất trong bảng đáp án..."
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-900 focus:bg-white focus:border-indigo-500 focus:outline-none"
-                />
-              </div>
-
-              {manualError && (
-                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
-                  {manualError}
-                </div>
-              )}
+              {picture733&&<div><img alt="Hình minh họa" src={picture733} className="max-h-60 max-w-full mx-auto"/><p className="text-xs text-amber-800">Kiểm tra độ rõ của hình sau nén. Lưu ảnh vào kho chung cần cấu hình Firebase hỗ trợ ảnh.</p></div>}
+              {manualType==='mcq'&&<div className="space-y-3"><p className="font-semibold text-sm">Chọn nút tròn ở phương án đúng</p>
+                {manualOptions.map((opt,i)=><div key={i} className={'p-3 rounded-xl border '+(manualCorrectIdx===i?'bg-teal-50 border-teal-400':'border-slate-200')}>
+                  <label className="inline-flex gap-2 items-center text-xs text-slate-700"><input name="key733" type="radio" checked={manualCorrectIdx===i} onChange={()=>setManualCorrectIdx(i)}/>Đáp án {OPTION_LETTERS[i]}</label>
+                  <Write733 rows={1} label={'Phương án '+OPTION_LETTERS[i]} value={opt} change={v=>setManualOptions(prev=>prev.map((x,j)=>i===j?v:x))}/>
+                </div>)}
+              </div>}
+              {manualType==='true_false'&&manualTfStatements.map((st,i)=>{
+                const change=(v:Partial<TrueFalseStatement>)=>setManualTfStatements(prev=>prev.map((x,j)=>i===j?{...x,...v}:x));
+                const letter=String.fromCharCode(97+i);
+                return <div key={i} className="border rounded-xl border-slate-200 p-3 space-y-2">
+                  <Write733 label={'Mệnh đề '+letter} value={st.statement} change={v=>change({statement:v})} limit={1000}/>
+                  <div className="flex gap-2">{[true,false].map(v=><button type="button" key={String(v)} aria-pressed={st.isCorrect===v} onClick={()=>change({isCorrect:v})} className={'text-xs px-4 py-2 rounded-lg font-bold '+(st.isCorrect===v?'bg-teal-700 text-white':'bg-slate-100 text-slate-700')}>{v?'Đúng':'Sai'}</button>)}</div>
+                  <Write733 label={'Giải thích ý '+letter+' (tùy chọn)'} rows={1} value={st.explanation||''} change={v=>change({explanation:v})}/>
+                </div>;
+              })}
+              {manualType==='short_answer'&&<label className="block text-xs font-bold">Đáp số chuẩn
+                <input type="text" aria-label="Đáp số chuẩn" maxLength={200} className="block rounded-lg border p-2 my-1 w-full text-sm" value={manualShortKey} onChange={e=>setManualShortKey(e.target.value)} placeholder="Ví dụ 12 hoặc -3/4"/>
+                <span className="font-normal">Hệ thống so khớp dạng nhập. 1/2 và 0,5 có thể được chấm khác nhau.</span>
+              </label>}
+              {manualType==='essay'?<Write733 label="Lời giải tự luận" value={manualEssaySolution} change={setManualEssaySolution} rows={5} limit={8000}/>:
+                <Write733 label="Lời giải chung" value={manualExplanation} change={setManualExplanation} rows={3} limit={8000}/>}
             </div>
-
+            {manualError&&<div role="alert" className="shrink-0 px-4 py-2 text-xs font-semibold bg-rose-50 text-rose-800">{manualError}</div>}
             <div className="px-5 py-3.5 border-t border-slate-200 bg-white flex items-center justify-end gap-2">
               <button
                 type="button"
@@ -1453,7 +1349,7 @@ export const StudyGuideAddQuestionModal: React.FC<StudyGuideAddQuestionModalProp
                 Hủy
               </button>
               <button
-                type="submit"
+                type="submit" disabled={reading733}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-bold shadow-xs transition cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
@@ -1466,3 +1362,134 @@ export const StudyGuideAddQuestionModal: React.FC<StudyGuideAddQuestionModalProp
     </div>
   );
 };
+
+// Toán 10A V07.3.3
+const templates733: [string,string,string[],string[]][] = [
+  ['Phân số','\\dfrac{#0}{#1}',['Tử số','Mẫu số'],['x+1','x-2']],
+  ['Căn bậc hai','\\sqrt{#0}',['Biểu thức dưới căn'],['x+1']],
+  ['Căn bậc n','\\sqrt[#0]{#1}',['Bậc','Biểu thức'],['3','x']],
+  ['Lũy thừa','{#0}^{#1}',['Cơ số','Số mũ'],['x','2']],
+  ['Chỉ số dưới','{#0}_{#1}',['Ký hiệu','Chỉ số'],['x','1']],
+  ['Vectơ','\\overrightarrow{#0}',['Điểm đầu và cuối'],['AB']],
+  ['Góc','\\widehat{#0}',['Tên góc'],['ABC']],
+  ['Hệ hai dòng','\\begin{cases}#0\\\\#1\\end{cases}',['Dòng trên','Dòng dưới'],['2x+y=5','x-y=1']],
+  ['Tổ hợp','C_{#0}^{#1}',['Số phần tử n','Số chọn k'],['10','3']],
+  ['Tích vô hướng','\\overrightarrow{#0}\\cdot\\overrightarrow{#1}',['Vectơ thứ nhất','Vectơ thứ hai'],['AB','AC']],
+  ['Tích phân','\\int_{#0}^{#1} #2\\,\\mathrm{d}#3',['Cận dưới','Cận trên','Hàm số','Biến'],['0','1','x^2','x']],
+  ['Tùy chỉnh','#0',['Mã LaTeX, không cần dấu $'],['\\Delta=b^2-4ac']]
+];
+const symbols733=['\\le','\\ge','\\ne','\\pm','\\in','\\notin','\\subseteq','\\cup','\\cap','\\varnothing','\\mathbb{R}','\\infty','\\Rightarrow','\\Leftrightarrow','\\perp','\\parallel','\\pi','\\alpha','\\beta','\\Delta','\\sin','\\cos','\\tan','\\cdot','90^\\circ'];
+function mathIssue733(value:string){
+  const tokens=value.replace(/\\\$/g,'').split(/(\$\$?)/);
+  let open='';
+  for(let i=1;i<tokens.length;i+=2){
+    if(!open){open=tokens[i];continue;}
+    if(open!==tokens[i])return 'Cặp dấu $ hoặc $$ chưa khớp.';
+    if(!tokens[i-1].trim())return 'Công thức trống.';
+    try{katex.renderToString(tokens[i-1],{throwOnError:true,strict:false,trust:false,maxExpand:500,displayMode:open==='$$'});}
+    catch{return 'Kiểm tra lệnh LaTeX và các dấu ngoặc trong công thức.';}
+    open='';
+  }
+  return open?'Còn thiếu dấu đóng công thức.':'';
+}
+export function Write733({label,value,change,rows=2,limit=800}:{label:string;value:string;change:(v:string)=>void;rows?:number;limit?:number}){
+  const input=useRef<HTMLTextAreaElement>(null);
+  const [visible,setVisible]=useState(false);
+  const [type,setType]=useState(0);
+  const [parts,setParts]=useState(templates733[0][3]);
+  const [block,setBlock]=useState(false);
+  const [err,setErr]=useState('');
+  const issue=useMemo(()=>mathIssue733(value),[value]);
+  const template=templates733[type];
+  const code=template[1].replace(/#(\d)/g,(_,i)=>parts[Number(i)]?.trim()||'');
+  const invalid=parts.some(v=>!v.trim()||v.includes('$'))||!!mathIssue733('$'+code+'$');
+  function insert(tex:string,display=false){
+    const el=input.current;if(!el)return;
+    const a=el.selectionStart,b=el.selectionEnd;
+    const before=value.slice(0,a),after=value.slice(b);
+    const inside=(before.replace(/\\\$/g,'').match(/\$\$?/g)||[]).length%2===1;
+    const delimiter=display?'$$':'$';
+    const chunk=inside?' '+tex+' ':(before.endsWith('$')?' ':'')+delimiter+tex+delimiter+(after.startsWith('$')?' ':'');
+    if(before.length+chunk.length+after.length>limit){setErr('Vượt giới hạn '+limit+' ký tự.');return;}
+    change(before+chunk+after);setVisible(false);setErr('');
+    requestAnimationFrame(()=>{el.focus();el.setSelectionRange(a+chunk.length,a+chunk.length)});
+  }
+  return <div className="space-y-1.5 min-w-0">
+    <div className="flex items-center justify-between gap-1 flex-wrap">
+      <b className="text-xs text-slate-700">{label}</b>
+      <button type="button" aria-expanded={visible} onClick={()=>{setVisible(!visible);setErr('')}} className="text-xs font-bold text-blue-800 bg-blue-50 px-3 py-2 rounded-lg hover:bg-blue-100">{visible?'Đóng công cụ':'+ Công thức'}</button>
+    </div>
+    <textarea ref={input} aria-label={label} rows={rows} maxLength={limit} value={value} onChange={e=>change(e.target.value)}
+      placeholder="Gõ nội dung hoặc chọn + Công thức" className="w-full block text-sm text-slate-900 p-2.5 rounded-xl bg-white border border-slate-300 focus:ring-2 focus:ring-blue-400"/>
+    {visible&&<div className="bg-blue-50 rounded-xl p-3 space-y-3 border border-blue-100">
+      <select aria-label="Mẫu công thức" className="w-full rounded-lg bg-white p-2 text-sm" value={type} onChange={e=>{const n=Number(e.target.value);setType(n);setParts(templates733[n][3]);setErr('')}}>
+        {templates733.map((t,i)=><option key={i} value={i}>{t[0]}</option>)}
+      </select>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {template[2].map((name,i)=><label key={i} className="block text-xs text-slate-700">{name}
+          <input type="text" aria-label={name} className="mt-1 w-full rounded-lg border border-blue-100 p-2 text-sm bg-white" value={parts[i]} onChange={e=>setParts(parts.map((v,j)=>i===j?e.target.value:v))} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault()}}/>
+        </label>)}
+      </div>
+      <div className="bg-white p-3 rounded-lg text-center overflow-x-auto">{invalid?<span className="text-xs text-rose-700">Điền đủ các ô và kiểm tra cú pháp.</span>:<MathView text={'$$'+code+'$$'}/>}</div>
+      <div className="flex justify-between flex-wrap gap-2 items-center">
+        <label className="text-xs"><input type="checkbox" checked={block} onChange={e=>setBlock(e.target.checked)}/> Dòng riêng</label>
+        <button type="button" className="rounded-lg px-3 py-2 bg-blue-700 text-white text-xs font-bold disabled:opacity-50" disabled={invalid} onClick={()=>insert(code,block)}>Chèn vào bài</button>
+      </div>
+      <p className="text-xs text-slate-600">Chọn ký hiệu để chèn ngay tại con trỏ trong ô văn bản.</p>
+      <div className="flex flex-wrap gap-1">{symbols733.map(sym=><button key={sym} title={sym} type="button" onClick={()=>insert(sym)} className="bg-white min-w-8 px-1.5 py-1 text-sm rounded-lg hover:bg-teal-100"><MathView text={'$'+sym+'$'}/></button>)}</div>
+      {err&&<p role="alert" className="text-rose-700 text-xs">{err}</p>}
+    </div>}
+    {issue&&<p role="alert" className="text-xs text-rose-700">{issue}</p>}
+    {value.trim()&&!issue&&<div className="p-2.5 rounded-lg bg-slate-50 text-sm text-slate-900 break-words whitespace-pre-wrap overflow-x-auto"><MathView text={value}/></div>}
+  </div>;
+}
+async function readImage733(file:File){
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>6000000)throw new Error('Chọn ảnh JPG, PNG hoặc WebP dưới 6 MB.');
+  const src=URL.createObjectURL(file);
+  try{
+    const img=new Image();img.src=src;await img.decode();
+    const canvas=document.createElement('canvas');
+    const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Không đọc được ảnh.');
+    for(const edge of [1200,960,720,540]){
+      const scale=Math.min(1,edge/Math.max(img.naturalWidth,img.naturalHeight));
+      canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+      const url=canvas.toDataURL('image/jpeg',0.85);
+      if(url.length<=120000)return url;
+    }
+    throw new Error('Ảnh còn quá lớn. Hãy cắt sát phần hình toán cần dùng.');
+  }finally{URL.revokeObjectURL(src)}
+}
+export function check733(q:Question):string{
+  const fields:[string,string,number][]=[['Đề bài',q.prompt,5000]];
+  if(q.type==='mcq'){
+    if(q.options?.length!==4||![0,1,2,3].includes(q.correctOptionIndex??-1))return 'Cần bốn phương án và một đáp án đúng.';
+    const opts=q.options.map(o=>o.trim().replace(/^[A-D][.):]\s*/,'').trim());
+    if(opts.some(x=>!x||/^Phương án [ABCD]$/i.test(x)))return 'Hãy điền đủ bốn phương án.';
+    if(new Set(opts.map(o=>o.normalize('NFC').replace(/\s+/g,' '))).size!==4)return 'Có phương án trùng nội dung.';
+    opts.forEach((o,i)=>fields.push(['Phương án '+OPTION_LETTERS[i],o,800]));
+  }
+  if(q.type==='true_false'){
+    const sts=q.tfStatements||[];
+    if(sts.length!==4||sts.some(st=>!st.statement.trim()||/^Mệnh đề [1-4]$/.test(st.statement.trim())))return 'Hãy điền đủ bốn mệnh đề.';
+    if(new Set(sts.map(st=>st.statement.trim().normalize('NFC'))).size!==4)return 'Có hai mệnh đề trùng nội dung.';
+    sts.forEach((st,i)=>{
+      fields.push(['Ý '+(i+1),st.statement,1000]);
+      if(st.explanation?.trim())fields.push(['Giải thích ý '+(i+1),st.explanation,800]);
+    });
+  }
+  if(q.type==='short_answer'){
+    const key=(q.shortAnswerKey||'').trim();
+    if(!key||key.length>200||key.includes('$')||/\/\s*[+-]?0+(?:[.,]0+)?$/.test(key))return 'Nhập đáp số dạng văn bản, không dùng dấu $ hoặc mẫu số bằng 0.';
+  }
+  const solution=q.type==='essay'?q.essaySolution||q.explanation:q.explanation;
+  if(!solution?.trim()||['Xem hướng dẫn giải chi tiết.','Lời giải chi tiết.'].includes(solution.trim()))return 'Hãy nhập lời giải trước khi thêm câu.';
+  fields.push(['Lời giải',solution,8000]);
+  for(const [name,value,max] of fields){
+    if(!value?.trim())return name+' còn trống.';
+    if(value.length>max)return name+' vượt '+max+' ký tự.';
+    const issue=mathIssue733(value);
+    if(issue)return name+' · '+issue;
+  }
+  return '';
+}

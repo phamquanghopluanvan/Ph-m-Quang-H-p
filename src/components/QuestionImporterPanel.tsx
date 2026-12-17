@@ -8,8 +8,10 @@ import {
   saveCustomQuestionsToFirestore,
   useQuestionBank,
 } from '../services/questionBankStore';
+import { QuestionImagesBlock } from './QuestionImagesBlock';
+import { MathDiagram } from './MathDiagram';
 import { MathView } from './MathView';
-import { StudyGuideAddQuestionModal } from './StudyGuideAddQuestionModal';
+import { check733, StudyGuideAddQuestionModal } from './StudyGuideAddQuestionModal';
 import { DraftStatusBar } from './DraftStatusBar';
 import { useDraftGuard } from '../contexts/DraftGuardContext';
 import {
@@ -112,7 +114,7 @@ interface QuestionBankDraftStorageData {
 
 export const QuestionImporterPanel: React.FC = () => {
   const { user, teacherSession, activeTeacherId, isAdmin, openLoginModal } = useAuth();
-  const { customQuestions, allQuestions, isLoading: isBankLoading, reload } = useQuestionBank();
+  const { customQuestions, allQuestions, isLoading: isBankLoading, error: syncError731, reload } = useQuestionBank();
   const { setEditorDirty, clearEditorDirty } = useDraftGuard();
 
   const [initialBankDraft] = useState<QuestionBankDraftStorageData | null>(() =>
@@ -161,6 +163,7 @@ export const QuestionImporterPanel: React.FC = () => {
   );
 
   // Saved Cloud Bank filter & delete states
+  const [view731,setView731] = useState<'browse'|'import'|'manage'>(()=>initialBankDraft?.isDirty?'import':'browse');
   const [bankChapterFilter, setBankChapterFilter] = useState<string>('all');
   const [bankTypeFilter, setBankTypeFilter] = useState<string>('all');
   const [bankSearch, setBankSearch] = useState<string>('');
@@ -485,11 +488,18 @@ export const QuestionImporterPanel: React.FC = () => {
       return;
     }
 
+    for (const row of selectedDraftList) {
+      if(!row.id.startsWith('manual_sg_'))continue;
+      const issue=check733(row);
+      if(issue){setSaveMessage({type:'error',text:'Câu '+(draftQuestions.indexOf(row)+1)+' · '+issue});return;}
+    }
+    const completed733 = new Set<string>();
     setIsSaving(true);
     try {
       const { savedCount } = await saveCustomQuestionsToFirestore(selectedDraftList, {
         uid: activeTeacherId,
-      });
+      }, saved => completed733.add(saved.id));
+      if(savedCount!==selectedDraftList.length)throw new Error('Một số câu chưa được lưu.');
       const savedSet = new Set(selectedDraftList.map((q) => q.id));
       const remaining = draftQuestions.filter((q) => !savedSet.has(q.id));
       if (remaining.length === 0) {
@@ -503,6 +513,15 @@ export const QuestionImporterPanel: React.FC = () => {
         text: `Đã lưu thành công ${savedCount} câu hỏi vào ngân hàng đề trực tuyến! Các câu hỏi này đã tự động gộp vào bộ sinh đề kiểm tra, tự luyện, đề cương và trò chơi.`,
       });
     } catch (err) {
+      if(completed733.size) {
+        setDraftQuestions(prev=>prev.filter(q=>!completed733.has(q.id)));
+        setSelectedDraftIds(prev=>Object.fromEntries(Object.entries(prev).filter(([id])=>!completed733.has(id))));
+        void reload().catch(()=>{});
+      }
+      if(selectedDraftList.some(q=>q.images?.some(img=>img.id==='figure733')&&!completed733.has(q.id))){
+        setSaveMessage({type:'error',text:'Chưa lưu hết các câu. Bản nháp chưa lưu được giữ lại. Kiểm tra kết nối, tài khoản và cấu hình lưu ảnh trong Firebase.'});
+        return;
+      }
       console.error('Save custom questions error:', err);
       const rawMsg = err instanceof Error ? err.message : '';
       const isPermDenied =
@@ -572,53 +591,30 @@ export const QuestionImporterPanel: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      <div className="rounded-2xl bg-slate-900 p-4 sm:p-5 text-white">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div><div className="text-xs font-bold text-teal-300">TOÁN 10 · NGÂN HÀNG CÂU HỎI</div>
+          <h2 className="text-2xl font-extrabold mt-1">{allQuestions.length.toLocaleString('vi-VN')} câu đang dùng</h2>
+          <p className="mt-1 text-xs text-slate-300">Kho gốc {QUESTION_BANK.length.toLocaleString('vi-VN')} · Giáo viên bổ sung {customQuestions.length}</p></div>
+          <button type="button" disabled={isBankLoading} onClick={()=>reload()} className="inline-flex items-center gap-2 bg-slate-800 rounded-xl py-2 px-3 text-xs border border-slate-600"><RefreshCw className={'w-4 h-4 '+(isBankLoading?'animate-spin':'')}/>{isBankLoading?'Đang tải…':'Đồng bộ'}</button>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {(['browse','import','manage'] as const).map(k=><button key={k} type="button" aria-pressed={view731===k}
+            onClick={()=>{setView731(k);setConfirmDeleteId(null);}}
+            className={'text-sm font-bold rounded-xl py-2.5 px-3 '+(view731===k?'bg-white text-slate-900':'bg-slate-800 text-slate-200 hover:bg-slate-700')}>
+            {k==='browse'?'Tra cứu':k==='import'?'Soạn và nhập'+(draftQuestions.length?' ('+draftQuestions.length+')':''):'Câu giáo viên'}
+          </button>)}
+        </div>
+      </div>
+      {syncError731 && <p role="alert" className="bg-amber-50 p-3 rounded-xl text-amber-900 text-sm">Chưa đồng bộ được đầy đủ câu giáo viên. Thầy cô có thể tiếp tục tra cứu kho hiện có.</p>}
+      <BankExplore731 owner={activeTeacherId||''} key={activeTeacherId||'guest'} questions={allQuestions} custom={customQuestions} active={view731==='browse'}/>
+      {view731==='import'&&<>
       <DraftStatusBar
         lastSavedAt={lastSavedAt}
         isDirty={isDirty}
         onResetDraft={handleResetBankDraft}
         officialNotice={officialNotice}
       />
-
-      {/* Top Bank Overview Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
-          <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Tổng ngân hàng đang hoạt động
-            </div>
-            <div className="text-2xl font-black text-slate-900 mt-1 tabular-nums">
-              {allQuestions.length} <span className="text-xs font-semibold text-slate-500">câu</span>
-            </div>
-          </div>
-          <Database className="w-8 h-8 text-blue-600/80 shrink-0" />
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
-          <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Câu hỏi Giáo viên đã nạp (Cloud)
-            </div>
-            <div className="text-2xl font-black text-emerald-700 mt-1 tabular-nums">
-              {customQuestions.length}{' '}
-              <span className="text-xs font-semibold text-slate-500">câu</span>
-            </div>
-          </div>
-          <Sparkles className="w-8 h-8 text-emerald-600/80 shrink-0" />
-        </div>
-
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between">
-          <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Kho gốc hệ thống Toán 10
-            </div>
-            <div className="text-2xl font-black text-indigo-700 mt-1 tabular-nums">
-              {QUESTION_BANK.length}{' '}
-              <span className="text-xs font-semibold text-slate-500">câu</span>
-            </div>
-          </div>
-          <FileText className="w-8 h-8 text-indigo-600/80 shrink-0" />
-        </div>
-      </div>
 
       {/* Step 1: Source Input Card */}
       <section className="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 sm:p-7 space-y-6">
@@ -943,7 +939,7 @@ export const QuestionImporterPanel: React.FC = () => {
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
             <div>
               <h2 className="text-lg font-extrabold text-slate-900 tracking-tight">
-                2. Duyệt &amp; Chỉnh sửa câu hỏi AI vừa tách ({draftQuestions.length} câu)
+                2. Duyệt và chỉnh sửa câu hỏi ({draftQuestions.length} câu)
               </h2>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 mt-1 tabular-nums">
                 <span>Trắc nghiệm: <strong>{draftCountsByType.mcq}</strong></span>
@@ -1088,7 +1084,7 @@ export const QuestionImporterPanel: React.FC = () => {
                   {!isEditing ? (
                     <div className="space-y-3 text-xs sm:text-sm text-slate-800">
                       <div className="leading-relaxed whitespace-pre-line font-medium">
-                        <MathView text={q.prompt} />
+                        <MathView text={q.prompt} images={q.images} /><QuestionImagesBlock question={q} compact/>
                       </div>
 
                       {q.type === 'mcq' && q.options && (
@@ -1429,12 +1425,13 @@ export const QuestionImporterPanel: React.FC = () => {
         </section>
       )}
 
-      {/* Step 3: Saved Cloud Question Bank Manager */}
+      </>}
+      {view731==='manage'&&<>
       <section className="bg-white rounded-3xl border border-slate-200 shadow-xs p-5 sm:p-7 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div>
             <h2 className="text-lg font-extrabold text-slate-900 tracking-tight">
-              3. Kho câu hỏi Giáo viên đã lưu trên hệ thống ({customQuestions.length} câu)
+              Câu giáo viên đã lưu ({customQuestions.length} câu)
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               Tất cả câu hỏi ở đây được tự động gộp chung với kho gốc khi tạo đề kiểm tra, luyện tập, đề cương và trò chơi Toán học.
@@ -1503,7 +1500,7 @@ export const QuestionImporterPanel: React.FC = () => {
         {filteredSavedQuestions.length === 0 ? (
           <div className="py-10 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-2xl">
             {customQuestions.length === 0
-              ? 'Chưa có câu hỏi nào được thêm từ tệp đề thi. Hãy bắt đầu tải tệp ở bước 1 phía trên.'
+              ? 'Chưa có câu hỏi nào được thêm từ tệp đề thi. Chọn Soạn và nhập để thêm câu.'
               : 'Không có câu hỏi nào khớp với bộ lọc hiện tại.'}
           </div>
         ) : (
@@ -1534,7 +1531,7 @@ export const QuestionImporterPanel: React.FC = () => {
                       </div>
 
                       <div className="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">
-                        <MathView text={item.prompt} />
+                        <MathView text={item.prompt} images={item.images} /><QuestionImagesBlock question={item} compact/>
                       </div>
                     </div>
 
@@ -1651,6 +1648,7 @@ export const QuestionImporterPanel: React.FC = () => {
         )}
       </section>
 
+      </>}
       <StudyGuideAddQuestionModal
         isOpen={showManualModal}
         onClose={() => setShowManualModal(false)}
@@ -1665,8 +1663,299 @@ export const QuestionImporterPanel: React.FC = () => {
         initialTab="manual"
         title="Soạn bài tập mới vào Ngân hàng câu hỏi"
         subtitle="Bài tập vừa soạn sẽ được thêm vào danh sách duyệt bên dưới để bạn kiểm tra công thức trước khi lưu chính thức lên Cloud."
+        manualSubmitLabel="Thêm vào danh sách duyệt"
         onAddQuestions={handleAddManualExercises}
       />
     </div>
   );
 };
+
+// V07.3.2 — numbers refer to the exercise types in each curriculum lesson.
+const rules732:Record<string,[number,RegExp][]> = {
+  'bai-1':[[3,/phu dinh/],[4,/keo theo|menh de dao|tuong duong|dieu kien can|dieu kien du/],[5,/forall|exists|voi moi|ton tai/],[2,/dung sai|menh de nao.*(dung|sai)/],[1,/la menh de|chua bien/]],
+  'bai-2':[[7,/hoc sinh|bieu do ven/],[2,/tap con|tap hop con|subset/],[6,/phan bu.*(khoang|doan)/],[4,/phan bu|setminus/],[5,/tham so/],[3,/cap\b|cup\b|giao|hop cua/],[1,/phan tu/]],
+  'bai-3':[[2,/mien nghiem|nua mat phang/],[1,/nghiem|bat phuong trinh bac nhat/]],
+  'bai-4':[[2,/loi nhuan|chi phi|san xuat|thu nhap/],[1,/mien nghiem|gia tri lon nhat|gia tri nho nhat/]],
+  'bai-5':[[2,/chung minh/],[3,/biet|cho goc/],[1,/sin|cos|tan|cot/]],
+  'bai-6':[[5,/tau|thap|chieu cao|khoang cach/],[3,/chung minh/],[4,/tam giac gi|loai tam giac/],[2,/dien tich|ban kinh|trung tuyen|duong cao/],[1,/canh|goc/]],
+  'bai-7':[[3,/van toc|luc keo/],[2,/chung minh/],[1,/huong|do dai|phuong/]],
+  'bai-8':[[3,/van toc|hop luc/],[2,/chung minh/],[1,/do dai|bigg?l?\||left\|/]],
+  'bai-9':[[4,/tap hop diem/],[3,/phan tich|bieu dien/],[2,/chung minh|trong tam|trung diem/],[1,/do dai/]],
+  'bai-10':[[4,/doi xung/],[3,/trung diem|trong tam|hinh binh hanh/],[2,/cung phuong|thang hang/],[1,/toa do|oxy/]],
+  'bai-11':[[3,/cong cua luc|cong co hoc/],[2,/toa do|oxy|;.*\)/],[1,/tich vo huong|do dai|goc/]],
+  'bai-12':[[3,/quy tron|lam tron/],[1,/sai so tuong doi/],[2,/sai so tuyet doi/]],
+  'bai-13':[[4,/tu phan vi/],[3,/trung vi/],[2,/\bmot cua|tim mot\b/],[1,/trung binh/]],
+  'bai-14':[[3,/ngoai le|bat thuong/],[2,/phuong sai|do lech chuan/],[1,/bien thien|tu phan vi/]],
+  'bai-15':[[4,/dong bien|nghich bien/],[3,/tap xac dinh/],[2,/f\(-?\d/],[1,/la ham so/]],
+  'bai-16':[[4,/giao diem|cat truc|giao voi/],[2,/di qua|xac dinh parabol/],[3,/hinh ve|do thi sau/],[1,/dinh|doi xung|dong bien|nghich bien/]],
+  'bai-17':[[4,/moi gia tri|voi moi|forall/],[3,/tham so/],[2,/bat phuong trinh/],[1,/xet dau|tam thuc/]],
+  'bai-18':[[2,/an phu|phuong trinh tich/],[1,/sqrt/]],
+  'bai-19':[[2,/tham so/],[1,/tong quat|phap tuyen/]],
+  'bai-20':[[4,/hinh chieu|doi xung/],[2,/khoang cach/],[3,/goc giua/],[1,/song song|vi tri|vuong goc|giao diem/]],
+  'bai-21':[[3,/tiep tuyen/],[2,/di qua|lap phuong trinh|viet phuong trinh/],[1,/tam|ban kinh|duong tron/]],
+  'bai-22':[[1,/elip/],[2,/hypebol|hyperbol/],[3,/parabol/]],
+  'bai-23':[[3,/chia het|so tu nhien chan/],[2,/ma so|trang phuc|cap doi|gom ca/],[1,/chon ra.*1.*hoc sinh/]],
+  'bai-24':[[4,/it nhat|du ca|phuong trinh/],[1,/hoan vi|sap xep|xep.*hang|xep.*sach/],[2,/chinh hop|lop truong|bi thu|phan cong|vecto|a_\d/],[3,/to hop|tam giac|duong cheo|chon.*nhom|khong phan biet/]],
+  'bai-25':[[3,/gan dung|tang truong/],[2,/he so|so hang khong chua|so hang chua/],[1,/khai trien|rut gon/]],
+  'bai-26':[[1,/khong gian mau|bien co doi/],[2,/dong xu|xuc xac|dong tien/],[3,/rut the|chon so/]],
+  'bai-27':[[3,/it nhat|bien co doi/],[2,/lap so|so do|di truyen/],[1,/chon|rut|xep/]]
+};
+function suggestion732(q:Question){
+  const id=q.lessonId||'';
+  const real:Record<string,number>={'bai-3':3,'bai-5':4,'bai-9':5,'bai-15':5,'bai-16':5,'bai-17':5,'bai-18':3,'bai-19':3,'bai-22':4};
+  if(q.isRealLife && real[id])return real[id];
+  const text=fold731(q.prompt);
+  return rules732[id]?.find(([,rule])=>rule.test(text))?.[0] || 0;
+}
+type Shelf732={ids:string[]; tags:Record<string,string>};
+function load732(key:string):Shelf732{
+  const empty={ids:[],tags:{}};
+  try {
+    const raw=key && localStorage.getItem(key);
+    if(!raw)return empty;
+    const value=JSON.parse(raw);
+    return {ids:Array.from(new Set<string>(value.ids.filter((x:unknown)=>typeof x==='string' && x.length>0))),
+      tags:Object.fromEntries(Object.entries(value.tags||{}).filter(([,v])=>typeof v==='string')) as Record<string,string>};
+  } catch {return empty;}
+}
+
+// Toán 10A V07.3.1
+const fold731 = (s:string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+  .replace(/đ/g,'d').replace(/\s+/g,' ').trim();
+const formats731: Record<QuestionType,string> = {mcq:'Trắc nghiệm',true_false:'Đúng / Sai',short_answer:'Trả lời ngắn',essay:'Tự luận'};
+const tones731 = ['bg-blue-50 text-blue-800','bg-teal-50 text-teal-800','bg-orange-50 text-orange-900','bg-indigo-50 text-indigo-800'];
+const types731 = Object.keys(formats731) as QuestionType[];
+const pageSize731 = 8;
+function lessonName731(l:{number:number|string;title:string}){
+  return /^\d+$/.test(String(l.number)) ? 'Bài '+l.number+' · '+l.title : l.title;
+}
+function BankExplore731({questions,custom,active,owner}:{owner:string;questions:Question[];custom:Question[];active:boolean}){
+  const [query,setQuery]=useState('');
+  const [chapter,setChapter]=useState('');
+  const [lesson,setLesson]=useState('');
+  const [level,setLevel]=useState('');
+  const [origin,setOrigin]=useState('');
+  const [kind,setKind]=useState('');
+  const storageKey=owner?'toan10.basket.v1.'+owner:'';
+  const [shelf,saveShelf]=useState(()=>load732(storageKey));
+  const [failed,setFailed]=useState(!storageKey);
+  const [topic,setTopic]=useState('');
+  const [term,setTerm]=useState('');
+  const [restore,setRestore]=useState('');
+  const [message,setMessage]=useState('');
+  const [confirm,setConfirm]=useState(false);
+  const selected=useMemo(()=>new Set(shelf.ids),[shelf.ids]);
+  const [only,setOnly]=useState(false);
+  function save(next:Shelf732){
+    saveShelf(next);setConfirm(false);setMessage('');
+    try {
+      if(!storageKey)throw new Error();
+      localStorage.setItem(storageKey,JSON.stringify(next));setFailed(false);
+    } catch {setFailed(true);}
+  }
+  function toggle(id:string){
+    save({...shelf,ids:selected.has(id)?shelf.ids.filter(k=>k!==id):[...shelf.ids,id]});
+  }
+  function move(id:string,d:number){
+    const copy=[...shelf.ids],from=copy.indexOf(id),to=from+d;
+    if(from<0||to<0||to>=copy.length)return;
+    [copy[from],copy[to]]=[copy[to],copy[from]];
+    save({...shelf,ids:copy});setPage(Math.floor(to/pageSize731));
+  }
+  const [page,setPage]=useState(0);
+  const [opened,setOpened]=useState('');
+  const [solution,setSolution]=useState(false);
+  const [showCodes,setShowCodes]=useState(false);
+  const top=useRef<HTMLDivElement>(null);
+  const chapterData=TOAN_10_CHAPTERS.find(c=>c.id===chapter);
+  const choices=useMemo(()=>TOAN_10_CHAPTERS.flatMap(c=>c.lessons.flatMap(l=>
+    (l.exerciseTypes||[]).map((t,i)=>({chapter:c.id,lesson:l.id,term:String(c.term),id:l.id+'#'+(i+1),title:'Bài '+l.number+' · '+t.title.replace(/\$/g,''),formatted:t.title}))
+  )),[]);
+  const index=useMemo(()=>{
+    const added=new Set(custom.map(q=>q.id));
+    const chapters=new Map(TOAN_10_CHAPTERS.map(c=>[c.id,c]));
+    return questions.map(q=>{
+      const c=chapters.get(q.chapterId);
+      const l=c?.lessons.find(x=>x.id===q.lessonId);
+      const title=l?lessonName731(l):q.chapterTitle||q.chapterId;
+      const key=fold731([q.id,q.prompt,q.sourceTitle,c?.title,title,...(q.options||[]),...(q.tfStatements||[]).map(x=>x.statement)].join(' '));
+      const types=choices.filter(t=>t.chapter===q.chapterId&&t.lesson===q.lessonId);
+      const manual=shelf.tags[q.id];
+      const suggested=suggestion732(q);
+      const tag=manual==='none'?undefined:types.find(t=>t.id===(manual||q.lessonId+'#'+suggested));
+      return {q,title,key,tag,types,manual,term:String(c?.term),added:added.has(q.id),chapterLabel:c?.term==='chuyende'?'Chuyên đề':c?'Chương '+c.number:'Chưa phân chương'};
+    });
+  },[questions,custom,choices,shelf.tags]);
+  const ids=shelf.ids;
+  const lookup=useMemo(()=>new Map(index.map(x=>[x.q.id,x])),[index]);
+  const basket=useMemo(()=>ids.flatMap(id=>{const row=lookup.get(id);return row?[row]:[]}),[ids,lookup]);
+  const missing=ids.filter(id=>!lookup.has(id));
+  const visibleChoices=choices.filter(t=>(!term||term===t.term)&&(!chapter||chapter===t.chapter)&&(!lesson||lesson===t.lesson));
+  const needle=fold731(query);
+  const pool=useMemo(()=>(only?basket:index).filter(({q,key,added,tag,term:sem})=>
+    (!term||term===sem)&&(!topic||(topic==="none"?!tag:tag?.id===topic))&&
+    (!only||selected.has(q.id))&&(!chapter||q.chapterId===chapter)&&(!lesson||q.lessonId===lesson)&&
+    (!origin||(origin==='custom')===added)&&(!level||level===q.difficulty)&&(!needle||key.includes(needle))
+  ),[index,basket,only,selected,chapter,lesson,origin,level,needle,topic,term]);
+  const results=useMemo(()=>kind?pool.filter(x=>x.q.type===kind):pool,[pool,kind]);
+  const pages=Math.max(1,Math.ceil(results.length/pageSize731));
+  const at=Math.min(page,pages-1);
+  function reset(){setPage(0);setOpened('');setSolution(false);}
+  function clear(){reset();setTerm('');setTopic('');setQuery('');setChapter('');setLesson('');setLevel('');setOrigin('');setKind('');setOnly(false);}
+  function turn(n:number){reset();setPage(n);top.current?.scrollIntoView({block:'start'});}
+  const selectStyle='min-w-0 w-full text-sm text-slate-800 border border-slate-200 bg-slate-50 rounded-xl px-2 py-2.5';
+  const sortedView=only&&!query.trim()&&!term&&!chapter&&!lesson&&!level&&!kind&&!origin&&!topic&&!missing.length;
+  const pager=<div className="flex justify-between gap-2 items-center text-xs font-semibold flex-wrap">
+    <span role="status">{results.length} câu phù hợp</span>
+    <div className="flex gap-2 items-center">
+      <button type="button" disabled={!at} className="p-2 rounded-lg bg-white border border-slate-200 disabled:opacity-40" onClick={()=>turn(at-1)}>Trước</button>
+      <select aria-label="Chọn trang" className="border border-slate-200 bg-white py-2 px-1 rounded-lg" value={at} onChange={e=>turn(Number(e.target.value))}>
+        {Array.from({length:pages},(_,i)=><option key={i} value={i}>{i+1} / {pages}</option>)}
+      </select>
+      <button type="button" disabled={at>=pages-1} onClick={()=>turn(at+1)} className="p-2 rounded-lg bg-white border border-slate-200 disabled:opacity-40">Sau</button>
+    </div>
+  </div>;
+  if(!active) return null;
+  return <section className="space-y-4 min-w-0 text-slate-900">
+    <section className="rounded-2xl bg-slate-900 text-white p-4 sm:p-5 space-y-3">
+      <div className="flex flex-wrap items-center gap-3">
+        <h3 className="text-lg font-extrabold mr-auto">Giỏ câu hỏi · {ids.length}</h3>
+        <button type="button" onClick={()=>{clear();setOnly(!only);setConfirm(false)}} className="text-sm font-bold px-3 py-2 rounded-lg bg-teal-300 text-slate-950">{only?'Về toàn kho':'Mở giỏ'}</button>
+        <button type="button" className="text-sm font-semibold py-2 px-3 rounded-lg bg-slate-700" onClick={()=>setShowCodes(!showCodes)}>{showCodes?'Đóng mã':'Lấy / nhập mã'}</button>
+      </div>
+      {ids.length>0&&<div className="flex flex-wrap gap-2 text-xs">{types731.map(t=><span key={t} className="rounded-lg bg-slate-800 px-2 py-1.5">{formats731[t]} · {basket.filter(x=>x.q.type===t).length}</span>)}</div>}
+      {only&&basket.length>0&&<div className="text-sm space-y-2">
+        <p className="text-teal-200">{Object.entries(DIFF_LABELS).map(([key])=>key+' '+basket.filter(x=>x.q.difficulty===key).length).join('　·　')}</p>
+        <p>{Array.from(new Set(basket.map(x=>x.chapterLabel))).map(c=>c+' ('+basket.filter(x=>x.chapterLabel===c).length+')').join(' · ')}</p>
+        <p className="text-xs text-slate-300">Tổng điểm mặc định {basket.reduce((v,x)=>v+(Number(x.q.defaultPoints)||0),0).toLocaleString('vi-VN',{maximumFractionDigits:3})}. Chưa quy đổi về thang 10.</p>
+      </div>}
+      {missing.length>0&&<p className="text-sm text-amber-200">Chưa tải được {missing.length} mã. Các mã vẫn được giữ trong giỏ. Hãy kiểm tra đồng bộ trước khi sử dụng.</p>}
+      {missing.length>0&&only&&<details className="text-xs text-amber-100">
+        <summary className="cursor-pointer">Kiểm tra các mã chưa tải được</summary>
+        {missing.map(id=><div key={id} className="flex gap-3 items-center py-1"><code className="break-all">{id}</code><button type="button" onClick={()=>toggle(id)} className="p-2 underline shrink-0">Bỏ mã này</button></div>)}
+      </details>}
+      {failed?<p role="alert" className="text-amber-200 text-xs">Không lưu được trên trình duyệt. Hãy tải danh sách mã trước khi rời trang.</p>:<p className="text-xs text-slate-300">Giỏ và nhãn được lưu riêng trên trình duyệt này. Tải mã để chuyển danh sách sang máy khác.</p>}
+      {showCodes&&<div className="space-y-2 text-sm">
+        <label className="block">Mã theo thứ tự giỏ
+          <textarea readOnly className="mt-1 w-full bg-white text-slate-900 p-2 rounded-lg font-mono" value={ids.join('\n')} onClick={e=>e.currentTarget.select()}/>
+        </label>
+        <button type="button" disabled={!ids.length} className="rounded-lg bg-blue-700 px-3 py-2 disabled:opacity-50" onClick={()=>{
+          const url=URL.createObjectURL(new Blob([ids.join('\n')],{type:'text/plain;charset=utf-8'}));
+          const link=document.createElement('a');link.href=url;link.download='Gio_Toan10A.txt';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+        }}>Tải tệp mã .txt</button>
+        <label className="block">Dán mã từ tệp, mỗi dòng một mã
+          <textarea className="mt-1 w-full bg-white text-slate-900 p-2 rounded-lg font-mono" value={restore} onChange={e=>setRestore(e.target.value)}/>
+        </label>
+        <button type="button" disabled={!restore.trim()} className="rounded-lg bg-teal-700 px-3 py-2 disabled:opacity-50" onClick={()=>{
+          const unique=Array.from(new Set(restore.split(/[\s,;]+/).filter(Boolean)));
+          const add=unique.filter(k=>lookup.has(k)&&!selected.has(k));
+          const unknown=unique.filter(k=>!lookup.has(k)&&!selected.has(k));
+          save({...shelf,ids:[...ids,...add]});setRestore(unknown.join('\n'));
+          setMessage('Thêm '+add.length+' câu · Đã có '+(unique.length-unknown.length-add.length)+' · Không tìm thấy '+unknown.length);
+        }}>Gộp vào giỏ</button>
+        {message&&<p role="status">{message}</p>}
+      </div>}
+      {only&&ids.length>0&&<div className="flex flex-wrap gap-3 text-xs items-center">
+        {confirm?<><span>Bỏ tất cả mã khỏi giỏ? Câu gốc vẫn được giữ.</span><button type="button" className="p-2 rounded-lg bg-rose-700" onClick={()=>{save({...shelf,ids:[]});reset()}}>Xác nhận bỏ hết</button><button type="button" className="p-2" onClick={()=>setConfirm(false)}>Hủy</button></>:<button type="button" className="py-1 text-rose-200 underline" onClick={()=>setConfirm(true)}>Làm trống giỏ</button>}
+      </div>}
+    </section>
+    <div className="rounded-2xl p-4 sm:p-5 bg-white border border-slate-200 space-y-4">
+      <div className="flex flex-wrap gap-2 items-center">
+        <div className="relative flex-1 min-w-0 w-full">
+          <Search className="absolute top-3 left-3 w-4 h-4 text-slate-500"/>
+          <input aria-label="Tìm câu hỏi" type="search" placeholder="Tìm nội dung, mã câu, tên bài…" value={query}
+            onChange={e=>{reset();setQuery(e.target.value)}} className="w-full text-sm border border-slate-300 bg-white pl-9 pr-2 py-2.5 rounded-xl"/>
+        </div>
+        <button type="button" onClick={clear} className="text-blue-700 text-xs font-bold px-2 py-2">Bỏ bộ lọc</button>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <select aria-label="Học kỳ" className={selectStyle} value={term} onChange={e=>{reset();setTerm(e.target.value);setChapter('');setLesson('');setTopic('')}}>
+          <option value="">Cả năm và chuyên đề</option><option value="1">Học kỳ I</option><option value="2">Học kỳ II</option><option value="chuyende">Chuyên đề học tập</option>
+        </select>
+        <select aria-label="Chương" className={selectStyle} value={chapter} onChange={e=>{reset();setChapter(e.target.value);setLesson('');setTopic('')}}>
+          <option value="">Tất cả chương</option>{TOAN_10_CHAPTERS.filter(c=>!term||String(c.term)===term).map(c=><option key={c.id} value={c.id}>{c.term==='chuyende'?c.title:'Chương '+c.number+' · '+c.title}</option>)}
+        </select>
+        <select aria-label="Bài học" disabled={!chapter} className={selectStyle} value={lesson} onChange={e=>{reset();setLesson(e.target.value);setTopic('')}}>
+          <option value="">{chapter?'Tất cả bài học':'Chọn chương để lọc bài'}</option>{chapterData?.lessons.map(l=><option key={l.id} value={l.id}>{lessonName731(l)}</option>)}
+        </select>
+        <select aria-label="Dạng toán" className={selectStyle} value={topic} onChange={e=>{reset();setTopic(e.target.value)}}>
+          <option value="">Tất cả dạng toán</option><option value="none">Chưa phân dạng</option>
+          {visibleChoices.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}
+        </select>
+        <select aria-label="Mức độ" className={selectStyle} value={level} onChange={e=>{reset();setLevel(e.target.value)}}>
+          <option value="">Mọi mức độ</option>{Object.entries(DIFF_LABELS).map(([k,v])=><option key={k} value={k}>{k} · {v}</option>)}
+        </select>
+        <select aria-label="Nguồn" className={selectStyle} value={origin} onChange={e=>{reset();setOrigin(e.target.value)}}>
+          <option value="">Tất cả nguồn</option><option value="base">Kho gốc</option><option value="custom">Giáo viên bổ sung</option>
+        </select>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+        {types731.map((k,i)=><button type="button" key={k} aria-pressed={kind===k} onClick={()=>{reset();setKind(kind===k?'':k)}}
+          className={'rounded-xl p-3 text-left '+tones731[i]+(kind===k?' ring-2 ring-blue-700':'')}>
+          <span className="text-xs font-semibold block">{formats731[k]}</span>
+          <b className="text-xl tabular-nums">{pool.filter(x=>x.q.type===k).length}</b>
+        </button>)}
+      </div>
+      <p className="text-xs text-slate-600">Dạng toán được gợi ý theo từ khóa. Mở chi tiết để chỉnh nhãn theo bài. Bài chưa có danh mục dạng được xếp vào “Chưa phân dạng”.</p>
+      {only&&!sortedView&&!missing.length&&<button type="button" className="font-semibold text-blue-700 text-sm" onClick={()=>{clear();setOnly(true)}}>Hiện toàn giỏ để sắp xếp</button>}
+    </div>
+    <div ref={top} className="scroll-mt-24">{pager}</div>
+    {!results.length&&<div className="p-6 text-center bg-white rounded-2xl border border-slate-200 text-sm">Không có câu phù hợp. <button type="button" onClick={clear} className="text-blue-700 font-bold">Xem toàn kho</button></div>}
+    {results.slice(at*pageSize731,at*pageSize731+pageSize731).map(({q,title,added,chapterLabel,tag,manual,types},i)=>{
+      const expanded=opened===q.id;
+      return <article key={q.id} className={'rounded-2xl bg-white border p-4 sm:p-5 space-y-3 min-w-0 overflow-hidden '+(expanded?'border-blue-400 shadow-sm':'border-slate-200')}>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="font-bold text-slate-500">#{at*pageSize731+i+1}</span>
+          <span className={'px-2 py-1 rounded-lg font-bold '+tones731[types731.indexOf(q.type)]}>{formats731[q.type]}</span>
+          <span className="font-semibold text-slate-600">{DIFF_LABELS[q.difficulty]||q.difficulty}</span>
+          <label className="flex gap-1.5 items-center ml-auto font-semibold cursor-pointer"><input type="checkbox" className="w-4 h-4" checked={selected.has(q.id)}
+            onChange={()=>toggle(q.id)}/>{selected.has(q.id)?'Trong giỏ':'Chọn' }</label>
+        </div>
+        <div className="text-xs text-slate-500 break-words">{chapterLabel} · {title} · {added?'Giáo viên':'Kho gốc'}</div>
+        <div className="text-xs text-blue-800 flex gap-1 flex-wrap">
+          <span>{manual?'Đã chỉnh':tag?'Gợi ý':'Chưa phân dạng'}{tag?' · ':''}</span>
+          {tag&&<MathView text={tag.formatted}/>}
+        </div>
+        {sortedView&&<div className="flex gap-3 items-center text-sm">
+          <button type="button" className="p-2 bg-slate-100 rounded-lg disabled:opacity-40" disabled={at===0&&i===0} onClick={()=>move(q.id,-1)}>↑ Lên</button>
+          <button type="button" className="p-2 bg-slate-100 rounded-lg disabled:opacity-40" disabled={at*pageSize731+i===ids.length-1} onClick={()=>move(q.id,1)}>↓ Xuống</button>
+          <button type="button" className="p-2 text-rose-700" onClick={()=>toggle(q.id)}>Bỏ khỏi giỏ</button>
+        </div>}
+        <div className="leading-relaxed overflow-x-auto text-base"><MathView text={q.prompt} images={q.images}/></div>
+        {expanded && <div className="space-y-3">
+          {types.length>0&&<label className="block text-xs font-semibold">Dạng toán của câu này
+            <select className={selectStyle} value={manual||''} onChange={e=>{
+              const tags={...shelf.tags};if(e.target.value) tags[q.id]=e.target.value;else delete tags[q.id];save({...shelf,tags});
+            }}>
+              <option value="">Theo gợi ý tự động</option><option value="none">Chưa phân dạng</option>
+              {types.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}
+            </select></label>}
+          <QuestionImagesBlock question={q} compact/>
+          {q.diagramType&&!q.images?.length&&<MathDiagram question={q} type={q.diagramType} title="Hình minh họa" interactive={false} compact/>}
+          {q.type==='mcq'&&q.options?.map((opt,j)=><div key={j} className={'text-sm rounded-xl p-3 overflow-x-auto '+(solution&&j===q.correctOptionIndex?'bg-teal-50 text-teal-900 ring-1 ring-inset ring-teal-500':'bg-slate-50')}>
+            <MathView text={/^[A-D][.)]\s*/.test(opt.trim())?opt:OPTION_LETTERS[j]+'. '+opt} images={q.images}/>
+          </div>)}
+          {q.type==='true_false'&&q.tfStatements?.map((st,j)=><div key={st.id} className="rounded-xl p-3 bg-slate-50 text-sm overflow-x-auto">
+            <MathView text={TF_LETTERS[j]+') '+st.statement} images={q.images}/>
+            {solution&&<div className="mt-2"><b className="text-blue-800">{st.isCorrect?'Đúng':'Sai'} </b>{st.explanation&&<MathView text={st.explanation} images={q.images}/>}</div>}
+          </div>)}
+          <button type="button" aria-expanded={solution} className="rounded-xl bg-blue-700 text-white text-sm font-semibold py-2.5 px-4" onClick={()=>setSolution(!solution)}>
+            {solution?'Ẩn lời giải':'Xem đáp án và lời giải'}
+          </button>
+          {solution&&<div className="rounded-xl bg-teal-50 p-4 space-y-3 text-sm leading-relaxed overflow-x-auto">
+            {q.type==='mcq'&&<strong>Đáp án {OPTION_LETTERS[q.correctOptionIndex??-1]||'chưa có'}</strong>}
+            {q.type==='short_answer'&&<div><strong>Đáp số </strong><MathView text={String(q.shortAnswerKey??'Chưa có')} images={q.images}/></div>}
+            <div className="whitespace-pre-line"><MathView text={q.essaySolution||q.explanation||'Chưa có lời giải chung.'} images={q.images}/></div>
+            {q.essayRubric?.map((r,j)=><div key={j} className="pt-2 border-t border-teal-200"><b>{r.points} điểm · </b><MathView text={r.step} images={q.images}/></div>)}
+          </div>}
+          {q.sourceTitle&&<p className="text-xs text-slate-500">{q.sourceTitle}</p>}
+        </div>}
+        <div className="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-slate-100">
+          <code className="text-xs text-slate-500 break-all">{q.id}</code>
+          <button type="button" aria-expanded={expanded} onClick={()=>{setOpened(expanded?'':q.id);setSolution(false)}} className="py-2 text-sm font-bold text-blue-700">{expanded?'Thu gọn':'Xem chi tiết'}</button>
+        </div>
+      </article>
+    })}
+    {results.length>pageSize731&&pager}
+  </section>;
+}

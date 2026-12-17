@@ -1060,6 +1060,112 @@ service cloud.firestore {
         );
       }
 
+            // V07.4.9
+      match /practice749/{pid} {
+        function teacher749() {
+          return request.auth != null && !request.auth.uid.matches('^tch__.*') &&
+            get(/databases/$(database)/documents/examRooms/$(roomCode)).data.ownerId == request.auth.uid;
+        }
+        function valid749() {
+          let a = get(/databases/$(database)/documents/examRooms/$(roomCode)/participants/$(pid)).data;
+          let d = request.resource.data;
+          return a.teacherUid == request.auth.uid && a.status == 'submitted' &&
+            d.keys().hasOnly(['uid','time','chapter','items','stamp']) &&
+            d.uid == a.ownerUid && d.uid != '' && d.time == a.submittedAtMs &&
+            d.chapter is string && d.chapter.size() <= 300 &&
+            d.stamp is string && d.items is list && d.items.size() > 0 && d.items.size() <= 10;
+        }
+        allow get, list: if request.auth != null && resource.data.uid == request.auth.uid;
+        allow create, update: if teacher749() && valid749();
+             // V07.4.11
+        allow get: if teacher749() &&
+          get(/databases/$(database)/documents/examRooms/$(roomCode)/participants/$(pid)).data.teacherUid == request.auth.uid;
+        allow delete: if teacher749();
+      }
+
+            // V07.4.7
+      match /returns747/{pid} {
+        function owner747() {
+          return request.auth != null && !request.auth.uid.matches('^tch__.*') &&
+            get(/databases/$(database)/documents/examRooms/$(roomCode)).data.ownerId == request.auth.uid;
+        }
+        function valid747() {
+          let a = get(/databases/$(database)/documents/examRooms/$(roomCode)/participants/$(pid)).data;
+          let p = getAfter(/databases/$(database)/documents/examRooms/$(roomCode)/papers746/$(pid)).data;
+          let d = request.resource.data;
+          return d.keys().hasOnly(['uid','room','title','time','rev','points','cap','base','max','feedback','stamp'])
+            && a.teacherUid == request.auth.uid && a.status == 'submitted'
+            && d.uid == a.ownerUid && d.uid != '' && d.room == roomCode
+            && d.time == a.submittedAtMs && p.time == d.time && p.rev == d.rev
+            && d.points == p.points && d.rev > 0 && d.max == a.maxScore
+            && d.base is number && d.base >= 0 && d.base <= d.max
+            && d.cap is number && d.cap > 0 && d.title is string && d.title.size() <= 500
+            && d.feedback is string && d.feedback.size() <= 1500 && d.stamp is string;
+        }
+        allow get: if owner747() || (request.auth != null && resource.data.uid == request.auth.uid);
+        allow list: if request.auth != null && resource.data.uid == request.auth.uid;
+        allow create, update: if owner747() && valid747();
+        allow delete: if owner747();
+      }
+
+            // V07.4.6
+      match /papers746/{pid} {
+        function room746() {
+          return get(/databases/$(database)/documents/examRooms/$(roomCode)).data;
+        }
+        function owner746() {
+          return request.auth != null && request.auth.uid == room746().ownerId
+            && !request.auth.uid.matches('^tch__.*');
+        }
+        function handin746() {
+          let p = /databases/$(database)/documents/examRooms/$(roomCode)/participants/$(pid);
+          let a = get(p).data;
+          let b = getAfter(p).data;
+          let r = room746();
+          let d = request.resource.data;
+          return a.status in ['waiting','in_progress'] && b.status == 'submitted'
+            && b.updatedAt == request.time && b.teacherUid == r.ownerId
+            && !r.ownerId.matches('^tch__.*') && d.time == b.submittedAtMs
+            && d.keys().hasOnly(['time','items','rev']) && d.rev == 0
+            && d.items is list && d.items.size() == r.essayCount && d.items.size() > 0;
+        }
+        allow create: if isValidId(pid) && handin746();
+        allow get: if owner746() && get(/databases/$(database)/documents/examRooms/$(roomCode)/participants/$(pid)).data.teacherUid == request.auth.uid;
+        allow update: if owner746() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rev','points','note'])
+          && request.resource.data.rev == resource.data.rev + 1
+          && request.resource.data.points is list && request.resource.data.points.size() == resource.data.items.size()
+          && request.resource.data.note is string && request.resource.data.note.size() <= 1500;
+        allow delete: if owner746();
+      }
+
+            // V07.4.5: item outcomes are separate from the participant list.
+      match /analysis745/{pid} {
+        function room745() {
+          return get(/databases/$(database)/documents/examRooms/$(roomCode)).data;
+        }
+        function submitted745() {
+          let p = /databases/$(database)/documents/examRooms/$(roomCode)/participants/$(pid);
+          let before = get(p).data;
+          let after = getAfter(p).data;
+          return before.status in ['waiting','in_progress'] &&
+            after.status == 'submitted' &&
+            after.teacherUid == room745().ownerId &&
+            after.updatedAt == request.time &&
+            after.submittedAtMs == request.resource.data.time;
+        }
+        allow get, list, delete: if request.auth != null &&
+          room745().ownerId == request.auth.uid &&
+          !room745().ownerId.matches('^tch__.*');
+        allow create, update: if isValidId(pid) &&
+          !room745().ownerId.matches('^tch__.*') &&
+          request.resource.data.keys().hasOnly(['time','items','createdAt']) &&
+          request.resource.data.createdAt == request.time &&
+          request.resource.data.items is list &&
+          request.resource.data.items.size() > 0 &&
+          request.resource.data.items.size() <= 800 &&
+          submitted745();
+      }
+
       // Subcollection: participants (real-time live exam tracking per student session)
       match /participants/{participantId} {
         allow get: if isValidRoomCode(roomCode) && isValidId(participantId) && (

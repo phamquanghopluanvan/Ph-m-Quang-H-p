@@ -16,6 +16,7 @@ import {
   getOnlineExamDraft,
   isRoomEffectivelyClosed,
   joinOnlineExamRoom,
+  limit743,
   markParticipantStarted,
   normalizeRoomCode,
   roomToExamConfig,
@@ -26,7 +27,7 @@ import {
   buildVariantFromSourcePool,
   pickRandomVariantCode,
 } from '../services/examMixerService';
-import { normalizeClassName } from '../contexts/AuthContext';
+import { normalizeClassName, useAuth as useAuth710 } from '../contexts/AuthContext';
 import { SYSTEM_BRAND_NAME } from '../utils/branding';
 import {
   AlertTriangle,
@@ -83,6 +84,11 @@ export const OnlineExamLobby: React.FC<OnlineExamLobbyProps> = ({
   onLaunchExam,
   onAutoSubmitExpiredDraft,
 }) => {
+  const session710=useAuth710();
+  const [opening710,setOpening710]=useState(false);
+  const busy710=session710.loading||session710.roleLoading||opening710;
+  const email710=session710.user?.email||'';
+  const local710=!!session710.teacherSession;
   const [codeInput, setCodeInput] = useState(normalizeRoomCode(initialRoomCode));
   const [lookupLoading, setLookupLoading] = useState(false);
   const [lookupError, setLookupError] = useState<string | null>(null);
@@ -289,6 +295,7 @@ export const OnlineExamLobby: React.FC<OnlineExamLobbyProps> = ({
     if (!foundRoom) return;
     setJoinError(null);
 
+    if(busy710||auth747.currentUser?.uid!==session710.user?.uid){setJoinError('Phiên đăng nhập đang thay đổi. Đợi một chút rồi thử lại.');return}
     const trimmedName = fullName.trim();
     const rawCls = className.trim();
     const isFreeClass =
@@ -328,6 +335,19 @@ export const OnlineExamLobby: React.FC<OnlineExamLobbyProps> = ({
         normalizeClassName(studentInfo.className) === normClass
     );
 
+    if(limit743(foundRoom.title)){
+      if(!keepsVerifiedIdentity||!studentInfo.studentId||studentCode.trim()!==studentInfo.studentId.trim()){
+        setJoinError('Đăng nhập bằng tài khoản sổ lớp. Giữ đúng họ tên, lớp và mã học sinh.');return
+      }
+      if(getEffectiveRoomStatus(foundRoom,now)!=='active'){setJoinError('Chưa đến giờ mở bài.');return}
+      if(pendingDraft&&(pendingDraft.studentInfo.studentId!==studentInfo.studentId||normalizeClassName(pendingDraft.studentInfo.className)!==normClass)){
+        setJoinError('Có bài dở của tài khoản khác trên thiết bị này. Hãy kiểm tra trước khi tiếp tục.');return
+      }
+    }
+    if(studentInfo.verified&&!studentInfo.isGuest&&(!keepsVerifiedIdentity||studentCode.trim()!==studentInfo.studentId.trim())){
+      setJoinError('Thông tin khác hồ sơ sổ lớp. Hãy giữ đúng họ tên, mã HS và lớp hoặc đăng nhập lại đúng học sinh.');return
+    }
+    if(!pendingDraft&&email710&&!window.confirm('Xác nhận tài khoản dùng cho lượt thi này?\n'+trimmedName+' · '+normClass+' · '+studentCode.trim()+'\n'+email710+'\nNếu dùng nhầm tài khoản, hãy hủy và đăng nhập lại.'))return;
     const updatedInfo: StudentInfo = {
       fullName: trimmedName,
       className: normClass,
@@ -400,6 +420,9 @@ export const OnlineExamLobby: React.FC<OnlineExamLobbyProps> = ({
       }
     }
 
+    if(limit743(foundRoom.title)&&pendingDraft){
+      setJoinError('Hãy dùng Tiếp tục làm bài để xử lý bài dở trước khi mở lượt mới.');return
+    }
     clearOnlineExamDraft(foundRoom.roomCode);
     setPendingDraft(null);
 
@@ -423,6 +446,10 @@ export const OnlineExamLobby: React.FC<OnlineExamLobbyProps> = ({
           : buildExamQuestions(baseCfg);
       const totalQuestions = variantQuestions.length;
 
+      if(limit743(foundRoom.title)&&(!totalQuestions||(foundRoom.hasCustomSource&&!srcQs.length))){
+        setJoinError('Chưa tải được đề. Hãy thử lại.');return
+      }
+      if(auth747.currentUser?.uid!==session710.user?.uid)throw Error('Tài khoản đã thay đổi. Hãy mở lại phòng.');
       const participant = await joinOnlineExamRoom({
         room: foundRoom,
         studentInfo: updatedInfo,
@@ -457,7 +484,7 @@ export const OnlineExamLobby: React.FC<OnlineExamLobbyProps> = ({
       }
     } catch (err) {
       console.error('Join online exam room failed:', err);
-      setJoinError('Không thể tham gia phòng thi lúc này. Vui lòng thử lại.');
+      setJoinError(err instanceof Error&&err.message.startsWith('Bài tập ·')?err.message:'Không thể tham gia phòng thi lúc này. Vui lòng thử lại.');
     } finally {
       setIsJoining(false);
     }
@@ -465,6 +492,9 @@ export const OnlineExamLobby: React.FC<OnlineExamLobbyProps> = ({
 
   const handleResumePendingDraft = () => {
     if (!foundRoom || !pendingDraft) return;
+    if(limit743(foundRoom.title)&&(!studentInfo.verified||studentInfo.isGuest||studentInfo.studentId!==pendingDraft.studentInfo.studentId||normalizeClassName(studentInfo.className)!==normalizeClassName(pendingDraft.studentInfo.className))){
+      setJoinError('Hãy đăng nhập đúng tài khoản đã bắt đầu bài này.');return
+    }
     const now = Date.now();
     const remainingSeconds = computeEffectiveRemainingSeconds(
       foundRoom,
@@ -554,6 +584,9 @@ export const OnlineExamLobby: React.FC<OnlineExamLobbyProps> = ({
 
   return (
     <>
+      <Status710 busy={busy710} teacher={session710.canAccessTeacherTools} local={local710} email={email710}
+       verified={!!studentInfo.verified&&!studentInfo.isGuest} code={studentInfo.studentId||''} error={session710.authError||''}
+       login={async()=>{setOpening710(true);try{await session710.signInWithGoogle()}finally{setOpening710(false)}}}/>
       {/* Prominent Room Code Entry Banner */}
       <div className="bg-linear-to-r from-blue-700 via-indigo-700 to-slate-900 rounded-2xl p-4 sm:p-5 text-white shadow-sm border border-blue-500/30">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -616,6 +649,8 @@ export const OnlineExamLobby: React.FC<OnlineExamLobbyProps> = ({
           </div>
         )}
       </div>
+      <My749 key={"practice"+codeInput} code={codeInput.trim().toUpperCase()}/>
+      <My747 key={codeInput} code={codeInput.trim().toUpperCase()}/>
 
       {/* Room Entry / Waiting Countdown Modal */}
       {foundRoom && (
@@ -802,6 +837,7 @@ export const OnlineExamLobby: React.FC<OnlineExamLobbyProps> = ({
                     </div>
                   </div>
 
+                  {limit743(foundRoom.title)>0&&<p className="rounded-xl bg-blue-50 p-3 text-sm text-blue-900">Bài theo lớp · Tối đa {limit743(foundRoom.title)} lượt. Đăng nhập đúng tài khoản học sinh. Chỉ bắt đầu lượt mới sau khi nộp lượt trước. Hạn đóng cũng là giờ kết thúc làm bài.</p>}
                   {pendingDraft && (
                     <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 space-y-2.5 text-xs text-amber-950">
                       <div className="font-extrabold flex items-center justify-between gap-2">
@@ -833,7 +869,7 @@ export const OnlineExamLobby: React.FC<OnlineExamLobbyProps> = ({
                         >
                           Tiếp tục làm bài
                         </button>
-                        <button
+                        {!limit743(foundRoom.title)&&(                        <button
                           type="button"
                           onClick={() => {
                             clearOnlineExamDraft(foundRoom.roomCode);
@@ -842,7 +878,7 @@ export const OnlineExamLobby: React.FC<OnlineExamLobbyProps> = ({
                           className="px-3 py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 font-semibold text-xs transition cursor-pointer"
                         >
                           Bỏ bài dở, làm lượt mới
-                        </button>
+                        </button>)}
                       </div>
                     </div>
                   )}
@@ -868,6 +904,7 @@ export const OnlineExamLobby: React.FC<OnlineExamLobbyProps> = ({
                       : 'Link thi vẫn mở để bạn vào làm hoặc ôn luyện cho đến khi Giáo viên đóng phòng.'}
                   </div>
 
+                  <p className="text-xs text-slate-700 break-all">{busy710?'Đang kiểm tra tài khoản…':foundRoom.ownerId.startsWith('tch__')?'Phòng giáo viên nội bộ. Hỏi giáo viên cách nhận kết quả riêng.':email710?'Tài khoản cho lượt mới · '+email710:'Chưa có Google. Muốn nhận phiếu trực tuyến, đóng cửa sổ và đăng nhập trước khi vào phòng.'}</p>
                   {joinError && (
                     <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2">
                       <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -949,7 +986,7 @@ export const OnlineExamLobby: React.FC<OnlineExamLobbyProps> = ({
                     </button>
                     <button
                       type="submit"
-                      disabled={isJoining}
+                      disabled={isJoining||busy710}
                       className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white text-xs font-bold shadow-md transition cursor-pointer"
                     >
                       {isJoining ? (
@@ -969,3 +1006,68 @@ export const OnlineExamLobby: React.FC<OnlineExamLobbyProps> = ({
     </>
   );
 };
+import {auth as auth747,db as db747} from '../firebase';
+import {Inbox747,type Slip747} from './ReturnSlip747';
+import {onSnapshot as watch747,collection as col747,query as query747,where as where747} from 'firebase/firestore';
+function My747({code}:{code:string}){
+ const [view,set]=useState(false),[cards,save]=useState<Slip747[]>([]),[msg,info]=useState('');
+ useEffect(()=>{
+  if(!view||!/^[A-Z0-9]{6}$/.test(code))return;
+  let stop=()=>{};
+  const off=auth747.onAuthStateChanged(user=>{
+    stop();save([]);
+    if(!user){info('Đăng nhập đúng tài khoản đã dùng khi làm bài. Lượt khách nhận phiếu riêng từ giáo viên.');return}
+    info('Đang tìm phiếu…');
+    stop=watch747(query747(col747(db747,'examRooms',code,'returns747'),where747('uid','==',user.uid)),{includeMetadataChanges:true},snap=>{
+      if(auth747.currentUser?.uid!==user.uid)return;
+      if(snap.metadata.fromCache){save([]);info('Đang kết nối để kiểm tra phiếu mới nhất…');return}
+      save(snap.docs.map(d=>d.data() as Slip747).sort((x,y)=>y.time-x.time));info('');
+    },()=>{save([]);info('Chưa đọc được phiếu. Kiểm tra kết nối và tài khoản.')})
+  });
+  return ()=>{off();stop()}
+ },[view,code]);
+ return <section className="my-3 rounded-2xl border border-teal-200 p-3 text-sm space-y-3 bg-teal-50 text-slate-800">
+ <button type="button" className="font-bold text-teal-800" onClick={()=>{save([]);info('Đang kiểm tra…');set(!view)}}>{view?'Đóng phiếu':'Xem phiếu trả bài'}</button>
+ {view?(!/^[A-Z0-9]{6}$/.test(code)?<p>Nhập đủ 6 ký tự vào ô mã phòng phía trên, sau đó bấm xem lại.</p>:msg?<p>{msg}</p>:<Inbox747 cards={cards}/>):<p>Nhập mã phòng phía trên để xem điểm đã công bố. Không cần vào thi lại.</p>}</section>
+}
+
+import {Work749,type Task749} from './Practice749';
+function My749({code}:{code:string}){
+ const [view,set]=useState(false),[cards,save]=useState<Task749[]>([]),[msg,info]=useState('');
+ useEffect(()=>{
+  if(!view||!/^[A-Z0-9]{6}$/.test(code))return;
+  let stop=()=>{};
+  const off=auth747.onAuthStateChanged(user=>{
+    stop();save([]);
+    if(!user){info('Đăng nhập đúng tài khoản đã dùng khi làm bài. Lượt khách nhận bài luyện riêng từ giáo viên.');return}
+    info('Đang tìm bài luyện…');
+    stop=watch747(query747(col747(db747,'examRooms',code,'practice749'),where747('uid','==',user.uid)),{includeMetadataChanges:true},snap=>{
+      if(auth747.currentUser?.uid!==user.uid)return;
+      if(snap.metadata.fromCache){save([]);info('Đang kết nối để kiểm tra bài luyện mới nhất…');return}
+      save(snap.docs.map(d=>d.data() as Task749 & {time:number}).sort((x,y)=>y.time-x.time));info('');
+    },()=>{save([]);info('Chưa đọc được bài luyện. Kiểm tra kết nối và tài khoản.')})
+  });
+  return ()=>{off();stop()}
+ },[view,code]);
+ return <section className="my-3 rounded-2xl border border-teal-200 p-3 text-sm space-y-3 bg-teal-50 text-slate-800">
+ <button type="button" className="font-bold text-teal-800" onClick={()=>{save([]);info('Đang kiểm tra…');set(!view)}}>{view?'Đóng bài luyện':'Bài luyện của em'}</button>
+ {view?(!/^[A-Z0-9]{6}$/.test(code)?<p>Nhập đủ 6 ký tự vào ô mã phòng phía trên, sau đó bấm xem lại.</p>:msg?<p>{msg}</p>:(cards.length?cards.map(t=><Work749 key={t.stamp} task={t}/>):<p>Chưa có bài luyện được giao.</p>)):<p>Nhập mã phòng phía trên để xem bài luyện được giao. Không cần vào thi lại.</p>}</section>
+}
+type State710={busy:boolean;teacher:boolean;local:boolean;email:string;verified:boolean;code:string;error:string;login:()=>void};
+function Status710({busy,teacher,local,email,verified,code,error,login}:State710){
+ return <section className="my-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-800 space-y-2">
+ <p className="text-xs font-bold text-blue-800">TOÁN 10A · V07.4.10</p>
+ {busy?<p role="status">Đang kiểm tra tài khoản…</p>:teacher?
+ <><b className="block">{local?'Giáo viên nội bộ':'Tài khoản giáo viên hoặc quản trị viên'}</b>
+ <p>Dùng cửa sổ hoặc hồ sơ trình duyệt riêng cho học sinh để tránh gắn bài thi với tài khoản giáo viên.</p></>:
+ <><b className="block">Tài khoản nhận bài và kết quả</b>
+ <div className="flex gap-2 flex-wrap">
+ <span className="p-2 rounded-lg bg-slate-100">{verified?'Sổ lớp · '+code:'Chưa xác nhận mã HS'}</span>
+ <span className="p-2 rounded-lg bg-teal-50 break-all">{email?'Google · '+email:'Chưa đăng nhập Google'}</span></div>
+ {email?<p>Kiểm tra đúng email của em trước khi vào thi. Đăng nhập lại bằng email này để nhận bài sau khi giáo viên giao. Đăng xuất khi dùng xong máy chung.</p>:
+ <><p>Muốn nhận bài luyện và phiếu cá nhân, hãy đăng nhập Google trước khi tham gia phòng. Lượt thi không có tài khoản Google không thể liên kết lại từ đây.</p>
+ <button className="rounded-xl bg-blue-800 text-white font-semibold px-4 py-2" type="button" onClick={login}>Đăng nhập Google để nhận bài</button></>}
+ {!verified&&<p>Phòng yêu cầu sổ lớp vẫn cần đăng nhập HS đúng mã, họ tên và lớp.</p>}
+ {error&&<p role="alert">Chưa kết nối được Google. Kiểm tra cửa sổ đăng nhập rồi thử lại.</p>}</>}
+ </section>
+}

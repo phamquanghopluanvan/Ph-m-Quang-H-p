@@ -1,3 +1,4 @@
+import { preferDistinct42 } from '../data/questionsBank';
 import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { useQuestionBank } from '../services/questionBankStore';
 import { TOAN_10_CHAPTERS } from '../data/toan10Curriculum';
@@ -72,7 +73,7 @@ function pickFreshQuestions(pool: Question[], count: number, prevIds: Set<string
   }
   const unseen = shuffleList(pool.filter((q) => !prevIds.has(q.id)));
   const seen = shuffleList(pool.filter((q) => prevIds.has(q.id)));
-  return [...unseen, ...seen].slice(0, count);
+  return preferDistinct42([...unseen, ...seen], count);
 }
 
 // Strip leading "A. ", "B. ", etc. and permute MCQ options & True/False statements

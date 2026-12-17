@@ -2,8 +2,6 @@ import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { TOAN_10_CHAPTERS } from '../data/toan10Curriculum';
 import { useQuestionBank } from '../services/questionBankStore';
 import { ExamConfig, StudentInfo } from '../types/math';
-import { exportExamPaperToPdf } from '../services/pdfExportService';
-import { exportExamPaperToWord } from '../services/wordExportService';
 import { formatOnlineExamError, saveExamTemplateToCloud } from '../services/onlineExamService';
 import { useAuth } from '../contexts/AuthContext';
 import { SYSTEM_BRAND_NAME } from '../utils/branding';
@@ -522,9 +520,9 @@ export const ExamGeneratorModal: React.FC<ExamGeneratorModalProps> = ({
     try {
       const cfg = buildCurrentConfig();
       if (format === 'pdf') {
-        await exportExamPaperToPdf(cfg, { includeAnswerKey });
+        await (await import('../services/pdfExportService')).exportExamPaperToPdf(cfg, { includeAnswerKey });
       } else {
-        await exportExamPaperToWord(cfg, { includeAnswerKey });
+        await (await import('../services/wordExportService')).exportExamPaperToWord(cfg, { includeAnswerKey });
       }
     } catch (err) {
       console.error(`Export exam ${format} failed:`, err);

@@ -33,17 +33,9 @@ import {
   QuestionType,
   StudentInfo,
 } from '../types/math';
-import {
-  exportExamPaperToPdf,
-  exportMatrixDossierToPdf,
-} from '../services/pdfExportService';
-import {
-  exportExamPaperToWord,
-  exportMatrixDossierToWord,
-} from '../services/wordExportService';
 import { formatOnlineExamError, saveExamTemplateToCloud } from '../services/onlineExamService';
 import { useAuth } from '../contexts/AuthContext';
-import { StudyGuideAddQuestionModal } from './StudyGuideAddQuestionModal';
+import { StudyGuideAddQuestionModal, Write733, check733 } from './StudyGuideAddQuestionModal';
 import { MathView } from './MathView';
 import {
   DRAFT_STORAGE_KEYS,
@@ -756,6 +748,7 @@ export const ExamMatrixBuilderPanel: React.FC<ExamMatrixBuilderPanelProps> = ({
       return;
     }
 
+    if(audit734(extraPool).some(a=>a.fatal)){setDrawWarning('Mở Biên tập đề để sửa câu thiếu dữ liệu hoặc trùng mã.');return;}
     const codeToUse = (overrideCode ?? examCode).trim() || '101';
     const manualResult = buildManualExamDrawResult({
       questions: extraPool.map((item) => item.question),
@@ -878,17 +871,17 @@ export const ExamMatrixBuilderPanel: React.FC<ExamMatrixBuilderPanelProps> = ({
     setExportingMode(target);
     try {
       if (target === 'dossier_word') {
-        await exportMatrixDossierToWord(dossier, { includeAnswerKey: true });
+        await (await import('../services/wordExportService')).exportMatrixDossierToWord(dossier, { includeAnswerKey: true });
       } else if (target === 'dossier_pdf') {
-        await exportMatrixDossierToPdf(dossier, { includeAnswerKey: true });
+        await (await import('../services/pdfExportService')).exportMatrixDossierToPdf(dossier, { includeAnswerKey: true });
       } else if (target === 'paper_word') {
-        await exportExamPaperToWord(dossier.config, { includeAnswerKey: false });
+        await (await import('../services/wordExportService')).exportExamPaperToWord(dossier.config, { includeAnswerKey: false });
       } else if (target === 'paper_word_key') {
-        await exportExamPaperToWord(dossier.config, { includeAnswerKey: true });
+        await (await import('../services/wordExportService')).exportExamPaperToWord(dossier.config, { includeAnswerKey: true });
       } else if (target === 'paper_pdf') {
-        await exportExamPaperToPdf(dossier.config, { includeAnswerKey: false });
+        await (await import('../services/pdfExportService')).exportExamPaperToPdf(dossier.config, { includeAnswerKey: false });
       } else if (target === 'paper_pdf_key') {
-        await exportExamPaperToPdf(dossier.config, { includeAnswerKey: true });
+        await (await import('../services/pdfExportService')).exportExamPaperToPdf(dossier.config, { includeAnswerKey: true });
       }
     } catch (err) {
       console.error('Matrix export failed:', err);
@@ -1673,6 +1666,7 @@ export const ExamMatrixBuilderPanel: React.FC<ExamMatrixBuilderPanelProps> = ({
       {/* 5b. Manual Exam Pool Preview & Builder Card (shows whenever questions are added) */}
       {extraPool.length > 0 && (
         <div className="rounded-2xl border-2 border-indigo-200 bg-indigo-50/40 overflow-hidden">
+          <Editor734 pool={extraPool} apply={next=>{setExtraPool(next);setDossier(null);setDrawWarning(null)}} code={examCode} mix={shuffleQuestions} options={shuffleOptions} mode={levelMode} points={pointsPerType} total={manualSummary.totalPoints} stopMix={()=>{setShuffleQuestions(false);setDossier(null)}}/>
           <div className="px-4 py-3.5 bg-white border-b border-indigo-200/80 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
@@ -2050,6 +2044,8 @@ export const ExamMatrixBuilderPanel: React.FC<ExamMatrixBuilderPanelProps> = ({
                   <span>Đề + Đáp án (Word)</span>
                 </button>
               </div>
+
+              <Batch736 key={dossier.config.examCode} config={dossier.config} disabled={exportingMode!=='none'}/>
 
               {exportError && (
                 <div className="text-xs font-semibold text-rose-600">{exportError}</div>
@@ -2536,3 +2532,148 @@ export const ExamMatrixBuilderPanel: React.FC<ExamMatrixBuilderPanelProps> = ({
     </div>
   );
 };
+
+const parts734:QuestionType[]=['mcq','true_false','short_answer','essay'];
+function fatal734(q:Question){
+ if(!q.prompt?.trim())return 'Thiếu đề bài.';
+ if(q.type==='mcq' && (q.options?.length!==4 || ![0,1,2,3].includes(q.correctOptionIndex??-1) || q.options.some(s=>!s.replace(/^[A-D][.):]\s*/,'').trim())))return 'Thiếu phương án hoặc đáp án đúng.';
+ if(q.type==='true_false' && ((q.tfStatements?.length??0)<4 || q.tfStatements?.some(s=>!s.statement?.trim()||typeof s.isCorrect!=='boolean')))return 'Thiếu mệnh đề hoặc lựa chọn Đúng/Sai.';
+ if(q.type==='short_answer'&&!q.shortAnswerKey?.trim())return 'Thiếu đáp số.';
+ if(q.type==='essay'&&!(q.essaySolution?.trim()||q.explanation?.trim()))return 'Thiếu hướng dẫn giải.';
+ return '';
+}
+function audit734(pool:MatrixPoolItem[]){
+ const ids=new Set<string>(),seen=new Map<string,number>();
+ return pool.map(({question:q},i)=>{
+  const idError=!q.id||ids.has(q.id);ids.add(q.id);
+  const text=q.prompt?.normalize('NFC').trim().replace(/\s+/g,' ')||'';
+  const prior=seen.get(text);if(!prior)seen.set(text,i+1);
+  const fatal=idError?'Mã câu trống hoặc bị trùng. Hãy bỏ câu này và thêm lại.':fatal734(q);
+  const note=q.type==='true_false'&&(q.tfStatements?.length||0)>4?'Có hơn 4 ý. Hệ thống chọn 4 ý khi tạo đề.':'';
+  return {fatal,msg:[fatal||note||check733(q),prior?'Trùng đề bài với mục '+prior+'. Đối chiếu dữ kiện và hình vẽ.':''].filter(Boolean).join(' ')};
+ });
+}
+const btn734='px-3 py-2 text-xs font-bold bg-white rounded-xl border border-slate-200 text-slate-700 hover:bg-blue-50 disabled:opacity-40 cursor-pointer';
+const main734='px-4 py-2 rounded-xl bg-blue-700 text-white font-bold text-sm cursor-pointer disabled:opacity-50';
+function Editor734({pool,apply,code,mix,options,mode,points,total,stopMix}:{
+ pool:MatrixPoolItem[];apply:(p:MatrixPoolItem[])=>void;code:string;mix:boolean;options:boolean;mode:MatrixLevelMode;
+ points:Record<QuestionType,number>;total:number;stopMix:()=>void
+}){
+ const dlg=useRef<HTMLDialogElement>(null);
+ const [view,setView]=useState<'edit'|'paper'|'keys'|'off'>('off');
+ const [edit,setEdit]=useState(-1);
+ const [draft,setDraft]=useState<Question|null>(null);
+ const [undo,setUndo]=useState<MatrixPoolItem[]|null>(null);
+ const [last,setLast]=useState<MatrixPoolItem[]|null>(null);
+ const [notice,say]=useState('');
+ const audit=useMemo(()=>audit734(pool),[pool]);
+ const errors=audit.filter(a=>a.fatal).length,notes=audit.filter(a=>a.msg).length;
+ const examCode=code.trim()||'101';
+ const paper=useMemo(()=>view==='paper'||view==='keys'?buildManualExamDrawResult({questions:pool.map(x=>x.question),examCode,shuffleQuestions:mix,shuffleOptions:options,levelMode:mode}).questions:[],[pool,examCode,mix,options,mode,view]);
+ function change(next:MatrixPoolItem[],msg:string){setUndo(pool);setLast(next);apply(next);say(msg)}
+ function move(a:number,b:number){const next=pool.slice();[next[a],next[b]]=[next[b],next[a]];change(next,'Đã đổi vị trí trong phần.')}
+ function save(){
+  if(!draft)return;
+  const issue=fatal734(draft)||review734(draft);
+  if(issue){say(issue);return}
+  change(pool.map((item,i)=>i===edit?{...item,question:draft}:item),'Đã cập nhật bản sao trong đề. Hãy tạo lại đề sau khi rà soát.');
+  setDraft(null);setEdit(-1);
+ }
+ function open(v:'edit'|'paper'|'keys'){say('');setView(v);if(!dlg.current?.open)dlg.current?.showModal();dlg.current?.scrollTo(0,0)}
+ const keys=view==='keys';
+ const tabs=<div className="flex flex-wrap items-center gap-2">
+ {(['edit','paper','keys'] as const).map((v,i)=><button type="button" key={v} className={view===v?main734:btn734} disabled={!!errors&&i>0} onClick={()=>open(v)}>{['Biên tập đề','Xem đề học sinh','Rà đáp án'][i]}</button>)}</div>;
+ const patch=(p:Partial<Question>)=>setDraft(q=>q?{...q,...p}:q);
+ return <div className="p-4 bg-blue-50 text-sm text-slate-800 space-y-2">
+ <div className="flex flex-wrap justify-between items-center gap-2"><b>Kiểm tra đề thủ công · {pool.length} câu · {total} điểm</b>{tabs}</div>
+ <p className="text-xs" role="status">{errors?errors+' câu cần sửa trước khi tạo đề. ':''}{notes?notes+' câu cần xem lại trong Biên tập đề.':'Đã kiểm tra các trường dữ liệu. Thầy cô hãy đối chiếu đáp án với lời giải.'}</p>
+ <dialog ref={dlg} onCancel={e=>{if(draft)e.preventDefault()}} onClose={()=>setView('off')} className="m-auto w-full max-w-4xl max-h-[92dvh] rounded-2xl bg-slate-50 text-slate-800 shadow-xl backdrop:bg-slate-900/60">
+ <div className="sticky top-0 bg-white z-10 p-3 border-b border-slate-200 space-y-2">
+ <div className="flex flex-wrap gap-2 items-center justify-between"><b>{draft?'Sửa mục '+(edit+1):'Mã đề '+examCode+' · '+total+' điểm'}</b>
+ {draft?<div className="flex gap-2"><button type="button" className={btn734} onClick={()=>{setDraft(null);say('');setEdit(-1)}}>Hủy sửa</button><button type="button" className={main734} onClick={save}>Lưu vào đề</button></div>:<button type="button" className={btn734} onClick={()=>dlg.current?.close()}>Đóng</button>}</div>
+ {!draft&&tabs}{notice&&<p role="status" className="text-xs text-blue-900 font-semibold">{notice}</p>}</div>
+ <div className="p-3 sm:p-5 space-y-3">
+ {draft?<div className="bg-white rounded-xl p-4 space-y-4">
+ <Write733 label="Đề bài" limit={5000} value={draft.prompt} change={prompt=>patch({prompt})}/>
+ {draft.images?.map(im=><img key={im.id} src={im.dataUrl} alt={im.alt||'Hình minh họa'} className="max-w-full max-h-56"/>)}
+ {draft.type==='mcq'&&Array.from('ABCD',(letter,i)=><div key={letter} className="bg-slate-50 rounded-xl p-3">
+ <label><input type="radio" name="ans734" checked={draft.correctOptionIndex===i} onChange={()=>patch({correctOptionIndex:i})}/> Chọn {letter} đúng</label>
+ <Write733 rows={1} label={'Phương án '+letter} value={(draft.options?.[i]||'').replace(/^[A-D][.):]\s*/,'')} change={v=>patch({options:Array.from('ABCD',(x,j)=>j===i?x+'. '+v:draft.options?.[j]||x+'. ')})}/></div>)}
+ {draft.type==='true_false'&&Array.from({length:Math.max(4,draft.tfStatements?.length||0)},(_,i)=>{
+ const all=Array.from({length:Math.max(4,draft.tfStatements?.length||0)},(_,j)=>draft.tfStatements?.[j]||{id:'st734_'+j,statement:'',isCorrect:false});
+ const st=all[i],update=(p:Partial<typeof st>)=>patch({tfStatements:all.map((s,j)=>i===j?{...s,...p}:s)});
+ return <div key={i} className="p-3 rounded-xl bg-slate-50 space-y-2">
+ <Write733 label={'Mệnh đề '+(i+1)} limit={1000} value={st.statement} change={statement=>update({statement})}/>
+ <select aria-label={'Kết quả '+(i+1)} value={typeof st.isCorrect==='boolean'?String(st.isCorrect):''} onChange={e=>update({isCorrect:e.target.value==='true'})} className={btn734}><option disabled value="">Chọn</option><option value="true">Đúng</option><option value="false">Sai</option></select>
+ <Write733 label={'Giải thích ý '+(i+1)} value={st.explanation||''} change={explanation=>update({explanation})}/></div>})}
+ {draft.type==='short_answer'&&<label>Đáp số chuẩn<input className="border rounded-lg w-full p-2" maxLength={200} value={draft.shortAnswerKey||''} onChange={e=>patch({shortAnswerKey:e.target.value})}/></label>}
+ <Write733 label="Lời giải" limit={8000} rows={4} value={(draft.type==='essay'?draft.essaySolution:'')||draft.explanation||''} change={explanation=>patch(draft.type==='essay'?{essaySolution:explanation,explanation}:{explanation})}/>
+ </div>:view!=='off'&&<>
+ <div className="text-xs leading-relaxed text-slate-600">Trộn câu {mix?'bật':'tắt'} · Trộn phương án và ý Đ/S {options?'bật':'tắt'}. {view==='edit'?'Chỉ sửa bản sao dùng trong đề. Mỗi phần được xếp riêng.':'Bản xem nội dung theo mã đề. Đối chiếu hình vẽ và bố cục trong bản xuất.'}</div>
+ {view==='edit'&&<div className="flex flex-wrap gap-2">{mix&&<button type="button" className={btn734} onClick={stopMix}>Tắt trộn câu để giữ thứ tự</button>}<button type="button" className={btn734} disabled={!undo||last!==pool} onClick={()=>{if(undo)apply(undo);setUndo(null);say('Đã hoàn tác.')}}>Hoàn tác một bước</button></div>}
+ {parts734.map(t=>{
+ const rows=(view==='edit'?pool.map(x=>x.question):paper).map((q,i)=>({q,i})).filter(x=>x.q.type===t);
+ if(!rows.length)return null;
+ return <section key={t} className="space-y-2"><h3 className="font-bold text-blue-900 mt-4">{PART_META[t].partCode} · {PART_META[t].label} · {rows.length} × {points[t]} đ</h3>
+ {rows.map(({q,i},j)=><article key={i} className="rounded-xl bg-white border border-slate-200 p-4 space-y-2 overflow-x-auto">
+ <div className="flex justify-between items-center gap-2 flex-wrap"><b>Câu {j+1}{view==='edit'?' · Mục '+(i+1):''}</b>
+ {view==='edit'&&<div className="flex gap-1">{[-1,1].map(d=><button type="button" key={d} disabled={mix||!rows[j+d]} className={btn734} onClick={()=>move(i,rows[j+d].i)}>{d<0?'↑ Lên':'↓ Xuống'}</button>)}
+ <button type="button" className={main734} onClick={()=>{setDraft(q);setEdit(i);say('');dlg.current?.scrollTo(0,0)}}>Sửa</button></div>}</div>
+ {view==='edit'&&audit[i].msg&&<p className="text-amber-900 bg-amber-50 p-2">{audit[i].msg}</p>}
+ <MathView text={q.prompt}/>{q.images?.map(im=><img key={im.id} src={im.dataUrl} alt={im.alt||'Hình minh họa'} className="max-w-full max-h-56"/>)}
+ {q.diagramType&&<p className="text-xs">Kiểm tra hình dựng trong đề gốc.</p>}
+ {q.type==='mcq'&&q.options?.map((o,k)=><div key={k}><MathView text={'ABCD'[k]+'. '+o.replace(/^[A-D][.):]\s*/,'')}/></div>)}
+ {q.type==='true_false'&&q.tfStatements?.map((s,k)=><div key={k}><MathView text={String.fromCharCode(97+k)+') '+s.statement}/>{keys&&s.explanation&&<div className="text-emerald-800"><MathView text={s.explanation}/></div>}</div>)}
+ {keys&&<div className="bg-emerald-50 text-emerald-900 p-3 rounded-xl"><b>{q.type==='mcq'?'Đáp án '+ 'ABCD'[q.correctOptionIndex!]:q.type==='true_false'?q.tfStatements?.map(s=>s.isCorrect?'Đ':'S').join(' · '):q.type==='short_answer'?'Đáp số '+q.shortAnswerKey:'Hướng dẫn giải'}</b><MathView text={(q.type==='essay'?q.essaySolution:'')||q.explanation||''}/></div>}
+ </article>)}</section>})}</>}
+ </div></dialog></div>
+}
+function review734(q:Question){
+ const st=q.tfStatements||[];
+ if(q.type!=='true_false'||st.length<=4)return check733(q);
+ if(new Set(st.map(x=>x.statement.trim().normalize('NFC'))).size!==st.length)return 'Có hai mệnh đề trùng nội dung.';
+ for(let i=0;i<=st.length-4;i++){
+  const issue=check733({...q,tfStatements:st.slice(i,i+4)});
+  if(issue)return 'Nhóm ý '+(i+1)+'–'+(i+4)+' · '+issue;
+ }
+ return '';
+}
+
+function Batch736({config,disabled}:{config:ExamConfig;disabled:boolean}){
+  const [start,setStart]=useState('001'),[count,setCount]=useState('4');
+  const [questions,setQ]=useState(true),[choices,setC]=useState(true),[statements,setS]=useState(false);
+  const [message,setMessage]=useState(''),[busy,setBusy]=useState(false);
+  const controller=useRef<AbortController|null>(null);
+  useEffect(()=>()=>controller.current?.abort(),[config]);
+  async function run(){
+    if(busy||disabled)return;
+    const job=new AbortController();controller.current=job;
+    setBusy(true);setMessage('Đang kiểm tra các mã đề…');
+    try{
+      const {exportBatch736}=await import('../services/wordExportService');
+      await exportBatch736(config,{start:start.trim(),count:Number(count),questions,choices,statements},setMessage,job.signal);
+    }catch(e){setMessage(e instanceof Error?e.message:'Không thể xuất bộ đề.')}
+    finally{setBusy(false);controller.current=null}
+  }
+  const valid=/^\d{1,6}$/.test(start)&&Number.isInteger(+count)&&+count>=1&&+count<=100&&+start+(+count)<=1000000;
+  return <section className="rounded-2xl border border-blue-200 bg-white p-4 space-y-3 text-sm text-slate-800">
+    <h3 className="font-bold text-base text-blue-900">Xuất nhiều mã đề Word</h3>
+    <p className="text-xs">Dùng {config.customQuestions?.length||0} câu trên đề đang xem. Mỗi mã có một tệp Word. Phần tự luận giữ nguyên thứ tự.</p>
+    <fieldset disabled={busy||disabled} className="space-y-3 min-w-0" onChange={()=>setMessage('')}>
+      <div className="flex gap-3 items-end flex-wrap">
+        <label className="text-xs font-semibold">Mã đầu<input className="mt-1 block rounded-lg border border-slate-300 w-24 p-2 text-sm" value={start} inputMode="numeric" maxLength={6} onChange={e=>setStart(e.target.value)}/></label>
+        <label className="text-xs font-semibold">Số mã<input className="mt-1 block rounded-lg border border-slate-300 w-24 p-2 text-sm" type="number" min={1} max={100} value={count} onChange={e=>setCount(e.target.value)}/></label>
+        <b className="text-sm text-emerald-800 py-2">{valid?start+' → '+String(+start+(+count)-1).padStart(start.length,'0'):'Mã tối đa 6 chữ số · 1–100 đề'}</b>
+      </div>
+      <div className="flex flex-wrap gap-3 text-sm">
+        <label><input type="checkbox" checked={questions} onChange={e=>setQ(e.target.checked)}/> Đảo câu trong phần I–III</label>
+        <label><input type="checkbox" checked={choices} onChange={e=>setC(e.target.checked)}/> Đảo A–D</label>
+        <label><input type="checkbox" checked={statements} onChange={e=>setS(e.target.checked)}/> Đảo ý a–d</label>
+      </div>
+      <p className="text-xs text-slate-600">Tắt đảo nếu câu hoặc phương án phụ thuộc thứ tự. Chỉ gửi thư mục Hoc_sinh cho học sinh. Thư mục Giao_vien chứa đáp án.</p>
+      <button type="button" className="px-4 py-2.5 bg-blue-700 text-white font-bold rounded-xl cursor-pointer disabled:opacity-50" disabled={!valid||busy||disabled} onClick={run}>{busy?'Đang xử lý…':'Tải bộ đề ZIP'}</button>
+    </fieldset>
+    {busy&&<button type="button" className="text-rose-700 font-bold cursor-pointer" onClick={()=>controller.current?.abort()}>Hủy xuất</button>}
+    <p role="status" className="text-sm font-semibold text-slate-700">{message}</p>
+  </section>
+}

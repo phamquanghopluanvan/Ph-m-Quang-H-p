@@ -8,8 +8,8 @@ import {
   SavedOnlineExamDraft,
 } from './types/math';
 import { StorageService } from './services/storageService';
-import { gradeExamSubmission } from './services/examGenerator';
-import { loadCustomQuestionsFromFirestore } from './services/questionBankStore';
+import { gradeExamSubmission } from './services/examGrading';
+
 import {
   clearOnlineExamDraft,
   computeEffectiveRemainingSeconds,
@@ -32,11 +32,30 @@ import { StudentModal } from './components/StudentModal';
 import { OverviewView } from './components/OverviewView';
 const TheoryView = React.lazy(() => import('./components/TheoryView').then(m => ({default: m.TheoryView})));
 import type { AssessmentSubTab } from './components/AssessmentHubView';
-const AssessmentHubView = React.lazy(() => import('./components/AssessmentHubView').then(m => ({default: m.AssessmentHubView})));
-import { ExamRoom } from './components/ExamRoom';
+const AssessmentHubView = React.lazy(async () => {
+  const [view, bank] = await Promise.all([
+    import('./components/AssessmentHubView'), import('./services/questionBankStore'), loadRoom(),
+  ]);
+  void bank.loadCustomQuestionsFromFirestore().catch(() => {});
+  return {default: view.AssessmentHubView};
+});
+const loadRoom = () => import('./components/ExamRoom');
+const ExamRoom = React.lazy(() => loadRoom().then(m => ({default:m.ExamRoom})));
 const ExamResultView = React.lazy(() => import('./components/ExamResultView').then(m => ({default: m.ExamResultView})));
-const TeacherDashboard = React.lazy(() => import('./components/TeacherDashboard').then(m => ({default: m.TeacherDashboard})));
-const MathGameView = React.lazy(() => import('./components/MathGameView').then(m => ({default: m.MathGameView})));
+const TeacherDashboard = React.lazy(async () => {
+  const [view, bank] = await Promise.all([
+    import('./components/TeacherDashboard'), import('./services/questionBankStore'), loadRoom(),
+  ]);
+  void bank.loadCustomQuestionsFromFirestore().catch(() => {});
+  return {default: view.TeacherDashboard};
+});
+const MathGameView = React.lazy(async () => {
+  const [view, bank] = await Promise.all([
+    import('./components/MathGameView'), import('./services/questionBankStore'), 
+  ]);
+  void bank.loadCustomQuestionsFromFirestore().catch(() => {});
+  return {default: view.MathGameView};
+});
 import { FloatingAiTutor } from './components/FloatingAiTutor';
 import { ExternalAiPrompt } from './components/AiTutorView';
 import { TeacherLoginModal } from './components/TeacherLoginModal';
@@ -204,12 +223,12 @@ export default function App() {
       : SYSTEM_BRAND_NAME;
   }, [activeBranding]);
 
-  // Load teacher-imported custom questions from Firestore on boot
+  // Preload the room for direct invitation links.
   useEffect(() => {
-    loadCustomQuestionsFromFirestore().catch(() => {
-      // handled gracefully inside store
-    });
-  }, []);
+    if (initialRoomCode) {
+      void loadRoom().catch(() => {});
+    }
+  }, [initialRoomCode]);
 
   const retryExamCloudSync = useCallback(async () => {
     setExamCloudSyncState('syncing');
@@ -253,6 +272,7 @@ export default function App() {
     if (activeExamConfig) return;
     const draft = getLatestActiveOnlineExamDraft();
     if (!draft) return;
+    void loadRoom().catch(() => {});
     let cancelled = false;
     getExamRoomByCode(draft.roomCode)
       .then((room) => {
@@ -596,6 +616,7 @@ export default function App() {
   // Fullscreen ExamRoom (anti-cheat mode — Floating AI Tutor is intentionally NOT rendered here)
   if (activeExamConfig) {
     return (
+      <React.Suspense fallback={waiting}>
       <ExamRoom
         config={activeExamConfig}
         studentInfo={studentInfo}
@@ -609,6 +630,7 @@ export default function App() {
         onFinishExam={handleFinishExam}
         onExitExam={handleExitExam}
       />
+      </React.Suspense>
     );
   }
 

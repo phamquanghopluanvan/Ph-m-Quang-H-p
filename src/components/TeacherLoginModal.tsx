@@ -96,7 +96,7 @@ export const TeacherLoginModal: React.FC = () => {
                 Đăng nhập hệ thống
               </h2>
               <p className="text-xs text-slate-300 mt-0.5">
-                Giáo viên đăng nhập bằng User &amp; Mật khẩu · Admin đăng nhập bằng Google
+                Chọn tài khoản nội bộ hoặc đăng nhập Google theo quyền đã được cấp.
               </p>
             </div>
           </div>
@@ -141,7 +141,7 @@ export const TeacherLoginModal: React.FC = () => {
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Quản trị viên (Google)</span>
+              <span>Google · GV / Admin</span>
             </button>
           </div>
         </div>
@@ -242,9 +242,7 @@ export const TeacherLoginModal: React.FC = () => {
                   <span>Đăng nhập bằng tài khoản Google</span>
                 </div>
                 <p className="text-indigo-900/90">
-                  Dành cho <strong>Quản trị viên (Admin)</strong> quản lý danh sách giáo viên, cấp lại
-                  mật khẩu giáo viên và tải lên thư viện đề cương — hoặc dành cho học sinh muốn đồng bộ
-                  lịch sử trò chuyện Trợ lý AI.
+                  Dùng email đã được cấp quyền giáo viên hoặc quản trị viên. Đăng nhập Google không tự cấp quyền, chuyển lớp hoặc chuyển phòng cũ. Học sinh có thể kết nối Google tại Ôn luyện &amp; Kiểm tra.
                 </p>
               </div>
 

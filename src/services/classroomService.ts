@@ -1,15 +1,20 @@
-import * as XLSX from 'xlsx';
+// V07.4.12 · Excel is fetched only for an import or export.
+function excel712(callback:(api:typeof import('xlsx'))=>void){
+  void import('xlsx').then(callback).catch(()=>window.alert('Chưa xuất được Excel. Kiểm tra kết nối rồi thử lại.'));
+}
 import {
   collection,
   deleteDoc,
   doc,
   getDoc,
   getDocs,
+  getDocsFromServer,
   limit,
   onSnapshot,
   orderBy,
   query,
   serverTimestamp,
+  runTransaction,
   setDoc,
   Timestamp,
   Unsubscribe,
@@ -446,6 +451,8 @@ export async function deleteCustomClassroom(classIdInput: string): Promise<void>
     throw new Error('Vui lòng đăng nhập tài khoản Giáo viên hoặc Quản trị viên để xóa lớp.');
   }
 
+  const members741=await getDocsFromServer(query(collection(db,'classStudents'),where('status','==','active'),where('className','==',classId),limit(1)));
+  if(!members741.empty)throw Error('Lớp vẫn có học sinh. Hãy kiểm tra lại danh sách.');
   const path = `classrooms/${classId}`;
   const ref = doc(db, 'classrooms', classId);
   try {
@@ -663,20 +670,28 @@ export async function batchUpsertClassStudents(
   }
 
   const firstClass = normalizeClassCode(items[0].className);
-  const existingMap = new Map<string, string>();
-  try {
-    const existingSnap = await getDocs(
-      query(collection(db, 'classStudents'), where('status', '==', 'active'), limit(2000))
-    );
-    existingSnap.forEach((d) => {
-      if (normalizeClassCode(String(d.data().className || '')) !== firstClass) return;
-      const owner = typeof d.data().ownerId === 'string' ? d.data().ownerId : actor.uid;
-      existingMap.set(d.id, owner);
-    });
-  } catch {
-    // proceed cleanly
+  const importCodes = new Set<string>();
+  for (const entry of items) {
+    const key = normalizeStudentCode(entry.studentId);
+    if (!key || normalizeClassCode(entry.className) !== firstClass || importCodes.has(key))
+      throw new Error('Danh sách có mã học sinh trùng, thiếu mã hoặc khác lớp. Hãy kiểm tra lại.');
+    importCodes.add(key);
   }
-
+  if(items.length>350)throw Error('Tối đa 350 học sinh mỗi đợt.');
+  const existingSnap=await getDocsFromServer(query(collection(db,'classStudents'),where('status','==','active'),where('className','==',firstClass)));
+  const usedOrders=new Set<number>();
+  existingSnap.forEach(d=>{
+    if(importCodes.has(normalizeStudentCode(d.data().studentId))||items.some(x=>buildStudentDocId(firstClass,x.studentId)===d.id))
+      throw Error('Có mã đã tồn tại trên máy chủ. Hãy tải lại danh sách để đối chiếu.');
+    if(d.data().orderNumber)usedOrders.add(d.data().orderNumber);
+  });
+  for(const x of items){
+    if(!x.fullName.trim()||x.fullName.trim().length>100)throw Error('Kiểm tra họ tên.');
+    if(x.orderNumber!==undefined){
+      if(usedOrders.has(x.orderNumber))throw Error('STT '+x.orderNumber+' đã được dùng. Hãy kiểm tra lại.');
+      usedOrders.add(x.orderNumber);
+    }
+  }
   const savedRecords: ClassStudentRecord[] = [];
   const chunkSize = 350;
   for (let start = 0; start < items.length; start += chunkSize) {
@@ -703,23 +718,6 @@ export async function batchUpsertClassStudents(
           ? Math.max(0, Math.min(500, Math.round(input.orderNumber)))
           : undefined;
       const ref = doc(db, 'classStudents', docId);
-      const existingOwner = existingMap.get(docId);
-
-      if (existingOwner) {
-        batch.update(ref, {
-          className: normClass,
-          studentId: normSid,
-          fullName: cleanName,
-          ...(orderNumber !== undefined ? { orderNumber } : {}),
-          passwordHash,
-          passwordMode: input.passwordMode,
-          passwordChangedByStudent: false,
-          joinedAt,
-          ...(actor.authKind === 'teacher_account' ? { ownerId: actor.uid } : {}),
-          status: 'active',
-          updatedAt: serverTimestamp(),
-        });
-      } else {
         batch.set(ref, {
           id: docId,
           className: normClass,
@@ -735,7 +733,6 @@ export async function batchUpsertClassStudents(
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
-      }
 
       savedRecords.push({
         id: docId,
@@ -748,7 +745,7 @@ export async function batchUpsertClassStudents(
         passwordChangedByStudent: false,
         localPasswordPreview: rawPassword,
         joinedAt,
-        ownerId: actor.authKind === 'teacher_account' ? actor.uid : existingOwner || actor.uid,
+        ownerId: actor.uid,
       });
     }
 
@@ -756,6 +753,7 @@ export async function batchUpsertClassStudents(
       await batch.commit();
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, `classStudents/${firstClass}`);
+      throw error;
     }
   }
 
@@ -1425,6 +1423,7 @@ export function exportConsolidatedReportToExcel(params: {
   classLabel: string;
   teacherName?: string;
 }): void {
+  excel712(XLSX=>{
   const { rows, classLabel, teacherName } = params;
   const headerRows: (string | number)[][] = [
     ['BẢNG TỔNG HỢP KẾT QUẢ HỌC TẬP & ĐẤU TRƯỜNG TOÁN 10'],
@@ -1488,6 +1487,7 @@ export function exportConsolidatedReportToExcel(params: {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1500);
+  });
 }
 
 export function exportConsolidatedReportToCSV(params: {
@@ -1591,20 +1591,20 @@ export function parseRosterTextRows(
   baseOrderOffset = 0
 ): ParsedRosterImportRow[] {
   const targetClass = normalizeClassCode(className) || '10A1';
-  const lines = rawText
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
+  const lines = rawText.split(/\r?\n/).filter(l=>l.trim());
 
   const results: ParsedRosterImportRow[] = [];
-  const usedIds = new Set<string>();
   let runningOrder = baseOrderOffset;
+  let header: string[] = [];
 
   for (let i = 0; i < lines.length; i++) {
     const rawLine = lines[i];
     const rawCells = splitDelimitedLine(rawLine).filter((c) => c.length > 0);
     if (rawCells.length === 0) continue;
-    if (i <= 3 && isRosterHeaderRow(rawCells)) continue;
+    if (i <= 3 && isRosterHeaderRow(rawCells)) {
+      header = splitDelimitedLine(rawLine).map(c=>c.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim());
+      continue;
+    }
 
     runningOrder += 1;
     let orderNum = runningOrder;
@@ -1612,14 +1612,23 @@ export function parseRosterTextRows(
     let name = '';
     let customPw: string | undefined;
 
-    if (rawCells.length >= 4 && /^\d+$/.test(rawCells[0])) {
+    const columns = splitDelimitedLine(rawLine);
+    const idCol = header.findIndex(x=>/^ma (hs|hoc sinh)$/.test(x));
+    const nameCol = header.findIndex(x=>/^ho (va )?ten/.test(x));
+    if (idCol >= 0 && nameCol >= 0) {
+      sid = normalizeStudentCode(columns[idCol] || '');
+      name = columns[nameCol] || '';
+      const order = columns[header.indexOf('stt')];
+      if (order && /^\d+$/.test(order)) orderNum=Number(order);
+      customPw = columns[header.findIndex(x=>x.startsWith('mat khau'))] || undefined;
+    } else if (rawCells.length >= 4 && /^\d+$/.test(rawCells[0])) {
       orderNum = Number(rawCells[0]);
       sid = normalizeStudentCode(rawCells[1]);
       name = rawCells[2];
       customPw = rawCells[3] || undefined;
     } else if (rawCells.length === 3 && /^\d+$/.test(rawCells[0])) {
       orderNum = Number(rawCells[0]);
-      if (looksLikeStudentCode(rawCells[1])) {
+      if (looksLikeStudentCode(rawCells[1]) || /^\d+$/.test(rawCells[1])) {
         sid = normalizeStudentCode(rawCells[1]);
         name = rawCells[2];
       } else {
@@ -1664,12 +1673,7 @@ export function parseRosterTextRows(
     if (!sid) {
       sid = `${targetClass}_${String(orderNum).padStart(2, '0')}`;
     }
-    while (usedIds.has(sid)) {
-      orderNum += 1;
-      sid = `${targetClass}_${String(orderNum).padStart(2, '0')}`;
-    }
-    usedIds.add(sid);
-
+    // V07.2: preserve duplicate codes so that the teacher can correct them.
     results.push({
       orderNumber: Math.max(1, Math.min(500, Math.round(orderNum))),
       studentId: sid,
@@ -1693,17 +1697,17 @@ export async function readRosterFileToRows(
   }
 
   const buffer = await file.arrayBuffer();
+  const XLSX=await import('xlsx');
   const workbook = XLSX.read(buffer, { type: 'array' });
   const firstSheetName = workbook.SheetNames[0];
   if (!firstSheetName) return [];
   const sheet = workbook.Sheets[firstSheetName];
-  const aoa = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: '' });
+  const aoa = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: '', raw: false });
   const textLines = aoa
     .map((row) =>
       (Array.isArray(row) ? row : [])
         .map((cell) => String(cell ?? '').trim())
         .join('\t')
-        .trim()
     )
     .filter(Boolean)
     .join('\n');
@@ -1712,13 +1716,14 @@ export async function readRosterFileToRows(
 }
 
 export function downloadClassRosterTemplateExcel(className: string): void {
+  excel712(XLSX=>{
   const cls = normalizeClassCode(className) || '10A1';
   const rows: (string | number)[][] = [
-    ['STT', 'Mã học sinh', 'Họ và tên', 'Mật khẩu (tùy chọn)'],
-    [1, `${cls}_01`, 'Nguyễn Văn An', '123456'],
-    [2, `${cls}_02`, 'Trần Thị Mai', '123456'],
-    [3, `${cls}_03`, 'Lê Hoàng Long', '123456'],
-    [4, `${cls}_04`, 'Phạm Quỳnh Như', '123456'],
+    ['STT', 'Mã học sinh', 'Họ và tên', 'Lớp'],
+    [1, `${cls}_01`, 'Nguyễn Văn An', cls],
+    [2, `${cls}_02`, 'Trần Thị Mai', cls],
+    [3, `${cls}_03`, 'Lê Hoàng Long', cls],
+    [4, `${cls}_04`, 'Phạm Quỳnh Như', cls],
   ];
 
   const sheet = XLSX.utils.aoa_to_sheet(rows);
@@ -1737,5 +1742,111 @@ export function downloadClassRosterTemplateExcel(className: string): void {
   a.click();
   document.body.removeChild(a);
   setTimeout(() => URL.revokeObjectURL(url), 1500);
+  });
 }
 
+
+// V07.4.1: never use the account creation/reset path to correct a roster entry.
+export async function correctRoster741(before:ClassStudentRecord,name:string,order?:number){
+  const actor=getAuthorizedTeacherActor();
+  if(!actor)throw Error('Hãy đăng nhập lại bằng tài khoản giáo viên.');
+  const fullName=name.normalize('NFC').trim().replace(/\s+/g,' ');
+  if(!fullName||fullName.length>100)throw Error('Họ tên phải có từ 1 đến 100 ký tự.');
+  if(order!==undefined&&(!Number.isInteger(order)||order<1||order>500))throw Error('Số thứ tự từ 1 đến 500.');
+  const ref=doc(db,'classStudents',before.id);
+  await runTransaction(db,async tx=>{
+    const snapshot=await tx.get(ref);
+    if(!snapshot.exists())throw Error('Học sinh không còn trong danh sách. Hãy tải lại.');
+    const cur=snapshot.data();
+    if(cur.id!==before.id||cur.className!==before.className||cur.studentId!==before.studentId||
+       cur.fullName!==before.fullName||cur.orderNumber!==before.orderNumber||cur.status!=='active')
+      throw Error('Thông tin đã thay đổi ở thiết bị khác. Hãy tải lại trước khi sửa.');
+    if(actor.authKind==='teacher_account'&&cur.ownerId!==actor.uid)throw Error('Tài khoản này không sở hữu hồ sơ học sinh.');
+    tx.update(ref,{fullName,...(order===undefined?{}:{orderNumber:order}),updatedAt:serverTimestamp()});
+  });
+}
+
+export type Sheet742={title:string;rows:string[][];header:number};
+export const labels742=['STT','Mã học sinh','Họ và tên / Họ đệm','Tên riêng','Lớp'];
+const aliases742=[
+ ['stt','sothutu','tt','sott'],
+ ['mahs','mahocsinh','masohocsinh','masohs','mshs','mahsmoet','mahocsinhmoet','mahocsinhsmas','studentid','studentcode','mahsbo','mahocsinhbo'],
+ ['hovaten','hoten','hovatenhocsinh','hotenhs','hotenhocsinh','hovatenhs','fullname','tenhocsinh','hovadem','hodem','holot','hovatenlot','ho','hovachudem','hochudem'],
+ ['ten','tenrieng','firstname'],
+ ['lop','tenlop','malop','lophoc','class','classname']
+];
+const normal742=(s:string)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9]/g,'');
+export function columns742(row:string[]){
+ const keys=row.map(normal742);
+ const out=aliases742.map(a=>keys.findIndex(x=>a.includes(x)));
+ if(out[2]<0&&out[3]>=0){out[2]=out[3];out[3]=-1}
+ return out;
+}
+export async function read742(file:File):Promise<Sheet742[]>{
+ if(file.size>8*1024*1024)throw Error('Tệp vượt 8 MB. Hãy tách riêng danh sách lớp.');
+ const opt={raw:true,cellText:true,sheetRows:5002};
+  const XLSX=await import('xlsx');
+ const wb=/\.(csv|txt)$/i.test(file.name)?XLSX.read(await file.text(),{...opt,type:'string'}):XLSX.read(await file.arrayBuffer(),{...opt,type:'array'});
+ return wb.SheetNames.map(title=>{
+   const sh=wb.Sheets[title];
+   if(!sh?.['!ref'])return {title,rows:[],header:0};
+   const range=XLSX.utils.decode_range(sh['!fullref']||sh['!ref']);
+   if(range.e.r>=5000||range.e.c>=200)throw Error('Trang “'+title+'” quá rộng hoặc dài. Giữ tối đa 5000 dòng, 200 cột.');
+   range.s={r:0,c:0};
+   const rows=XLSX.utils.sheet_to_json<string[]>(sh,{header:1,defval:'',raw:false,blankrows:true,range})
+     .map(row=>row.map(v=>String(v??'').normalize('NFC').trim().replace(/\s+/g,' ')));
+   let header=0,best=-1;
+   rows.slice(0,60).forEach((row,i)=>{
+     const cols=columns742(row),score=cols.filter(x=>x>=0).length+(cols[1]>=0?3:0)+(cols[2]>=0?3:0);
+     if(score>best){best=score;header=i}
+   });
+   return {title,rows,header};
+ });
+}
+export function inspect742(sheet:Sheet742,head:number,c:number[],cls:string,students:ClassStudentRecord[]){
+ const old=new Map(students.filter(s=>s.className===cls).map(s=>[normalizeStudentCode(s.studentId),s]));
+ const taken=new Set(Array.from(old.values()).map(s=>s.orderNumber));
+ const raw=sheet.rows.slice(head+1).map((row,i)=>{
+   const [stt,code,a,b,group]=c.map(j=>row[j]||'');
+   return {line:i+head+2,stt,code,fullName:[a,b].filter(Boolean).join(' '),group,studentId:code.toUpperCase()};
+ }).filter(r=>r.stt||r.code||r.fullName||r.group);
+ const ids=new Map<string,number>(),nums=new Map<number,number>();
+ const here=(v:string)=>c[4]<0||v.toUpperCase().replace(/\s/g,'')===cls.toUpperCase().replace(/\s/g,'');
+ for(const r of raw){
+   if(!here(r.group))continue;
+   ids.set(r.studentId,(ids.get(r.studentId)||0)+1);
+   if(r.stt&&!old.has(r.studentId))nums.set(+r.stt,(nums.get(+r.stt)||0)+1);
+ }
+ const used=new Set([...taken,...nums.keys()]);
+ let next=1;
+ return raw.map(r=>{
+   const errors:string[]=[];
+   const match=old.get(r.studentId);
+   if(!here(r.group))errors.push(r.group?'Khác lớp '+cls:'Thiếu lớp');
+   if(!/^[a-zA-Z0-9_-]{1,40}$/.test(r.code))errors.push(r.code?'Mã không hợp lệ':'Thiếu mã');
+   if(here(r.group)&&r.studentId&&(ids.get(r.studentId)||0)>1)errors.push('Trùng mã trong tệp');
+   if(c[3]>=0&&(!sheet.rows[r.line-1][c[2]]||!sheet.rows[r.line-1][c[3]]))errors.push('Thiếu họ đệm hoặc tên');
+   if(!r.fullName||r.fullName.length>100||!/[\p{L}]/u.test(r.fullName))errors.push('Kiểm tra họ tên');
+   if(match&&match.fullName.trim().replace(/\s+/g,' ').normalize('NFC').toLowerCase()!==r.fullName.toLowerCase())errors.push('Mã đã có, khác tên');
+   let orderNumber=match?.orderNumber||Number(r.stt);
+   if(!match&&here(r.group)){
+     if(r.stt){
+       if(!/^\d+$/.test(r.stt)||orderNumber<1||orderNumber>500)errors.push('STT từ 1 đến 500');
+       else if(taken.has(orderNumber)||(nums.get(orderNumber)||0)>1)errors.push('Trùng STT');
+     }else if(!errors.length){
+       while(used.has(next))next++;
+       if(next>500)errors.push('Hết STT trống');else orderNumber=next++;
+     }
+   }
+   return {...r,orderNumber,kind:errors.length?'bad':match?'old':'new',reason:errors.join(' · ')||(match?'Đã có · Giữ nguyên':r.stt?'Mới':'Mới · Tự xếp STT')};
+ });
+}
+export function download742(rows:ReturnType<typeof inspect742>,cls:string){
+  excel712(XLSX=>{
+ const wb=XLSX.utils.book_new();
+ const sh=XLSX.utils.aoa_to_sheet([['Dòng gốc','STT','Mã học sinh','Họ và tên','Lớp','Cần sửa'],...rows.filter(x=>x.kind==='bad').map(x=>[x.line,x.stt,x.code,x.fullName,x.group||cls,x.reason])]);
+ sh['!cols']=[12,9,20,32,14,56].map(wch=>({wch}));
+ XLSX.utils.book_append_sheet(wb,sh,'Can sua');
+ XLSX.writeFile(wb,'Can_sua_'+cls+'.xlsx');
+  });
+}

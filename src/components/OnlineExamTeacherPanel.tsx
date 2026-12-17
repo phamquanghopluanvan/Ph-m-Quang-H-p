@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   DEFAULT_CLASS_LIST,
+  ClassStudentRecord,
   ExamConfig,
   ExamRoomParticipant,
   ExamRoomStartMode,
@@ -11,6 +12,7 @@ import {
 import { TOAN_10_CHAPTERS } from '../data/toan10Curriculum';
 import {
   BUILT_IN_EXAM_PRESETS,
+  limit743,
   createOnlineExamRoom,
   deleteOnlineExamRoom,
   deleteRoomParticipant,
@@ -95,7 +97,7 @@ export const OnlineExamTeacherPanel: React.FC<OnlineExamTeacherPanelProps> = ({
   onClearDraftMixedRoom,
   onGoToExamBuilder,
 }) => {
-  const { user, activeTeacherId, isAdmin, managedClasses, classrooms, getActiveBranding } = useAuth();
+  const { user, activeTeacherId, isAdmin, managedClasses, classrooms, classStudents, cloudSyncStatus, getActiveBranding } = useAuth();
   const activeBranding = getActiveBranding();
   const isBootstrappedAdmin = isAdmin && user?.email?.toLowerCase() === 'phamquanghopluanvan@gmail.com';
 
@@ -124,6 +126,8 @@ export const OnlineExamTeacherPanel: React.FC<OnlineExamTeacherPanelProps> = ({
   const [roomTitle, setRoomTitle] = useState<string>(
     draftMixedRoom?.config.title || draftExamConfig?.title || BUILT_IN_EXAM_PRESETS[1].config.title
   );
+  const [cap743,assign743]=useState(0);
+  const [loaded743,loadedRoom743]=useState('');
   const [applyAllClasses, setApplyAllClasses] = useState<boolean>(true);
   const [selectedClasses, setSelectedClasses] = useState<string[]>(managedClasses || []);
   const [customClassesText, setCustomClassesText] = useState<string>('');
@@ -242,6 +246,7 @@ export const OnlineExamTeacherPanel: React.FC<OnlineExamTeacherPanelProps> = ({
   const selectedRoomOwnerId = selectedRoom?.ownerId || '';
   const selectedRoomStatus = selectedRoom ? getEffectiveRoomStatus(selectedRoom, nowMs) : 'ended';
 
+  const watching743=React.useRef(selectedRoomCode);watching743.current=selectedRoomCode;
   const handleRefreshParticipants = useCallback(
     async (silent = false) => {
       if (!selectedRoomCode || !selectedRoomOwnerId || !activeTeacherId) return;
@@ -253,7 +258,7 @@ export const OnlineExamTeacherPanel: React.FC<OnlineExamTeacherPanelProps> = ({
           selectedRoomOwnerId,
           useAdminList
         );
-        setParticipants(fresh);
+        if(watching743.current===selectedRoomCode){setParticipants(fresh);loadedRoom743(selectedRoomCode)}
       } catch (err) {
         if (!silent) {
           console.warn('Manual participant refresh warning:', err);
@@ -271,13 +276,15 @@ export const OnlineExamTeacherPanel: React.FC<OnlineExamTeacherPanelProps> = ({
       return;
     }
     const useAdminList = isBootstrappedAdmin && selectedRoomOwnerId !== activeTeacherId;
+    loadedRoom743('');
+    setParticipants([]);
     const unsub = subscribeRoomParticipants(
       selectedRoomCode,
       selectedRoomOwnerId,
       useAdminList,
       (items) => {
-        setParticipants(items);
-      }
+        if(watching743.current===selectedRoomCode){setParticipants(items);loadedRoom743(selectedRoomCode)}
+      },()=>{if(watching743.current===selectedRoomCode)loadedRoom743('failed:'+selectedRoomCode)}
     );
     return () => unsub();
   }, [selectedRoomCode, selectedRoomOwnerId, activeTeacherId, isBootstrappedAdmin]);
@@ -418,6 +425,19 @@ export const OnlineExamTeacherPanel: React.FC<OnlineExamTeacherPanelProps> = ({
       }
     }
 
+    if(limit743(roomTitle.trim())){setCreateError('Hãy bỏ tiền tố [BT … lượt] trong tên bài. Hệ thống sẽ tự thêm.');return}
+    if(cap743){
+      if(applyAllClasses||!targetClasses.length||targetClasses.some(c=>!classStudents.some(s=>normalizeClassName(s.className)===normalizeClassName(c)))){
+        setCreateError('Chọn các lớp đã có học sinh trong sổ lớp.');return;
+      }
+      if(!cloudSyncStatus.studentsSynced){setCreateError('Chờ sổ lớp đồng bộ rồi thử lại.');return}
+      if(startMode!=='scheduled'||!openAtMs||!closeAtMs||closeAtMs<=Date.now()+5000){setCreateError('Chọn giờ mở và hạn đóng còn hiệu lực.');return}
+      if(roomTitle.trim().length>180){setCreateError('Tên bài tối đa 180 ký tự.');return}
+      if(selectedSourceKey!=='mixed_draft'&&examConfig.chapterFilter==='matrix'&&!examConfig.customQuestions?.length){setCreateError('Mẫu này chỉ có cấu hình. Hãy mở đề đã tạo trong ma trận rồi chuyển sang phòng thi.');return}
+      if((selectedSourceKey==='mixed_draft'?draftMixedRoom?.sourceQuestions.length:examConfig.customQuestions?.length)||0){
+        if((selectedSourceKey==='mixed_draft'?draftMixedRoom?.sourceQuestions.length||0:examConfig.customQuestions?.length||0)>80){setCreateError('Nguồn đề riêng tối đa 80 câu.');return}
+      }
+    }
     setIsCreating(true);
     try {
       const isMixedSource = selectedSourceKey === 'mixed_draft' && Boolean(draftMixedRoom);
@@ -430,7 +450,7 @@ export const OnlineExamTeacherPanel: React.FC<OnlineExamTeacherPanelProps> = ({
       const created = await createOnlineExamRoom({
         config: {
           ...examConfig,
-          title: roomTitle.trim(),
+          title: cap743?'[BT '+cap743+' lượt] '+roomTitle.trim():roomTitle.trim(),
           durationMinutes,
           maxViolations: antiCheatEnabled ? maxViolations : 0,
         },
@@ -1056,6 +1076,14 @@ export const OnlineExamTeacherPanel: React.FC<OnlineExamTeacherPanelProps> = ({
             </div>
           </div>
 
+          <Settings743 count={cap743} setCount={v=>{
+            assign743(v);
+            if(v&&!cap743){
+              setApplyAllClasses(false);setSelectedClasses([]);setCustomClassesText('');
+              setStartMode('scheduled');setOpenAtInput(toDatetimeLocalValue(Date.now()));
+              setCloseAtInput(toDatetimeLocalValue(Date.now()+86400000));setAllowAnswerReview(false);
+            }
+          }}/>
           {/* Step 3: Target Classes */}
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1065,7 +1093,7 @@ export const OnlineExamTeacherPanel: React.FC<OnlineExamTeacherPanelProps> = ({
               <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={applyAllClasses}
+                  disabled={!!cap743} checked={applyAllClasses}
                   onChange={(e) => setApplyAllClasses(e.target.checked)}
                   className="rounded text-blue-600 focus:ring-blue-500 w-4 h-4"
                 />
@@ -1117,7 +1145,7 @@ export const OnlineExamTeacherPanel: React.FC<OnlineExamTeacherPanelProps> = ({
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => setStartMode('manual')}
+                  disabled={!!cap743} onClick={() => setStartMode('manual')}
                   className={`p-3 rounded-xl border text-left transition cursor-pointer ${
                     startMode === 'manual'
                       ? 'bg-indigo-50 border-indigo-600 text-indigo-950'
@@ -1160,7 +1188,7 @@ export const OnlineExamTeacherPanel: React.FC<OnlineExamTeacherPanelProps> = ({
                   </div>
                   <div>
                     <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                      Thời điểm đóng đề (tùy chọn)
+                      {cap743?'Hạn nộp bài':'Thời điểm đóng đề (tùy chọn)'}
                     </label>
                     <input
                       type="datetime-local"
@@ -1274,7 +1302,7 @@ export const OnlineExamTeacherPanel: React.FC<OnlineExamTeacherPanelProps> = ({
               ) : (
                 <Plus className="w-4 h-4" />
               )}
-              <span>{isCreating ? 'Đang tạo phòng...' : 'Tạo phòng thi & Sinh mã 6 ký tự'}</span>
+              <span>{isCreating ? 'Đang tạo phòng...' : cap743?'Tạo bài và lấy mã phòng':'Tạo phòng thi & Sinh mã 6 ký tự'}</span>
             </button>
           </div>
         </form>
@@ -1822,6 +1850,9 @@ export const OnlineExamTeacherPanel: React.FC<OnlineExamTeacherPanelProps> = ({
                 )}
               </div>
 
+              {limit743(selectedRoom.title)>0&&(loaded743===selectedRoom.roomCode?
+                <Board743 key={selectedRoom.roomCode} room={selectedRoom} students={classStudents} participants={participants} now={nowMs} synced={cloudSyncStatus.studentsSynced}/>:
+                <p className="p-4 text-sm">{loaded743==='failed:'+selectedRoom.roomCode?'Chưa đọc được lượt làm. Kiểm tra kết nối và tải lại.':'Đang chờ danh sách lượt làm để đối chiếu…'}</p>)}
               {/* 4 Live KPI Strip */}
               <div className="grid grid-cols-2 sm:grid-cols-4 border-b border-slate-200 bg-slate-50/70 divide-x divide-y sm:divide-y-0 divide-slate-200">
                 <div className="p-3.5">
@@ -2169,3 +2200,87 @@ export const OnlineExamTeacherPanel: React.FC<OnlineExamTeacherPanelProps> = ({
     </div>
   );
 };
+
+const status743={done:'Đã nộp đúng hạn',late:'Nộp muộn',active:'Đang làm',waiting:'Đang chờ',missing:'Chưa vào',locked:'Bị khóa',expired:'Chưa nộp khi hết hạn',review:'Cần đối chiếu'};
+function match743(room:OnlineExamRoom,students:ClassStudentRecord[],participants:ExamRoomParticipant[],now:number){
+ const classes=Array.from(new Set(room.targetClasses.map(normalizeClassName)));
+ const norm=(s:string)=>s.trim().toUpperCase();
+ const key=(c:string,id:string)=>JSON.stringify([normalizeClassName(c),norm(id)]);
+ const roster=students.filter(x=>classes.includes(normalizeClassName(x.className)));
+ const index=new Map<string,ClassStudentRecord[]>(),groups=new Map<string,ExamRoomParticipant[]>();
+ const unmatched:ExamRoomParticipant[]=[];
+ for(const s of roster){
+   const k=key(s.className,s.studentId);
+   index.set(k,[...(index.get(k)||[]),s]);
+ }
+ const same=(s:string)=>s.normalize('NFC').toLowerCase().trim().replace(/\s+/g,' ');
+ for(const p of participants){
+   if(p.roomCode!==room.roomCode)continue;
+   const k=key(p.studentClass,p.studentCode||''),a=index.get(k);
+   if(!p.studentCode||a?.length!==1||same(a[0].fullName)!==same(p.studentName)){
+     unmatched.push(p);continue;
+   }
+   groups.set(k,[...(groups.get(k)||[]),p]);
+ }
+ const end=room.startMode==='scheduled'?room.closeAtMs:0;
+ const closed=room.roomStatus==='ended'||(end>0&&now>=end);
+ const rows=roster.map(s=>{
+   const k=key(s.className,s.studentId),list=groups.get(k)||[];
+   const submitted=list.filter(x=>x.status==='submitted'&&x.submittedAtMs>0).sort((a,b)=>a.submittedAtMs-b.submittedAtMs);
+   const first=submitted[0];
+   const issue=index.get(k)!.length!==1||unmatched.some(p=>key(p.studentClass,p.studentCode||'')===k)||list.some(p=>p.status==='submitted'&&!p.submittedAtMs);
+   const status:keyof typeof status743=issue?'review':first?(end>0&&first.submittedAtMs>end?'late':'done'):
+    list.some(x=>x.status==='locked')?'locked':!list.length?'missing':closed?'expired':list.some(x=>x.status==='in_progress')?'active':'waiting';
+   return {cls:normalizeClassName(s.className),code:s.studentId,name:s.fullName,status,
+     attempts:list.length,time:first?.submittedAtMs||0,
+     again:!!first&&list.some(x=>x.status==='in_progress'||x.status==='locked')};
+ });
+ return {rows,unmatched,classes};
+}
+function Board743({room,students,participants,now,synced}:{room:OnlineExamRoom;students:ClassStudentRecord[];participants:ExamRoomParticipant[];now:number;synced:boolean}){
+ const [cls,pick]=useState(''),[kind,choose]=useState(''),[term,type]=useState('');
+ const {rows,unmatched,classes}=useMemo(()=>match743(room,students,participants,now),[room,students,participants,now]);
+ const filtered=rows.filter(r=>(!cls||r.cls===cls)&&(!kind||r.status===kind)&&
+    (r.name+' '+r.code).toLowerCase().includes(term.toLowerCase().trim()));
+ const date=(ms:number)=>ms>0?new Date(ms).toLocaleString('vi-VN'):'—';
+ const caption=(r:typeof rows[number])=>status743[r.status]+(r.again?' · Xem lượt sau':'');
+ function download(){
+   const safe=(v:string)=>'"'+(/^\s*[=+@-]/.test(v)?"'":'')+v.replace(/"/g,'""')+'"';
+   const matrix=[['Mã phòng','Lớp','Mã HS','Họ tên','Trạng thái','Lượt vào','Lần nộp đầu'],...filtered.map(r=>[room.roomCode,r.cls,r.code,r.name,caption(r),String(r.attempts),date(r.time)])];
+   const url=URL.createObjectURL(new Blob(['\uFEFF'+matrix.map(row=>row.map(safe).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+   const a=document.createElement('a');a.href=url;a.download='Tien_do_'+room.roomCode+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+ }
+ const field='p-2 text-xs rounded-lg border border-slate-300 bg-white min-w-0';
+ return <section className="bg-blue-50 p-4 space-y-3 text-sm text-slate-800">
+ <h3 className="text-base font-bold text-blue-950">Tiến độ theo sổ lớp · {room.roomCode}</h3>
+ <p className="text-xs">Mở {date(room.openAtMs)} · Hạn {date(room.closeAtMs)} · Tối đa {limit743(room.title)} lượt · {room.allowAnswerReview?'Cho xem đáp án':'Ẩn đáp án'}</p>
+ {!synced&&<p className="text-amber-800">Sổ lớp chưa đồng bộ. Hãy kiểm tra lại trước khi nhắc học sinh.</p>}
+ <div className="grid sm:grid-cols-2 gap-2">
+ {classes.map(c=>{
+   const group=rows.filter(x=>x.cls===c),done=group.filter(x=>['done','late'].includes(x.status)).length;
+   return <button key={c} type="button" onClick={()=>{pick(c);choose('');type('')}} className={'text-left rounded-xl p-3 border bg-white cursor-pointer '+(cls===c?'border-blue-700':'border-slate-200')}>
+   <b>{c} · {group.length?done+'/'+group.length+' đã nộp':'Chưa có danh sách'}</b>
+   <progress className="block w-full accent-teal-600 my-2" max={group.length||1} value={done}/>
+   <span className="text-xs">Chưa vào {group.filter(x=>x.status==='missing').length} · Nộp muộn {group.filter(x=>x.status==='late').length} · Cần đối chiếu {group.filter(x=>x.status==='review').length}</span></button>
+ })}</div>
+ <div className="flex flex-wrap gap-2">
+ <select className={field} aria-label="Lọc lớp giao bài" value={cls} onChange={e=>pick(e.target.value)}><option value="">Tất cả lớp</option>{classes.map(c=><option key={c}>{c}</option>)}</select>
+ <select className={field} aria-label="Lọc tiến độ" value={kind} onChange={e=>choose(e.target.value)}><option value="">Mọi trạng thái</option>{Object.entries(status743).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
+ <input className={field+' flex-1 basis-36'} value={term} placeholder="Tìm theo tên hoặc mã" onChange={e=>type(e.target.value)}/>
+ <button type="button" className="px-3 py-2 rounded-xl bg-blue-800 disabled:opacity-50 text-white font-bold text-xs cursor-pointer" disabled={!filtered.length||!synced} onClick={download}>Tải CSV · {filtered.length} HS</button></div>
+ <div className="max-h-72 overflow-auto rounded-xl bg-white divide-y divide-slate-100">
+ {filtered.map((r,i)=><div key={i} className="flex flex-wrap justify-between p-3 gap-1 text-xs"><div><b>{r.name}</b><div>{r.cls} · {r.code} · {r.attempts} lượt</div></div>
+ <div><b className={r.status==='done'?'text-emerald-800':'text-amber-800'}>{caption(r)}</b><div>{date(r.time)}</div></div></div>)}
+ {!filtered.length&&<p className="p-3">Không có kết quả.</p>}</div>
+ {!!unmatched.length&&<details><summary className="text-amber-900 font-semibold cursor-pointer">{unmatched.length} lượt chưa khớp sổ lớp</summary>{unmatched.map(p=><p key={p.participantId}>{p.studentClass} · {p.studentCode||'Thiếu mã'} · {p.studentName}</p>)}</details>}
+ <p className="text-xs text-slate-600">Mỗi học sinh được tính một lần theo lần nộp hợp lệ đầu tiên. Giờ nộp ghi từ thiết bị. Hạn đóng chặn lượt mới. Bài đồng bộ sau hạn có thể hiện nộp muộn. Kiểm tra các lượt cụ thể ở bảng bên dưới.</p>
+ </section>
+}
+function Settings743({count,setCount}:{count:number;setCount:(n:number)=>void}){
+ return <section className="bg-blue-50 border border-blue-200 rounded-2xl p-4 space-y-2 text-sm text-blue-950">
+ <label className="block font-bold cursor-pointer"><input type="checkbox" checked={!!count} onChange={e=>setCount(e.target.checked?1:0)}/> Giao bài theo lớp</label>
+ {count>0&&<><label className="block">Số lượt tối đa mỗi học sinh <select className="bg-white rounded-lg border p-1" value={count} onChange={e=>setCount(+e.target.value)}>{[1,2,3].map(v=><option key={v}>{v}</option>)}</select></label>
+ <p className="text-xs">Chọn lớp và lịch bên dưới. Học sinh đăng nhập bằng mã trong sổ lớp rồi vào bằng mã phòng hoặc liên kết. Lượt mới chỉ mở sau khi nộp lượt trước. Tự chia sẻ mã với học sinh.</p>
+ {count>1&&<p className="text-xs text-amber-900">Nếu cho xem đáp án, học sinh có thể thấy lời giải trước lượt tiếp theo.</p>}</>}
+ </section>
+}

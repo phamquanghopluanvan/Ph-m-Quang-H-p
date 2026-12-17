@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { AiTutorView, ExternalAiPrompt } from './AiTutorView';
+import type { ExternalAiPrompt } from './AiTutorView';
+const AiTutorView = React.lazy(()=>import('./AiTutorView').then(m=>({default:m.AiTutorView})).catch(()=>({default:()=> <p role="alert" className="p-4">Chưa tải được trợ lý. Kiểm tra kết nối và tải lại trang sau khi lưu công việc.</p>})));
 import { Bot, X, Maximize2, Minimize2, RotateCcw, Sparkles } from 'lucide-react';
 
 interface FloatingAiTutorProps {
@@ -347,11 +348,13 @@ export const FloatingAiTutor: React.FC<FloatingAiTutorProps> = ({
 
           {/* Embedded Resizable Chat Workspace */}
           <div className="flex-1 min-h-0 overflow-hidden bg-slate-50">
+            <React.Suspense fallback={<p role="status" className="p-4">Đang mở trợ lý…</p>}>
             <AiTutorView
               isFloating
               externalPrompt={externalPrompt}
               onConsumeExternalPrompt={onConsumeExternalPrompt}
             />
+            </React.Suspense>
           </div>
         </div>
       )}

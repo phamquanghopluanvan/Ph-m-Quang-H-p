@@ -22,6 +22,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'mcq-1',
     chapterId: 'chuong-1',
+    lessonId: 'bai-1',
     chapterTitle: 'Chương I: Mệnh đề và tập hợp',
     type: 'mcq',
     difficulty: 'NB',
@@ -39,6 +40,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'mcq-2',
     chapterId: 'chuong-1',
+    lessonId: 'bai-1',
     chapterTitle: 'Chương I: Mệnh đề và tập hợp',
     type: 'mcq',
     difficulty: 'TH',
@@ -56,6 +58,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'mcq-3',
     chapterId: 'chuong-1',
+    lessonId: 'bai-2',
     chapterTitle: 'Chương I: Mệnh đề và tập hợp',
     type: 'mcq',
     difficulty: 'TH',
@@ -73,6 +76,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'mcq-1b',
     chapterId: 'chuong-1',
+    lessonId: 'bai-2',
     chapterTitle: 'Chương I: Mệnh đề và tập hợp',
     type: 'mcq',
     difficulty: 'VDC',
@@ -90,6 +94,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'mcq-4',
     chapterId: 'chuong-2',
+    lessonId: 'bai-3',
     chapterTitle: 'Chương II: BPT và hệ BPT bậc nhất hai ẩn',
     type: 'mcq',
     difficulty: 'NB',
@@ -107,6 +112,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'mcq-5',
     chapterId: 'chuong-2',
+    lessonId: 'bai-4',
     chapterTitle: 'Chương II: BPT và hệ BPT bậc nhất hai ẩn',
     type: 'mcq',
     difficulty: 'VD',
@@ -124,6 +130,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'mcq-6',
     chapterId: 'chuong-3',
+    lessonId: 'bai-5',
     chapterTitle: 'Chương III: Hệ thức lượng trong tam giác',
     type: 'mcq',
     difficulty: 'NB',
@@ -141,6 +148,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'mcq-7',
     chapterId: 'chuong-3',
+    lessonId: 'bai-6',
     chapterTitle: 'Chương III: Hệ thức lượng trong tam giác',
     type: 'mcq',
     difficulty: 'TH',
@@ -158,10 +166,11 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'mcq-7b',
     chapterId: 'chuong-3',
+    lessonId: 'bai-6',
     chapterTitle: 'Chương III: Hệ thức lượng trong tam giác',
     type: 'mcq',
     difficulty: 'VDC',
-    prompt: 'Cho tam giác $ABC$ có các cạnh $a, b, c$ thỏa mãn hệ thức $a^3 + b^3 + c^3 = a(b^2 + c^2) + b(c^2 + a^2) - c(a^2 + b^2)$. Số đo của góc $\\widehat{C}$ bằng bao nhiêu?',
+    prompt: 'Cho tam giác $ABC$ có các cạnh $a, b, c$ thỏa mãn hệ thức $a^3+b^3=(a+b)(c^2-2ab)$. Số đo của góc $\\widehat{C}$ bằng bao nhiêu?',
     options: [
       'A. $60^\\circ$',
       'B. $90^\\circ$',
@@ -169,7 +178,7 @@ export const QUESTION_BANK: Question[] = [
       'D. $45^\\circ$',
     ],
     correctOptionIndex: 2,
-    explanation: 'Biến đổi hệ thức:\n$$a^3 + b^3 + c^3 - ab^2 - ac^2 - bc^2 - ba^2 + ca^2 + cb^2 = 0$$\n$$(a + b - c)(a^2 + b^2 - c^2 + ab) = 0$$.\nVì trong tam giác $a + b > c \\Rightarrow a + b - c > 0$, do đó $a^2 + b^2 - c^2 + ab = 0 \\Leftrightarrow c^2 - a^2 - b^2 = ab$.\nTheo định lí côsin: $\\cos C = \\frac{a^2 + b^2 - c^2}{2ab} = \\frac{-ab}{2ab} = -\\frac{1}{2} \\Rightarrow \\widehat{C} = 120^\\circ$.',
+    explanation: 'Vì $a+b>0$, chia hai vế cho $a+b$ và dùng hằng đẳng thức tổng hai lập phương, ta được $a^2-ab+b^2=c^2-2ab$. Suy ra $c^2=a^2+b^2+ab$. Theo định lí côsin, $\\cos C=\\frac{a^2+b^2-c^2}{2ab}=-\\frac{1}{2}$. Vậy $\\widehat{C}=120^\\circ$.',
     defaultPoints: 0.25,
   },
   {
@@ -787,6 +796,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'mcq-10',
     chapterId: 'chuong-5',
+    lessonId: 'bai-14',
     chapterTitle: 'Chương V: Các số đặc trưng số liệu không ghép nhóm',
     type: 'mcq',
     difficulty: 'NB',
@@ -804,6 +814,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'mcq-11',
     chapterId: 'chuong-6',
+    lessonId: 'bai-16',
     chapterTitle: 'Chương VI: Hàm số, đồ thị và ứng dụng',
     type: 'mcq',
     difficulty: 'TH',
@@ -821,6 +832,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'mcq-12',
     chapterId: 'chuong-7',
+    lessonId: 'bai-19',
     chapterTitle: 'Chương VII: Phương pháp toạ độ trong mặt phẳng',
     type: 'mcq',
     difficulty: 'NB',
@@ -838,6 +850,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'mcq-13',
     chapterId: 'chuong-8',
+    lessonId: 'bai-24',
     chapterTitle: 'Chương VIII: Đại số tổ hợp',
     type: 'mcq',
     difficulty: 'TH',
@@ -855,6 +868,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'mcq-14',
     chapterId: 'chuong-9',
+    lessonId: 'bai-26',
     chapterTitle: 'Chương IX: Tính xác suất theo định nghĩa cổ điển',
     type: 'mcq',
     difficulty: 'TH',
@@ -872,6 +886,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'mcq-15',
     chapterId: 'chuyen-de',
+    lessonId: 'cd-1',
     chapterTitle: 'Chuyên đề học tập Toán 10',
     type: 'mcq',
     difficulty: 'TH',
@@ -893,6 +908,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'tf-1',
     chapterId: 'chuong-1',
+    lessonId: 'bai-2',
     chapterTitle: 'Chương I: Mệnh đề và tập hợp',
     type: 'true_false',
     difficulty: 'TH',
@@ -929,6 +945,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'tf-2',
     chapterId: 'chuong-3',
+    lessonId: 'bai-6',
     chapterTitle: 'Chương III: Hệ thức lượng trong tam giác',
     type: 'true_false',
     difficulty: 'VD',
@@ -965,6 +982,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'tf-3',
     chapterId: 'chuong-6',
+    lessonId: 'bai-16',
     chapterTitle: 'Chương VI: Hàm số, đồ thị và ứng dụng',
     type: 'true_false',
     difficulty: 'VD',
@@ -1001,6 +1019,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'tf-4',
     chapterId: 'chuong-7',
+    lessonId: 'bai-21',
     chapterTitle: 'Chương VII: Phương pháp toạ độ trong mặt phẳng',
     type: 'true_false',
     difficulty: 'TH',
@@ -1411,6 +1430,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'short-1',
     chapterId: 'chuong-3',
+    lessonId: 'bai-6',
     chapterTitle: 'Chương III: Hệ thức lượng trong tam giác',
     type: 'short_answer',
     difficulty: 'VD',
@@ -1626,6 +1646,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'short-3',
     chapterId: 'chuong-8',
+    lessonId: 'bai-25',
     chapterTitle: 'Chương VIII: Đại số tổ hợp',
     type: 'short_answer',
     difficulty: 'VD',
@@ -1637,6 +1658,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'short-4',
     chapterId: 'chuong-9',
+    lessonId: 'bai-27',
     chapterTitle: 'Chương IX: Tính xác suất theo định nghĩa cổ điển',
     type: 'short_answer',
     difficulty: 'VD',
@@ -1648,6 +1670,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'short-5',
     chapterId: 'chuong-6',
+    lessonId: 'bai-17',
     chapterTitle: 'Chương VI: Hàm số, đồ thị và ứng dụng',
     type: 'short_answer',
     difficulty: 'VDC',
@@ -1663,6 +1686,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'essay-1',
     chapterId: 'chuong-2',
+    lessonId: 'bai-4',
     chapterTitle: 'Chương II: BPT và hệ BPT bậc nhất hai ẩn',
     type: 'essay',
     difficulty: 'VD',
@@ -1681,6 +1705,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'essay-2',
     chapterId: 'chuong-7',
+    lessonId: 'bai-21',
     chapterTitle: 'Chương VII: Phương pháp toạ độ trong mặt phẳng',
     type: 'essay',
     difficulty: 'VD',
@@ -1698,6 +1723,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'essay-3',
     chapterId: 'chuong-3',
+    lessonId: 'bai-6',
     chapterTitle: 'Chương III: Hệ thức lượng trong tam giác',
     type: 'essay',
     difficulty: 'VDC',
@@ -13196,6 +13222,387 @@ export const QUESTION_BANK: Question[] = [
 
 
 
+// Toán 10A V04.2 — chỉ cập nhật lời giải nếu văn bản cũ còn nguyên.
+const explanations42: Record<string, [string, string]> = {
+  "mcq-1": [
+    "Câu B là khẳng định toán học có tính đúng/sai rõ ràng (ở đây là mệnh đề đúng). Các câu A, C, D là câu cảm thán, câu hỏi, câu cầu khiến.",
+    "$3+5=8$ là một khẳng định đúng. Các câu còn lại là câu cảm thán, câu hỏi hoặc câu cầu khiến."
+  ],
+  "c1p-b1-mcq-1": [
+    "Câu C là câu khẳng định có tính đúng/sai xác định (mệnh đề đúng). Các câu A, B, D lần lượt là câu nghi vấn, câu cầu khiến, câu cảm thán nên không phải mệnh đề.",
+    "Khẳng định về thủ đô Hà Nội xác định được tính đúng sai. Câu hỏi, câu cầu khiến và câu cảm thán không phải là mệnh đề."
+  ],
+  "c1p-b1-mcq-10": [
+    "Ta có $x^2 - 2x + 3 = (x - 1)^2 + 2 \\ge 2 > 0$ với mọi $x \\in \\mathbb{R}$, nên C đúng. (A sai tại $x=0$; B sai vì $\\Delta' = -2 < 0$; D sai vì $\\pm\\sqrt{2} \\notin \\mathbb{Q}$).",
+    "Ta có $x^2 - 2x + 3 = (x - 1)^2 + 2 \\ge 2 > 0$ với mọi $x \\in \\mathbb{R}$."
+  ],
+  "c1p-b1-mcq-11": [
+    "Mệnh đề C sai vì với $n = 0$ (hoặc $n = 1$) ta có $0^2 = 0$ không lớn hơn $0$ (và $1^2 = 1$ không lớn hơn $1$).",
+    "Khẳng định $\\forall n\\in\\mathbb N,\\ n^2>n$ sai. Chỉ cần lấy $n=1$ thì $1^2=1$."
+  ],
+  "c1p-b1-mcq-13": [
+    "Với mọi $n \\in \\mathbb{N}$, ta có $(2n + 1)^2 - 1 = 4n^2 + 4n = 4n(n + 1)$ luôn chia hết cho $4$. Do đó C đúng. Các phương án A, B, D đều sai vì số chính phương $n^2$ chia $4$ chỉ dư $0$ hoặc $1$ (nên $n^2 + 1, n^2 + 2$ không chia hết cho $4$), và chia $3$ chỉ dư $0$ hoặc $1$ (nên $n^2 + 1$ không chia hết cho $3$).",
+    "Với mọi $n \\in \\mathbb{N}$, ta có $(2n + 1)^2 - 1 = 4n^2 + 4n = 4n(n + 1)$ luôn chia hết cho $4$. Các phương án còn lại đều sai vì số chính phương $n^2$ chia $4$ chỉ dư $0$ hoặc $1$ (nên $n^2 + 1, n^2 + 2$ không chia hết cho $4$), và chia $3$ chỉ dư $0$ hoặc $1$ (nên $n^2 + 1$ không chia hết cho $3$)."
+  ],
+  "c1p-b1-mcq-15": [
+    "Tam giác đều $\\Leftrightarrow$ tam giác cân có một góc bằng $60^\\circ$ là định lí hai chiều đúng. Các phương án A, B, D đều có chiều đảo sai.",
+    "Tam giác đều $\\Leftrightarrow$ tam giác cân có một góc bằng $60^\\circ$ là định lí hai chiều đúng. Các phương án còn lại đều có chiều đảo sai."
+  ],
+  "c2p-b3-mcq-1": [
+    "Bất phương trình bậc nhất hai ẩn có dạng $ax + by \\le c$ (hoặc $<, >, \\ge$) với $a^2 + b^2 \\ne 0$. Chỉ có $2x - 3y \\le 5$ thỏa mãn (A chứa $x^2$, C chứa 3 ẩn, D chứa tích $xy$).",
+    "Bất phương trình bậc nhất hai ẩn có dạng $ax + by \\le c$ (hoặc $<, >, \\ge$) với $a^2 + b^2 \\ne 0$. Chỉ có $2x - 3y \\le 5$ thỏa mãn."
+  ],
+  "c2p-b4-mcq-1": [
+    "Hệ ở đáp án C gồm hai bất phương trình bậc nhất hai ẩn $x, y$. Đáp án A chứa $y^2$, B chứa 3 ẩn $x, y, z$, D chứa tích $xy$.",
+    "Hai bất phương trình $-2x+y<9$ và $16x+3y<1$ đều bậc nhất với hai ẩn $x,y$. Loại các hệ có $y^2$, tích $xy$ hoặc có ba ẩn."
+  ],
+  "c3p-b5-mcq-4": [
+    "Trên khoảng $(0^\\circ; 90^\\circ)$, khi góc tăng thì $\\cos$ giảm, do đó $\\cos 75^\\circ < \\cos 50^\\circ$. Vậy A sai.",
+    "Trên khoảng $(0^\\circ; 90^\\circ)$, khi góc tăng thì $\\cos$ giảm, do đó $\\cos 75^\\circ < \\cos 50^\\circ$."
+  ],
+  "c6p-b17-mcq-1": [
+    "$-2x^2 + 5x - 1$ có dạng $ax^2 + bx + c$ với $a = -2 \\ne 0$. Chú ý ở D: $(x - 1)(x + 1) - x^2 = -1$ là hằng số, không phải tam thức bậc hai.",
+    "$-2x^2 + 5x - 1$ có dạng $ax^2 + bx + c$ với $a = -2 \\ne 0$. Chú ý rằng $(x - 1)(x + 1) - x^2 = -1$ là hằng số, không phải tam thức bậc hai."
+  ],
+  "c7p-b21-mcq-3": [
+    "Phương trình B có hệ số $x^2, y^2$ bằng nhau, không có $xy$, và $a^2 + b^2 - c = 2^2 + 1^2 - 1 = 4 > 0$.",
+    "Phương trình $x^2+y^2-4x-2y+1=0$ tương đương $(x-2)^2+(y-1)^2=4$. Đây là đường tròn tâm $(2;1)$, bán kính $2$."
+  ],
+  "mcq-c1-2": [
+    "Ta có $x^2 - 2x + 2 = (x - 1)^2 + 1 \\ge 1 > 0$ với mọi $x \\in \\mathbb{R}$, nên D đúng. Câu A sai tại $x = 0$; câu B sai vì $n^2$ chia $4$ dư $0$ hoặc $1$ nên $n^2 + 1$ chia $4$ dư $1$ hoặc $2$; câu C sai vì $\\sqrt{2} \\notin \\mathbb{Q}$.",
+    "Với mọi $x\\in\\mathbb{R}$, ta có $x^2-2x+2=(x-1)^2+1\\ge 1>0$."
+  ],
+  "mcq-c2-2": [
+    "Thay $(2; -1)$ vào C: $3(2) + 2(-1) = 4 \\ge 4$ (đúng). Các phương án A ($-1 > 0$), B ($5 < 4$), D ($-4 > -3$) đều sai.",
+    "Thay $(2;-1)$ vào $3x+2y\\ge4$ ta được $3\\cdot 2+2(-1)=4\\ge4$. Các bất phương trình còn lại cho các kết quả $-1>0$, $5<4$ hoặc $-4>-3$, đều sai."
+  ],
+  "mcq-cd-2": [
+    "Thay $(2; -1; 1)$ vào hệ A: $2 - 1 + 1 = 2$, $4 + 1 + 1 = 6$, $2 - 2 + 3 = 3$ (đều đúng).",
+    "Thay $(2; -1; 1)$ vào hệ có các vế phải bằng $2,6,3$ theo thứ tự: $2 - 1 + 1 = 2$, $4 + 1 + 1 = 6$, $2 - 2 + 3 = 3$ (đều đúng)."
+  ],
+  "hk1-de2-c1-b1-mcq": [
+    "“Tồn tại số thực” viết là $\\exists x \\in \\mathbb{R}$, “bình phương luôn nhỏ hơn hoặc bằng $0$” là $x^2 \\le 0$. Vậy chọn C.",
+    "Dùng lượng từ $\\exists$ cho “tồn tại” và miền $\\mathbb R$ cho số thực. Mệnh đề được viết là $\\exists x\\in\\mathbb R: x^2\\le 0$."
+  ],
+  "hk1-de8-c1-b1-mcq": [
+    "Ta có $x^2 - x + 1 = \\left(x - \\dfrac{1}{2}\\right)^2 + \\dfrac{3}{4} > 0$ với mọi $x \\in \\mathbb{R}$, nên A đúng. B sai vì mọi số tự nhiên đều $\\ge 0$; C sai vì $x = \\pm\\sqrt{2} \\notin \\mathbb{Q}$; D sai với $x \\le 0$.",
+    "Ta có $x^2 - x + 1 = \\left(x - \\dfrac{1}{2}\\right)^2 + \\dfrac{3}{4} > 0$ với mọi $x \\in \\mathbb{R}$."
+  ],
+  "hk1-de9-c1-b1-mcq": [
+    "Ta biến đổi $(2n + 1)^2 - 1 = 4n^2 + 4n = 4(n^2 + n) \\vdots 4$ với mọi $n \\in \\mathbb{N}$. Các mệnh đề A, B vô nghiệm thực, C sai tại $x = 0$ hoặc $x = 1$.",
+    "Ta biến đổi $(2n + 1)^2 - 1 = 4n^2 + 4n = 4(n^2 + n) \\vdots 4$ với mọi $n \\in \\mathbb{N}$."
+  ],
+  "hk1-de1-c2-b4-mcq": [
+    "Thay $x = -1, y = 2$ vào hệ B: $-3(-1) - 2 = 1 > 0$ (đúng) và $-(-1) + 2 = 3 \\le 6$ (đúng). Do đó $(-1; 2)$ là nghiệm của hệ B.",
+    "Thay $x = -1, y = 2$ vào hệ đã chọn: $-3(-1) - 2 = 1 > 0$ (đúng) và $-(-1) + 2 = 3 \\le 6$ (đúng). Do đó $(-1; 2)$ là nghiệm của hệ này."
+  ],
+  "hk1-de6-c3-b5-mcq": [
+    "Hai góc $\\alpha$ và $180^\\circ - \\alpha$ bù nhau nên $\\sin(180^\\circ - \\alpha) = \\sin\\alpha$, do đó A sai.",
+    "Hai góc $\\alpha$ và $180^\\circ - \\alpha$ bù nhau nên $\\sin(180^\\circ - \\alpha) = \\sin\\alpha$."
+  ],
+  "hk1-de7-c3-b5-mcq": [
+    "Với $90^\\circ < \\alpha < 180^\\circ$ thì $\\cot\\alpha < 0$, và $\\cot(180^\\circ - \\alpha) = -\\cot\\alpha \\ne \\cot\\alpha$. Vậy C sai.",
+    "Với $90^\\circ < \\alpha < 180^\\circ$ thì $\\cot\\alpha < 0$, và $\\cot(180^\\circ - \\alpha) = -\\cot\\alpha \\ne \\cot\\alpha$."
+  ],
+  "hk1-de8-c3-b6-mcq": [
+    "Công thức Heron đúng phải là $S = \\sqrt{p(p - a)(p - b)(p - c)}$, biểu thức ở đáp án A bị thiếu thừa số $p$.",
+    "Công thức Heron đúng phải là $S = \\sqrt{p(p - a)(p - b)(p - c)}$, biểu thức sai bị thiếu thừa số $p$."
+  ],
+  "hk1-de2-c4-b8-mcq1": [
+    "Ta có $\\overrightarrow{IA} + \\overrightarrow{BI} = \\overrightarrow{BI} + \\overrightarrow{IA} = \\overrightarrow{BA} \\ne \\vec{0}$ (do $A \\ne B$). Vậy khẳng định B sai.",
+    "Ta có $\\overrightarrow{IA} + \\overrightarrow{BI} = \\overrightarrow{BI} + \\overrightarrow{IA} = \\overrightarrow{BA} \\ne \\vec{0}$ (do $A \\ne B$)."
+  ],
+  "hk1-de3-c4-b8-mcq2": [
+    "Các đẳng thức A, B, C đều đúng theo quy tắc ba điểm; riêng $\\overrightarrow{AB} + \\overrightarrow{CB} \\ne \\overrightarrow{CA}$ nên D sai.",
+    "Ba đẳng thức còn lại đều đúng theo quy tắc ba điểm; riêng $\\overrightarrow{AB} + \\overrightarrow{CB} \\ne \\overrightarrow{CA}$."
+  ],
+  "hk1-de1-c4-b9-mcq": [
+    "Theo định nghĩa tích của một số với một vectơ, khi $k < 0$ thì $k\\vec{a}$ và $\\vec{a}$ ngược hướng (với $\\vec{a} \\ne \\vec{0}$). Do đó C sai.",
+    "Theo định nghĩa tích của một số với một vectơ, khi $k < 0$ thì $k\\vec{a}$ và $\\vec{a}$ ngược hướng (với $\\vec{a} \\ne \\vec{0}$)."
+  ],
+  "hk1-de8-c4-b9-mcq": [
+    "Vì $A, B, C$ phân biệt nên hệ số $k$ bắt buộc phải khác $0$ (nếu $k = 0$ thì $\\overrightarrow{AB} = \\vec{0} \\Rightarrow A \\equiv B$, vô lí). Do đó phát biểu D thiếu điều kiện $k \\ne 0$ là sai.",
+    "Vì $A, B, C$ phân biệt nên hệ số $k$ bắt buộc phải khác $0$ (nếu $k = 0$ thì $\\overrightarrow{AB} = \\vec{0} \\Rightarrow A \\equiv B$, vô lí). Do đó phát biểu thiếu điều kiện $k \\ne 0$ là sai."
+  ],
+  "hk1-de2-c4-on-mcq": [
+    "Theo điều kiện cùng phương: tồn tại $k \\in \\mathbb{R}$ để $\\vec{a} = k\\vec{b}$ thì $\\vec{a}, \\vec{b}$ cùng phương (A đúng). B sai vì $\\vec{a}\\cdot\\vec{b} = 0 \\Leftrightarrow \\vec{a} \\perp \\vec{b}$; C chỉ đúng khi hai vectơ cùng hướng; D sai vì cùng hướng thì góc bằng $0^\\circ$.",
+    "Nếu $\\vec a=k\\vec b$ thì hai vectơ cùng phương. Tích vô hướng bằng 0 không suy ra hai vectơ đối nhau. Hai vectơ khác vectơ-không cùng hướng tạo góc $0^\\circ$ và khi ấy độ dài tổng bằng tổng độ dài."
+  ],
+  "bode10-p1-b1-1": [
+    "Ta có $x^2 - x + 1 = \\left(x - \\frac{1}{2}\\right)^2 + \\frac{3}{4} > 0$ với mọi $x \\in \\mathbb{R}$ nên A đúng. B sai vì $n \\in \\mathbb{N} \\Rightarrow n \\ge 0$; C sai vì $\\pm\\sqrt{2} \\notin \\mathbb{Q}$; D sai với $x = 0$ hoặc $x < 0$.",
+    "Ta có $x^2 - x + 1 = \\left(x - \\frac{1}{2}\\right)^2 + \\frac{3}{4} > 0$ với mọi $x \\in \\mathbb{R}$."
+  ],
+  "bode10-p1-b1-2": [
+    "Với $x > 3 > 0$, bình phương hai vế ta được $x^2 > 9$ nên A đúng. Phản ví dụ: B sai với $x = 0$; C và D sai với $x = -4$ (có $(-4)^2 = 16 > 9$ nhưng $-4 < -3 < 3$).",
+    "Vì $x>3>0$, bình phương hai vế cho $x^2>9$. Chiều đảo sai, chẳng hạn $x=-4$ cho $x^2=16>9$ nhưng $x<3$."
+  ],
+  "bode10-p2-b3-1": [
+    "Bất phương trình $-\\frac{2}{5}x - 25y \\le -\\sqrt{15}$ có dạng $ax + by \\le c$ với $a = -\\frac{2}{5},\\; b = -25$ nên là bất phương trình bậc nhất hai ẩn. Các phương án A, B, C chứa $y^2$, $x^2, \\sqrt{y}$ hoặc ẩn ở mẫu.",
+    "Bất phương trình $-\\frac{2}{5}x - 25y \\le -\\sqrt{15}$ có dạng $ax + by \\le c$ với $a = -\\frac{2}{5},\\; b = -25$ nên là bất phương trình bậc nhất hai ẩn. Các phương án khác chứa $y^2$, $x^2, \\sqrt{y}$ hoặc ẩn ở mẫu."
+  ],
+  "bode10-p2-b3-2": [
+    "Thay $(-1; 1)$ vào vế trái: $-2(-1) + 3(1) = 5 > 3$ (đúng), nên $(-1; 1)$ **là** một nghiệm của bất phương trình. Do đó B là khẳng định sai.",
+    "Thay $(-1; 1)$ vào vế trái: $-2(-1) + 3(1) = 5 > 3$ (đúng), nên $(-1; 1)$ **là** một nghiệm của bất phương trình. Vì vậy, khẳng định điểm này không là nghiệm là sai."
+  ],
+  "sgk-c5-5-17": [
+    "Khi cân bằng dụng cụ đo có độ chia nhỏ nhất là $0{,}2\\text{ kg}$, độ chính xác $d$ (sai số dụng cụ) thường được lấy bằng một nửa độ chia nhỏ nhất:\n$$d = \\dfrac{0{,}2}{2} = 0{,}1\\text{ (kg)}.$$\n**Chọn đáp án A.**",
+    "Khi cân bằng dụng cụ đo có độ chia nhỏ nhất là $0{,}2\\text{ kg}$, độ chính xác $d$ (sai số dụng cụ) thường được lấy bằng một nửa độ chia nhỏ nhất:\n$$d = \\dfrac{0{,}2}{2} = 0{,}1\\text{ (kg)}.$$"
+  ],
+  "sgk-c5-5-18": [
+    "Gọi phương sai và độ lệch chuẩn của hai mẫu lần lượt là $s_1^2, s_1$ và $s_2^2, s_2$.\nĐộ lệch chuẩn là căn bậc hai số học của phương sai: $s = \\sqrt{s^2}$ (với $s^2 \\ge 0$).\nVì $s_1^2 > s_2^2 \\ge 0$ nên $s_1 = \\sqrt{s_1^2} > \\sqrt{s_2^2} = s_2$. Do đó khẳng định là **Đúng**.\n**Chọn đáp án A.**",
+    "Gọi phương sai và độ lệch chuẩn của hai mẫu lần lượt là $s_1^2, s_1$ và $s_2^2, s_2$.\nĐộ lệch chuẩn là căn bậc hai số học của phương sai: $s = \\sqrt{s^2}$ (với $s^2 \\ge 0$).\nVì $s_1^2 > s_2^2 \\ge 0$ nên $s_1 = \\sqrt{s_1^2} > \\sqrt{s_2^2} = s_2$. Do đó khẳng định là **Đúng**."
+  ],
+  "sgk-c5-5-19": [
+    "Các tứ phân vị $Q_1, Q_2, Q_3$ chia mẫu số liệu đã sắp xếp theo thứ tự không giảm thành $4$ phần đều nhau, mỗi phần chứa khoảng $25\\%$ số giá trị.\nKhoảng giữa $Q_1$ và $Q_3$ gồm $2$ phần (từ $Q_1$ đến $Q_2$ và từ $Q_2$ đến $Q_3$) nên chứa khoảng **$50\\%$** giá trị của mẫu số liệu (không phải $25\\%$). Do đó khẳng định là **Sai**.\n**Chọn đáp án B.**",
+    "Các tứ phân vị $Q_1, Q_2, Q_3$ chia mẫu số liệu đã sắp xếp theo thứ tự không giảm thành $4$ phần đều nhau, mỗi phần chứa khoảng $25\\%$ số giá trị.\nKhoảng giữa $Q_1$ và $Q_3$ gồm $2$ phần (từ $Q_1$ đến $Q_2$ và từ $Q_2$ đến $Q_3$) nên chứa khoảng **$50\\%$** giá trị của mẫu số liệu (không phải $25\\%$). Do đó khẳng định là **Sai**."
+  ],
+  "sgk-c5-5-20": [
+    "• Số trung bình ($\\bar{x}$), mốt ($M_o$) và trung vị ($M_e = Q_2$) là các số đặc trưng **đo xu thế trung tâm**.\n• **Độ lệch chuẩn** ($s$), cùng với phương sai ($s^2$), khoảng biến thiên ($R$) và khoảng tứ phân vị ($\\Delta_Q$), là các số đặc trưng **đo độ phân tán**.\n**Chọn đáp án D.**",
+    "• Số trung bình ($\\bar{x}$), mốt ($M_o$) và trung vị ($M_e = Q_2$) là các số đặc trưng **đo xu thế trung tâm**.\n• **Độ lệch chuẩn** ($s$), cùng với phương sai ($s^2$), khoảng biến thiên ($R$) và khoảng tứ phân vị ($\\Delta_Q$), là các số đặc trưng **đo độ phân tán**."
+  ],
+  "sgk-c5-5-21": [
+    "Khi cộng thêm cùng một số $0{,}5$ vào mỗi giá trị $x_i$ của mẫu số liệu:\n• Số trung bình mới là $\\bar{x}' = \\bar{x} + 0{,}5$ (tăng $0{,}5$).\n• Trung vị $Q_2$ và các tứ phân vị $Q_1, Q_3$ đều tăng thêm $0{,}5$.\n• Độ lệch của mỗi giá trị so với số trung bình không đổi:\n$$(x_i + 0{,}5) - (\\bar{x} + 0{,}5) = x_i - \\bar{x}.$$\nSuy ra phương sai $s^2$ và **độ lệch chuẩn $s$ không thay đổi**.\n**Chọn đáp án C.**",
+    "Khi cộng thêm cùng một số $0{,}5$ vào mỗi giá trị $x_i$ của mẫu số liệu:\n• Số trung bình mới là $\\bar{x}' = \\bar{x} + 0{,}5$ (tăng $0{,}5$).\n• Trung vị $Q_2$ và các tứ phân vị $Q_1, Q_3$ đều tăng thêm $0{,}5$.\n• Độ lệch của mỗi giá trị so với số trung bình không đổi:\n$$(x_i + 0{,}5) - (\\bar{x} + 0{,}5) = x_i - \\bar{x}.$$\nSuy ra phương sai $s^2$ và **độ lệch chuẩn $s$ không thay đổi**."
+  ],
+  "bode10-p6-b16-1": [
+    "Từ bảng biến thiên suy ra bề lõm hướng lên ($a > 0$) và đỉnh là $I(2; 1)$.\nKiểm tra đáp án C: $y = x^2 - 4x + 5$ có $a = 1 > 0$, $x_I = -\\frac{-4}{2} = 2$ và $y_I = 2^2 - 4(2) + 5 = 1$.",
+    "Từ bảng biến thiên suy ra bề lõm hướng lên ($a > 0$) và đỉnh là $I(2; 1)$.\nKiểm tra hàm số: $y = x^2 - 4x + 5$ có $a = 1 > 0$, $x_I = -\\frac{-4}{2} = 2$ và $y_I = 2^2 - 4(2) + 5 = 1$."
+  ],
+  "bode10-p10-26": [
+    "Thay $x = 1, y = -3$ vào hệ B:\n- $1 + (-3) - 6 = -8 \\le 0$ (đúng).\n- $4(1) + 2(-3) - 8 = -10 \\le 0$ (đúng).\nDo đó $(1; -3)$ là nghiệm của hệ bất phương trình ở phương án B.",
+    "Thay $x = 1, y = -3$ vào hệ đã chọn:\n- $1 + (-3) - 6 = -8 \\le 0$ (đúng).\n- $4(1) + 2(-3) - 8 = -10 \\le 0$ (đúng).\nDo đó $(1; -3)$ là nghiệm của hệ bất phương trình đang xét."
+  ],
+  "bode10-p11-26": [
+    "Độ chính xác của các phép đo được so sánh qua ước lượng sai số tương đối $\\delta \\le \\frac{d}{|a|}$:\n- Phương án A: $\\frac{0{,}1}{4{,}5} \\approx 2{,}22\\%$.\n- Phương án B: $\\frac{0{,}15}{6{,}5} \\approx 2{,}31\\%$.\n- Phương án C: $\\frac{0{,}2}{20{,}3} \\approx 0{,}99\\%$.\n- Phương án D: $\\frac{0{,}12}{4{,}2} \\approx 2{,}86\\%$.\nPhép đo C có sai số tương đối nhỏ nhất nên chính xác nhất.",
+    "So sánh các cận trên $d/|a|$ của sai số tương đối. Với phép đo $20{,}3\\text{ m}\\pm0{,}2\\text{ m}$, tỉ số là $0{,}2/20{,}3\\approx0{,}99\\%$, nhỏ hơn $2{,}22\\%$, $2{,}31\\%$ và $2{,}86\\%$ của ba phép đo còn lại."
+  ]
+};
+QUESTION_BANK.forEach((q, i) => {
+  const change = explanations42[q.id];
+  if (change && change[0] === q.explanation)
+    QUESTION_BANK[i] = { ...q, explanation: change[1] };
+});
+
+// Preserve original review sets. Prefer distinct exercises in new random draws.
+const families42 = new Map<string,string>();
+for (const pair of [["bode10-p3-b6-5", "bode10-p11-39"], ["bode10-p10-33", "bode10-p11-35"], ["mcq-6", "mcq-c3-1"], ["hk1-de8-c1-b1-mcq", "bode10-p1-b1-1"], ["bode10-p2-b4-5", "bode10-p10-36"]]) {
+  for (const id of pair) families42.set(id, pair[0]);
+}
+export function preferDistinct42(items: Question[], count: number): Question[] {
+  const seen = new Set<string>();
+  const first: Question[] = [], reserve: Question[] = [];
+  for (const item of items) {
+    const key = families42.get(item.id) ?? item.id;
+    if (seen.has(key)) reserve.push(item);
+    else { seen.add(key); first.push(item); }
+    if (first.length >= count) break;
+  }
+  return first.concat(reserve).slice(0, count);
+}
+
+
+// Toán 10A V04.3 BEGIN
+const solutions43: Record<string, [string, string]> = {
+  "c8p-b23-mcq-1": [
+    "Áp dụng quy tắc cộng: $8 + 7 = 15$ cách.",
+    "Chỉ chọn một bạn nên có hai trường hợp loại trừ nhau. Chọn một bạn nam có $8$ cách, chọn một bạn nữ có $7$ cách. Theo quy tắc cộng, có $8+7=15$ cách."
+  ],
+  "c8p-b23-mcq-2": [
+    "Áp dụng quy tắc nhân: $6 \\times 5 = 30$ cách.",
+    "Mỗi cặp cần đủ một nam và một nữ. Với mỗi cách chọn một trong $6$ bạn nam, ta có $5$ cách chọn bạn nữ đi cùng. Theo quy tắc nhân, có $6\\cdot5=30$ cặp."
+  ],
+  "c8p-b23-mcq-3": [
+    "Theo quy tắc nhân, số cách đi là $4 \\times 5 = 20$.",
+    "Hành trình qua $B$ gồm hai chặng. Mỗi đường từ $A$ đến $B$ ghép được với cả $5$ đường từ $B$ đến $C$. Vì có $4$ cách đi chặng đầu nên có $4\\cdot5=20$ hành trình."
+  ],
+  "c8p-b23-mcq-4": [
+    "Số cách chọn $1$ bộ trang phục là $5 \\times 4 = 20$.",
+    "Cố định một chiếc áo, Nam phối được $4$ bộ với $4$ chiếc quần. Có $5$ chiếc áo khác nhau nên số bộ là $5\\cdot4=20$."
+  ],
+  "c8p-b23-mcq-5": [
+    "Mỗi vị trí có $5$ cách chọn nên lập được $5 \\times 5 \\times 5 = 125$ số.",
+    "Cả $5$ chữ số đều khác $0$ nên đều dùng được ở hàng trăm. Vì được phép lặp chữ số nên hàng chục và hàng đơn vị vẫn có $5$ lựa chọn mỗi hàng. Có $5^3=125$ số."
+  ],
+  "c8p-b23-mcq-6": [
+    "Chọn chữ số hàng đơn vị trong $\\{2, 4, 6\\}$ ($3$ cách), sau đó chọn hàng chục khác hàng đơn vị ($5$ cách): $3 \\times 5 = 15$ số.",
+    "Chọn hàng đơn vị trước để bảo đảm số chẵn. Có $3$ lựa chọn là $2,4,6$. Loại chữ số đã chọn, còn $5$ cách chọn hàng chục. Vậy có $3\\cdot5=15$ số."
+  ],
+  "c8p-b23-mcq-7": [
+    "Số mã số là $26 \\times 10 \\times 9 = 2340$.",
+    "Chọn chữ cái có $26$ cách. Đây là mã nên chữ số đầu có thể bằng $0$, tức có $10$ cách chọn. Chữ số sau phải khác chữ số trước nên còn $9$ cách. Có $26\\cdot10\\cdot9=2340$ mã."
+  ],
+  "c8p-b23-mcq-8": [
+    "Hàng trăm khác $0$ có $4$ cách, hàng chục có $4$ cách, hàng đơn vị có $3$ cách: $4 \\times 4 \\times 3 = 48$ số.",
+    "Hàng trăm không thể là $0$ nên có $4$ lựa chọn. Hàng chục được dùng $0$ nhưng phải khác hàng trăm nên cũng có $4$ lựa chọn. Hàng đơn vị còn $3$ lựa chọn. Có $4\\cdot4\\cdot3=48$ số."
+  ],
+  "c8p-b23-tf-1": [
+    "Phân biệt quy tắc cộng (chia trường hợp) và quy tắc nhân (nhiều công đoạn liên tiếp).",
+    "Chọn một ly có $6+4+5=15$ cách. Chọn trà sữa và cà phê có $6\\cdot4=24$ cách, thêm nước ép có $24\\cdot5=120$ cách. Nếu chọn hai loại khác nhau, có ba cặp loại đồ uống nên phải cộng $6\\cdot4+6\\cdot5+4\\cdot5=74$ cách."
+  ],
+  "c8p-b23-tf-2": [
+    "Ứng dụng quy tắc nhân vào bài toán đếm số tự nhiên.",
+    "Khi được lặp chữ số có $6^3=216$ số. Khi các chữ số khác nhau có $6\\cdot5\\cdot4=120$ số. Nếu số lẻ, chọn đuôi $1,3,5$ trước nên có $3\\cdot5\\cdot4=60$ số. Nếu chia hết cho $5$, đuôi chỉ có thể là $5$ nên có $5\\cdot4=20$ số."
+  ],
+  "c8p-b23-tf-3": [
+    "Kết hợp quy tắc cộng và quy tắc nhân trong bài toán chọn đường đi.",
+    "Đi qua $B$ có $3\\cdot4=12$ cách. Kể thêm đường thẳng từ $A$ đến $C$ có $12+2=14$ cách. Đi và về qua $B$ có $12^2=144$ cách nếu được lặp đường. Nếu cấm lặp, lượt về chỉ còn $3$ cách đi từ $C$ đến $B$ và $2$ cách đi từ $B$ đến $A$, nên có $12\\cdot3\\cdot2=72$ cách."
+  ],
+  "c8p-b23-tf-4": [
+    "Áp dụng quy tắc cộng và quy tắc nhân cho bài toán chọn người.",
+    "Có $5+4+3=12$ thành viên. Chọn hai bạn khác khối có $5\\cdot4+5\\cdot3+4\\cdot3=47$ cách. Chọn mỗi khối một bạn có $5\\cdot4\\cdot3=60$ cách. Hai chức vụ khác nhau phải giao cho hai người nên có $12\\cdot11=132$ cách."
+  ],
+  "c8p-b23-short-1": [
+    "Hàng đơn vị bắt buộc là $5$ ($1$ cách), hàng trăm $4$ cách, hàng chục $3$ cách: $1 \\times 4 \\times 3 = 12$ số.",
+    "Số chia hết cho $5$ phải tận cùng bằng $0$ hoặc $5$. Tập đã cho không có $0$ nên cố định hàng đơn vị là $5$. Hàng trăm có $4$ cách chọn, hàng chục còn $3$ cách. Có $4\\cdot3=12$ số."
+  ],
+  "c8p-b23-short-2": [
+    "Số mã phòng là $4 \\times 5 \\times 4 = 80$.",
+    "Có $4$ cách chọn chữ cái và $5$ cách chọn chữ số đầu. Chữ số thứ hai phải khác chữ số đầu nên còn $4$ cách. Đổi vị trí hai chữ số tạo mã mới, vì thế có $4\\cdot5\\cdot4=80$ mã."
+  ],
+  "c8p-b23-short-3": [
+    "TH1 (tận cùng $0$): $4 \\times 3 \\times 1 = 12$ số. TH2 (tận cùng $2$ hoặc $4$): $2 \\times 3 \\times 3 = 18$ số. Tổng: $12 + 18 = 30$ số.",
+    "Tách theo hàng đơn vị vì $0$ không thể đứng ở hàng trăm. Nếu tận cùng bằng $0$, có $4\\cdot3=12$ số. Nếu tận cùng bằng $2$ hoặc $4$, mỗi đuôi còn $3$ cách chọn hàng trăm khác $0$ và $3$ cách chọn hàng chục, kể cả $0$. Tổng cộng có $12+2\\cdot3\\cdot3=30$ số."
+  ],
+  "c8p-b23-short-4": [
+    "Mỗi ước có dạng $2^a \\cdot 3^b$ với $a \\in \\{0; 1; 2; 3\\}$ ($4$ cách) và $b \\in \\{0; 1; 2\\}$ ($3$ cách), nên có $4 \\times 3 = 12$ ước.",
+    "Mỗi ước dương của $72$ viết duy nhất dưới dạng $2^a3^b$ với $a\\in\\{0,1,2,3\\}$ và $b\\in\\{0,1,2\\}$. Hai số mũ được chọn độc lập, kể cả giá trị $0$. Vậy có $4\\cdot3=12$ ước dương."
+  ],
+  "c8p-b24-mcq-1": [
+    "$P_5 = 5! = 5 \\cdot 4 \\cdot 3 \\cdot 2 \\cdot 1 = 120$.",
+    "Xếp cả $5$ phần tử vào $5$ vị trí. Vị trí đầu có $5$ cách chọn, mỗi vị trí sau giảm một lựa chọn vì không được lặp. Vậy $P_5=5!=5\\cdot4\\cdot3\\cdot2\\cdot1=120$."
+  ],
+  "c8p-b24-mcq-2": [
+    "$A_7^3 = 7 \\cdot 6 \\cdot 5 = 210$.",
+    "Chỉnh hợp có xét thứ tự. Điền lần lượt ba vị trí bằng ba phần tử khác nhau trong $7$ phần tử, ta có $7$, $6$ rồi $5$ lựa chọn. Do đó $A_7^3=7\\cdot6\\cdot5=210$."
+  ],
+  "c8p-b24-mcq-3": [
+    "$C_8^3 = \\dfrac{8 \\cdot 7 \\cdot 6}{3!} = 56$.",
+    "Nếu xét thứ tự, có $8\\cdot7\\cdot6$ cách chọn. Mỗi nhóm ba phần tử được đếm $3!$ lần do đổi thứ tự. Chia để loại các lần đếm lặp, ta được $C_8^3=\\dfrac{8\\cdot7\\cdot6}{3!}=56$."
+  ],
+  "c8p-b24-mcq-4": [
+    "Chọn không thứ tự $3$ từ $10$ học sinh: $C_{10}^3 = 120$ cách.",
+    "Ba đại biểu có vai trò như nhau. Đổi thứ tự gọi tên vẫn được cùng một nhóm nên dùng tổ hợp. Số nhóm là $C_{10}^3=\\dfrac{10\\cdot9\\cdot8}{3\\cdot2\\cdot1}=120$."
+  ],
+  "c8p-b24-mcq-5": [
+    "Chọn có phân công thứ tự chức vụ: $A_{10}^3 = 10 \\cdot 9 \\cdot 8 = 720$ cách.",
+    "Đổi chức vụ giữa hai bạn sẽ tạo một cách phân công mới. Chọn lớp trưởng có $10$ cách, lớp phó còn $9$ cách và bí thư còn $8$ cách. Số cách là $A_{10}^3=10\\cdot9\\cdot8=720$."
+  ],
+  "c8p-b24-mcq-6": [
+    "Không có $3$ điểm nào thẳng hàng nên mỗi tổ hợp chập $3$ của $8$ điểm tạo $1$ tam giác: $C_8^3 = 56$.",
+    "Một đường thẳng cắt đường tròn tại nhiều nhất hai điểm nên không có ba điểm đã cho thẳng hàng. Mỗi bộ ba điểm xác định đúng một tam giác. Có $C_8^3=\\dfrac{8\\cdot7\\cdot6}{6}=56$ tam giác."
+  ],
+  "c8p-b24-mcq-7": [
+    "Vectơ có thứ tự điểm đầu – điểm cuối nên số vectơ là $A_6^2 = 6 \\cdot 5 = 30$.",
+    "Đếm theo cặp điểm đầu và điểm cuối có thứ tự. Chọn điểm đầu có $6$ cách. Để vectơ khác vectơ không, điểm cuối phải khác điểm đầu nên còn $5$ cách. Có $6\\cdot5=30$ cặp. Các cặp khác nhau vẫn có thể biểu diễn hai vectơ bằng nhau."
+  ],
+  "c8p-b24-mcq-8": [
+    "Số đường chéo bằng số đoạn nối $2$ đỉnh trừ đi số cạnh: $C_{10}^2 - 10 = 45 - 10 = 35$.",
+    "Chọn hai đỉnh bất kỳ tạo được một cạnh hoặc một đường chéo. Có $C_{10}^2=45$ đoạn thẳng như vậy. Loại $10$ cạnh của đa giác, còn $45-10=35$ đường chéo."
+  ],
+  "c8p-b24-tf-1": [
+    "Ôn tập công thức và mối liên hệ giữa chỉnh hợp, tổ hợp.",
+    "Tập con không xét thứ tự nên có $C_{10}^4=210$ tập con gồm bốn phần tử. Mỗi bộ ba có một phần bù gồm bảy phần tử nên $C_{10}^3=C_{10}^7=120$. Chỉnh hợp xét thứ tự, do đó $A_{10}^2=10\\cdot9=90$ và $A_{10}^3=3!\\cdot120=720$."
+  ],
+  "c8p-b24-tf-2": [
+    "Áp dụng hoán vị, phương pháp buộc phần tử và phương pháp phần bù.",
+    "Xếp tự do có $6!=720$ cách. Ghép hai bạn nữ thành một khối thì có $5!$ cách xếp các khối và $2!$ cách đổi chỗ trong khối. Vậy có $240$ cách đứng cạnh nhau và $720-240=480$ cách không đứng cạnh nhau. Nếu hai bạn nữ ở hai đầu thì có $2!\\cdot4!=48$ cách."
+  ],
+  "c8p-b24-tf-3": [
+    "Sử dụng tổ hợp và nguyên lý phần bù để đếm cách chọn nhóm.",
+    "Chọn tùy ý có $C_{25}^4=12650$ đội. Chọn hai nam và hai nữ có $C_{15}^2C_{10}^2=4725$ đội. Có $C_{15}^4=1365$ đội toàn nam. Muốn có ít nhất một nữ, loại các đội toàn nam, được $12650-1365=11285$ đội."
+  ],
+  "c8p-b24-tf-4": [
+    "Bài toán đếm hình học kết hợp tổ hợp và trừ trường hợp thẳng hàng.",
+    "Có $C_{10}^2=45$ đoạn thẳng. Bốn điểm thẳng hàng tạo $6$ đoạn nhưng chỉ một đường thẳng nên có $45-6+1=40$ đường thẳng. Bỏ các bộ ba thẳng hàng còn $C_{10}^3-C_4^3=116$ tam giác. Nếu xét thứ tự hai đầu mút thì có $10\\cdot9=90$ cặp điểm khác nhau."
+  ],
+  "c8p-b24-short-1": [
+    "$\\dfrac{n(n - 1)}{2} = 36 \\Leftrightarrow n(n - 1) = 72 = 9 \\cdot 8 \\Rightarrow n = 9$.",
+    "Với $n\\ge2$, ta có $C_n^2=\\dfrac{n(n-1)}{2}$. Suy ra $n(n-1)=72$, hay $(n-9)(n+8)=0$. Hai nghiệm là $9$ và $-8$. Chỉ $n=9$ thỏa mãn điều kiện."
+  ],
+  "c8p-b24-short-2": [
+    "Buộc $3$ cuốn Văn thành $1$ khối ($3! = 6$ cách), xếp cùng $5$ cuốn Toán ($6! = 720$ cách): $720 \\times 6 = 4320$ cách.",
+    "Gộp ba cuốn Văn thành một khối. Xếp khối này cùng năm cuốn Toán có $6!$ cách. Với mỗi cách xếp, ba cuốn Văn khác nhau còn có thể đổi chỗ trong khối theo $3!$ cách. Tổng cộng có $6!\\cdot3!=4320$ cách."
+  ],
+  "c8p-b24-short-3": [
+    "Lấy tổng cách chọn trừ đi $2$ trường hợp cùng màu: $C_{11}^4 - C_6^4 - C_5^4 = 330 - 15 - 5 = 310$ cách.",
+    "Lấy đồng thời nên không xét thứ tự. Trong $C_{11}^4=330$ cách lấy, có $C_6^4=15$ cách chỉ lấy bi đỏ và $C_5^4=5$ cách chỉ lấy bi xanh. Hai trường hợp này rời nhau, nên có $330-15-5=310$ cách lấy đủ hai màu."
+  ],
+  "c8p-b24-short-4": [
+    "Mỗi trận đấu tương ứng với $1$ tổ hợp chập $2$ của $12$ đội: $C_{12}^2 = 66$ trận.",
+    "Mỗi đội gặp $11$ đối thủ. Tích $12\\cdot11$ đếm mỗi trận hai lần, một lần cho mỗi đội tham gia. Vậy số trận là $\\dfrac{12\\cdot11}{2}=66$."
+  ],
+  "c8p-b25-mcq-1": [
+    "Khai triển $(a + b)^n$ có $n + 1$ số hạng; với $n = 5$ có $5 + 1 = 6$ số hạng.",
+    "Số hạng thứ $k+1$ là $C_5^k(3x)^{5-k}(-2)^k$ với $k=0,1,\\ldots,5$. Số mũ của $x$ lần lượt từ $5$ đến $0$, không có hai số hạng nào đồng dạng. Vậy có $6$ số hạng."
+  ],
+  "c8p-b25-mcq-2": [
+    "Ứng với $k = 2$: $C_5^2 x^3 \\cdot 2^2 = 10 \\cdot 4 x^3 = 40 x^3$.",
+    "Để có $x^3$, chọn $x$ từ ba thừa số và chọn $2$ từ hai thừa số còn lại. Có $C_5^2$ cách chọn vị trí lấy $2$. Vậy hệ số của $x^3$ là $C_5^2\\cdot2^2=10\\cdot4=40$."
+  ],
+  "c8p-b25-mcq-3": [
+    "Ứng với $k = 2$: $C_4^2 (2x)^2 (-1)^2 = 6 \\cdot 4 \\cdot 1 \\cdot x^2 = 24x^2$.",
+    "Muốn có $x^2$ phải lấy hai thừa số $2x$ và hai thừa số $-1$. Số hạng tương ứng là $C_4^2(2x)^2(-1)^2=24x^2$. Do đó hệ số cần tìm là $24$."
+  ],
+  "c8p-b25-mcq-4": [
+    "Ứng với $k = 1$: $C_5^1 (3x)^4 (-1)^1 = 5 \\cdot 81 \\cdot (-1) x^4 = -405 x^4$.",
+    "Để được $x^4$, lấy $3x$ bốn lần và $-1$ một lần. Có $5$ vị trí để lấy $-1$ nên hệ số mang dấu âm và bằng $5\\cdot3^4\\cdot(-1)=-405$."
+  ],
+  "c8p-b25-mcq-5": [
+    "$T_{k+1} = C_4^k x^{4 - 2k} 2^k$. Cho $4 - 2k = 0 \\Rightarrow k = 2$, số hạng không chứa $x$ là $C_4^2 \\cdot 2^2 = 24$.",
+    "Khi chọn $\\dfrac{2}{x}$ từ $k$ thừa số, số hạng thu được là $C_4^k2^kx^{4-2k}$. Để không chứa $x$ cần $4-2k=0$, tức $k=2$. Số hạng đó bằng $C_4^2\\cdot2^2=24$."
+  ],
+  "c8p-b25-mcq-6": [
+    "Thay $x = 1$ vào $(2x - 3)^5$, ta được tổng các hệ số bằng $(2 - 3)^5 = (-1)^5 = -1$.",
+    "Gọi $P(x)=(2x-3)^5$. Khi thay $x=1$, mỗi lũy thừa của $x$ đều bằng $1$, nên $P(1)$ chính là tổng các hệ số. Vậy tổng bằng $(2-3)^5=(-1)^5=-1$."
+  ],
+  "c8p-b25-mcq-7": [
+    "Ta có $S = (1 + 1)^5 = 2^5 = 32$.",
+    "Theo nhị thức Newton, $(1+x)^5=\\sum_{k=0}^{5}C_5^kx^k$. Để mỗi hệ số xuất hiện đúng một lần, thay $x=1$. Khi đó $S=(1+1)^5=32$."
+  ],
+  "c8p-b25-mcq-8": [
+    "$(1 + 0{,}01)^5 \\approx 1 + 5 \\cdot 0{,}01 = 1{,}05$.",
+    "Hai số hạng đầu của $(1+t)^5$ là $1$ và $5t$. Với $t=0{,}01$, bỏ các số hạng chứa $t^2$ trở lên, ta được $1{,}01^5\\approx1+5\\cdot0{,}01=1{,}05$. Đây là giá trị gần đúng vì các số hạng bị bỏ đều dương."
+  ],
+  "c8p-b25-tf-1": [
+    "Khai triển $(2x - 3)^4 = 16x^4 - 96x^3 + 216x^2 - 216x + 81$.",
+    "Theo nhị thức Newton, số hạng thứ $k+1$ là $C_4^k(2x)^{4-k}(-3)^k$ với $k$ từ $0$ đến $4$. Khai triển có năm số hạng, hai số hạng đầu là $16x^4-96x^3$. Hệ số của $x^3$ âm do có một thừa số $-3$. Tổng hệ số bằng $(2-3)^4=1$."
+  ],
+  "c8p-b25-tf-2": [
+    "Xác định các hệ số trong khai triển nhị thức hai biến.",
+    "Chọn $2y$ từ $k$ trong năm thừa số, ta được $C_5^k2^kx^{5-k}y^k$. Với $k=2$ và $k=4$, các hệ số lần lượt là $10\\cdot4=40$ và $5\\cdot16=80$. Khi $k=5$, số hạng cuối là $(2y)^5=32y^5$."
+  ],
+  "c8p-b25-tf-3": [
+    "Tìm số hạng không chứa $x$ và hệ số của $x^m$ trong khai triển có biến ở mẫu.",
+    "Chọn $-\\dfrac1x$ đúng $k$ lần thì số mũ của $x$ là $(4-k)-k=4-2k$. Số hạng tương ứng là $C_4^k2^{4-k}(-1)^kx^{4-2k}$. Với $k=2$ ta có hằng số $24$. Với $k=1$ ta được $-32x^2$ nên hệ số của $x^2$ là $-32$."
+  ],
+  "c8p-b25-tf-4": [
+    "Vận dụng tính đối xứng của nhị thức Newton để rút gọn biểu thức chứa căn.",
+    "Đặt $u=\\sqrt2$. Khi cộng $(u+1)^4$ và $(u-1)^4$, các số hạng chứa $u^3$ và $u$ trái dấu nên triệt tiêu. Còn lại $A=2(u^4+6u^2+1)=2(4+12+1)=34$. Vậy $A$ là số nguyên, cũng là số hữu tỉ."
+  ],
+  "c8p-b25-short-1": [
+    "Ứng với $k = 2$: $C_5^2 \\cdot 2^3 \\cdot 3^2 = 10 \\cdot 8 \\cdot 9 = 720$.",
+    "Để có $x^3$, chọn $2x$ từ ba thừa số và $3$ từ hai thừa số còn lại. Số hạng tương ứng là $C_5^3(2x)^3\\cdot3^2=720x^3$. Hệ số cần tìm là $720$."
+  ],
+  "c8p-b25-short-2": [
+    "Ứng với $k = 3$: $C_5^3 \\cdot 1^2 \\cdot (-3)^3 = 10 \\cdot (-27) = -270$.",
+    "Chọn hai thừa số lấy $x$, ba thừa số còn lại lấy $-3$. Vì $(-3)^3=-27$, hệ số của $x^2$ là $C_5^2(-3)^3=10\\cdot(-27)=-270$."
+  ],
+  "c8p-b25-short-3": [
+    "Thay $x = 1$: tổng các hệ số bằng $(4 \\cdot 1 - 1)^4 = 3^4 = 81$.",
+    "Đặt $P(x)=(4x-1)^4$. Thay $x=1$ để tất cả các lũy thừa của $x$ đều bằng $1$. Tổng các hệ số bằng $P(1)=(4-1)^4=3^4=81$."
+  ],
+  "c8p-b25-short-4": [
+    "Nhận dạng nhị thức Newton: $S = (3 - 1)^4 = 2^4 = 16$.",
+    "Dấu của các số hạng luân phiên vì mỗi số hạng có thừa số $(-1)^k$. Viết $S=\\sum_{k=0}^4 C_4^k3^{4-k}(-1)^k$, ta nhận ra khai triển Newton của $(3-1)^4$. Vậy $S=2^4=16$."
+  ]
+};
+QUESTION_BANK.forEach((question, index) => {
+  const revision = solutions43[question.id];
+  if (revision && question.explanation === revision[0]) {
+    QUESTION_BANK[index] = { ...question, explanation: revision[1] };
+  }
+});
+// Toán 10A V04.3 END
 
 
 

@@ -422,6 +422,27 @@ async function prepareSingleWordImage(img: QuestionImage): Promise<PreparedWordI
   return null;
 }
 
+// Local image ids such as figure733 recur across independent questions.
+function figureKey735(q:Question, id:string){return JSON.stringify([q.id,id]);}
+function solution735(q:Question){
+  const body=q.explanation?.trim()||'';
+  if(q.type!=='true_false')return body;
+  const notes=(q.tfStatements||[]).map((st,i)=>st.explanation?.trim()
+    ? String.fromCharCode(97+i)+') '+(st.isCorrect?'Đúng. ':'Sai. ')+st.explanation.trim():'');
+  return [body,...notes].filter(Boolean).join('\n');
+}
+function shortKey735(q:Question):ParagraphChild[]{
+  const key=(q.shortAnswerKey||'').trim();
+  const frac=/^([+-]?)(\d+)\s*\/\s*(\d+)$/.exec(key);
+  if(frac)return [buildDocxMath(frac[1]+'\\frac{'+frac[2]+'}{'+frac[3]+'}')];
+  if(/^[+-]?\d+([.,]\d+)?$/.test(key))return [buildDocxMath(key)];
+  return parseRichLineToChildren(key||'—',{size:SMALL_SIZE,bold:true},undefined,q.preservedOmmlMap);
+}
+function lines735(text:string){
+  // Preserve TeX row separators, but avoid splitting a block across paragraphs.
+  return text.replace(/\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|\$[^$]+?\$/g,
+   part=>part.replace(/\r?\n/g,' ')).split(/\r?\n/);
+}
 async function prepareWordImagesMap(questions: Question[]): Promise<Map<string, PreparedWordImage>> {
   const map = new Map<string, PreparedWordImage>();
   const seen = new Set<string>();
@@ -429,12 +450,14 @@ async function prepareWordImagesMap(questions: Question[]): Promise<Map<string, 
 
   for (const q of questions) {
     for (const img of q.images || []) {
-      if (!img?.id || seen.has(img.id)) continue;
-      seen.add(img.id);
+      if (!img?.id) continue;
+      const scoped=figureKey735(q,img.id);
+      if(seen.has(scoped))continue;
+      seen.add(scoped);
       tasks.push(
         prepareSingleWordImage(img)
           .then((prepared) => {
-            if (prepared) map.set(img.id, prepared);
+            if(prepared){map.set(scoped,prepared);if(!map.has(img.id))map.set(img.id,prepared);}
           })
           .catch(() => {})
       );
@@ -461,7 +484,7 @@ function buildStandaloneImageParagraphs(
   const out: Paragraph[] = [];
   q.images.forEach((img) => {
     if (!img?.id || combined.includes(`[[IMG:${img.id}]]`)) return;
-    const prepared = imageMap.get(img.id);
+    const prepared = imageMap.get(figureKey735(q,img.id)) || imageMap.get(img.id);
     if (!prepared) return;
     const oleMarker = prepared.oleAsset ? registerOlePlaceholder(prepared.oleAsset) : null;
     if (oleMarker) {
@@ -818,7 +841,7 @@ function buildRichParagraphs(
     ommlMap?: Record<string, string>;
   } = {}
 ): Paragraph[] {
-  const lines = (text || '').split(/\r?\n/);
+  const lines = lines735(text || '');
   return lines.map((line, idx) => {
     const children: ParagraphChild[] = [];
     if (idx === 0 && options.prefixRuns) {
@@ -828,6 +851,9 @@ function buildRichParagraphs(
 
     return new Paragraph({
       children,
+      keepLines: line.length<360,
+      widowControl: true,
+      alignment: !(idx===0&&options.prefixRuns?.length) && /^(?:\$\$[^$]+\$\$|\\\[.*\\\])$/.test(line.trim()) ? AlignmentType.CENTER : undefined,
       keepNext: options.keepNext,
       indent: options.indentLeft ? { left: options.indentLeft } : undefined,
       spacing: {
@@ -1284,50 +1310,29 @@ function buildExamPaperWordChildren(
         ...buildStandaloneImageParagraphs(q, imageMap)
       );
 
-      const opts = q.options || [];
-      const isCompact = opts.length === 4 && opts.every((o) => o.length <= 38 && !o.includes('\\begin{') && !o.includes('[[IMG:'));
-
-      if (isCompact) {
-        children.push(
-          new Table({
-            width: { size: 100, type: WidthType.PERCENTAGE },
-            layout: TableLayoutType.FIXED,
-            borders: NO_BORDERS,
-            rows: [
-              new TableRow({
-                children: [0, 1].map(
-                  (i) =>
-                    new TableCell({
-                      width: { size: 50, type: WidthType.PERCENTAGE },
-                      margins: { top: 20, bottom: 20, left: 180, right: 80 },
-                      children: buildRichParagraphs(opts[i] || '', { spacingAfter: 20, imageMap, ommlMap }),
-                    })
-                ),
-              }),
-              new TableRow({
-                children: [2, 3].map(
-                  (i) =>
-                    new TableCell({
-                      width: { size: 50, type: WidthType.PERCENTAGE },
-                      margins: { top: 20, bottom: 40, left: 180, right: 80 },
-                      children: buildRichParagraphs(opts[i] || '', { spacingAfter: 20, imageMap, ommlMap }),
-                    })
-                ),
-              }),
-            ],
-          })
-        );
-      } else {
-        opts.forEach((opt) => {
-          children.push(
-            ...buildRichParagraphs(opt, {
-              indentLeft: 320,
-              spacingAfter: 40,
-              imageMap,
-              ommlMap,
-            })
-          );
-        });
+      const opts=(q.options||[]).map((o,i)=>String.fromCharCode(65+i)+'. '+o.replace(/^[A-D][.):]\s*/,'').trim());
+      const simple=opts.length===4&&opts.every(o=>!/[\r\n]|\\begin|\[\[IMG:|\$\$/.test(o));
+      const cols=simple&&opts.every(o=>o.length<=13&&!/\\|\^|_/.test(o))?4:
+        simple&&opts.every(o=>o.length<=34)?2:1;
+      if(cols===1){
+        opts.forEach((o,i)=>children.push(...buildRichParagraphs(o,{
+          indentLeft:320,spacingAfter:45,imageMap,ommlMap,keepNext:i<opts.length-1&&opts.every(x=>x.length<120)
+        })));
+      }else{
+        children.push(new Table({
+          width:{size:100,type:WidthType.PERCENTAGE},layout:TableLayoutType.FIXED,borders:NO_BORDERS,
+          columnWidths:Array(cols).fill(Math.floor(9812/cols)),
+          rows:Array.from({length:4/cols},(_,row)=>new TableRow({
+            cantSplit:true,
+            children:opts.slice(row*cols,(row+1)*cols).map(o=>new TableCell({
+              width:{size:100/cols,type:WidthType.PERCENTAGE},verticalAlign:VerticalAlign.CENTER,
+              margins:{top:25,bottom:40,left:100,right:60},
+              children:buildRichParagraphs('**'+o.slice(0,2)+'**'+o.slice(2),{
+                spacingAfter:20,imageMap,ommlMap,keepNext:row<4/cols-1
+              })
+            }))
+          }))
+        }));
       }
     });
   }
@@ -1385,6 +1390,7 @@ function buildExamPaperWordChildren(
       );
 
       const headerRow = new TableRow({
+        cantSplit:true,
         tableHeader: true,
         children: [
           new TableCell({
@@ -1446,6 +1452,7 @@ function buildExamPaperWordChildren(
       const stmtRows = (q.tfStatements || []).map((stmt, sIdx) => {
         const letter = String.fromCharCode(97 + sIdx);
         return new TableRow({
+              cantSplit:true,
           children: [
             new TableCell({
               width: { size: 78, type: WidthType.PERCENTAGE },
@@ -1860,7 +1867,7 @@ function buildExamPaperWordChildren(
                       ],
                     }),
                     ...slice.map((q) => {
-                      const letter = String.fromCharCode(65 + (q.correctOptionIndex ?? 0));
+                      const letter = 'ABCD'[q.correctOptionIndex ?? -1] || '—';
                       return new TableCell({
                         width: { size: colW, type: WidthType.PERCENTAGE },
                         verticalAlign: VerticalAlign.CENTER,
@@ -2117,11 +2124,7 @@ function buildExamPaperWordChildren(
                             new Paragraph({
                               alignment: AlignmentType.CENTER,
                               children: [
-                                new TextRun({
-                                  text: q.shortAnswerKey || '',
-                                  font: FONT_FAMILY,
-                                  size: SMALL_SIZE,
-                                }),
+                                ...shortKey735(q),
                               ],
                             }),
                           ],
@@ -2291,7 +2294,7 @@ function buildExamPaperWordChildren(
       );
 
       const hasObjectiveExplanations = [...mcqList, ...tfList, ...shortList].some((q) =>
-        Boolean(q.explanation?.trim())
+        Boolean(solution735(q))
       );
       if (hasObjectiveExplanations) {
         children.push(
@@ -2313,9 +2316,9 @@ function buildExamPaperWordChildren(
 
         const appendObjSol = (list: Question[], prefix: string) => {
           list.forEach((q, idx) => {
-            if (!q.explanation?.trim()) return;
+            if (!solution735(q)) return;
             children.push(
-              ...buildRichParagraphs(q.explanation, {
+              ...buildRichParagraphs(solution735(q), {
                 prefixRuns: [
                   new TextRun({
                     text: `${prefix} — Câu ${idx + 1}: `,
@@ -2335,7 +2338,7 @@ function buildExamPaperWordChildren(
           });
         };
 
-        if (mcqList.length > 0) appendObjSol(mcqList, 'Phần I (MCQ)');
+        if (mcqList.length > 0) appendObjSol(mcqList, 'Phần I (Trắc nghiệm)');
         if (tfList.length > 0) appendObjSol(tfList, 'Phần II (Đúng/Sai)');
         if (shortList.length > 0) appendObjSol(shortList, 'Phần III (Trả lời ngắn)');
       }
@@ -2391,7 +2394,7 @@ function buildExamPaperWordChildren(
         for (let i = 0; i < mcqList.length; i += colsPerRow) {
           const slice = mcqList.slice(i, i + colsPerRow);
           const cells = slice.map((q, offset) => {
-            const letter = String.fromCharCode(65 + (q.correctOptionIndex ?? 0));
+            const letter = 'ABCD'[q.correctOptionIndex ?? -1] || '—';
             return new TableCell({
               width: { size: Math.floor(100 / colsPerRow), type: WidthType.PERCENTAGE },
               margins: { top: 50, bottom: 50, left: 60, right: 60 },
@@ -2460,6 +2463,7 @@ function buildExamPaperWordChildren(
                 .map((s, sIdx) => `${String.fromCharCode(97 + sIdx)}) ${s.isCorrect ? 'Đúng' : 'Sai'}`)
                 .join('   |   ');
               return new TableRow({
+              cantSplit:true,
                 children: [
                   new TableCell({
                     width: { size: 16, type: WidthType.PERCENTAGE },
@@ -2545,13 +2549,7 @@ function buildExamPaperWordChildren(
                       children: [
                         new Paragraph({
                           children: [
-                            new TextRun({
-                              text: q.shortAnswerKey || '',
-                              font: FONT_FAMILY,
-                              size: SMALL_SIZE,
-                              bold: true,
-                              color: '047857',
-                            }),
+                            ...shortKey735(q),
                           ],
                         }),
                       ],
@@ -2584,8 +2582,8 @@ function buildExamPaperWordChildren(
         list.forEach((q, idx) => {
           const bodyText =
             q.type === 'essay' && q.essaySolution
-              ? `${q.essaySolution}${q.explanation ? `\nGhi chú: ${q.explanation}` : ''}`
-              : q.explanation;
+              ? `${q.essaySolution}${q.explanation && q.explanation.trim()!==q.essaySolution.trim() ? `\nGhi chú: ${q.explanation}` : ''}`
+              : solution735(q);
 
           children.push(
             ...buildRichParagraphs(bodyText, {
@@ -2599,8 +2597,9 @@ function buildExamPaperWordChildren(
                 }),
               ],
               style: { size: SMALL_SIZE },
-              spacingBefore: 60,
-              spacingAfter: 60,
+              spacingBefore: 95,
+              spacingAfter: 65,
+              ommlMap:q.preservedOmmlMap,
               imageMap,
             })
           );
@@ -2644,7 +2643,7 @@ function buildExamPaperWordChildren(
         });
       };
 
-      if (mcqList.length > 0) appendDetailedSolutions(mcqList, 'Phần I (MCQ)');
+      if (mcqList.length > 0) appendDetailedSolutions(mcqList, 'Phần I (Trắc nghiệm)');
       if (tfList.length > 0) appendDetailedSolutions(tfList, 'Phần II (Đúng/Sai)');
       if (shortList.length > 0) appendDetailedSolutions(shortList, 'Phần III (Trả lời ngắn)');
       if (essayList.length > 0) appendDetailedSolutions(essayList, 'Phần IV (Tự luận)');
@@ -6041,3 +6040,135 @@ export async function exportMarkdownTextToWord(options: {
 
 
 
+
+// V07.3.6 • Work only on the final teacher-reviewed questions.
+import {seededRandom as seed736, shuffleArray as permute736} from './storageService';
+type Batch736={start:string;count:number;questions:boolean;choices:boolean;statements:boolean};
+const parts736:QuestionType[]=['mcq','true_false','short_answer','essay'];
+function option736(s:string){return s.replace(/^[A-D][.):]\s*/,'').trim()}
+function clean736(s:string){return s.normalize('NFC').trim().replace(/\s+/g,' ')}
+function validate736(qs:Question[]){
+  if(!qs.length)throw Error('Hãy tạo đề trước khi xuất ZIP.');
+  const seen=new Set<string>();
+  qs.forEach((q,i)=>{
+    const fail=(msg:string)=>{throw Error('Mục '+(i+1)+' · '+msg)};
+    if(!q.id||seen.has(q.id)||!parts736.includes(q.type)||!q.prompt?.trim())fail('Kiểm tra mã câu, loại câu và nội dung.');
+    seen.add(q.id);
+    if(q.type==='mcq'){
+      const opts=(q.options||[]).map(s=>clean736(option736(s||'')));
+      if(opts.length!==4||opts.includes('')||new Set(opts).size!==4||![0,1,2,3].includes(q.correctOptionIndex??-1))
+        fail('Cần 4 phương án khác nhau và một đáp án đúng.');
+    }
+    if(q.type==='true_false'){
+      const a=q.tfStatements||[];
+      if(a.length!==4||a.some(s=>!s.statement?.trim()||typeof s.isCorrect!=='boolean')||new Set(a.map(s=>clean736(s.statement))).size!==4)
+        fail('Kiểm tra đủ 4 ý khác nhau và đáp án Đúng/Sai.');
+    }
+    if(q.type==='short_answer'&&!q.shortAnswerKey?.trim())fail('Thiếu đáp số.');
+    if(q.type==='essay'&&!(q.essaySolution?.trim()||q.explanation?.trim()||q.essayRubric?.length))fail('Thiếu hướng dẫn chấm tự luận.');
+  });
+}
+function variant736(source:Question[],opt:Batch736,code:string,attempt:number){
+  const rng=seed736('V736/'+code+'/'+attempt);
+  return parts736.flatMap(t=>{
+    const a=source.filter(q=>q.type===t);
+    return opt.questions&&t!=='essay'?permute736(a,rng):a;
+  }).map((q):Question=>{
+    if(q.type==='mcq'&&opt.choices){
+      const order=permute736([0,1,2,3],rng);
+      return {...q,options:order.map((j,i)=>'ABCD'[i]+'. '+option736(q.options![j])),correctOptionIndex:order.indexOf(q.correctOptionIndex!)};
+    }
+    if(q.type==='true_false'&&opt.statements)return {...q,tfStatements:permute736(q.tfStatements!,rng)};
+    return q;
+  });
+}
+function audit736(source:Question[],out:Question[]){
+  const map=new Map(source.map(q=>[q.id,q]));
+  for(const item of out){
+    const q=map.get(item.id);
+    if(!q||q.type!==item.type||q.prompt!==item.prompt)throw Error('Sai danh sách câu.');
+    map.delete(item.id);
+    if(q.type==='mcq'){
+      const a=q.options!.map(option736),b=item.options!.map(option736);
+      if(a[q.correctOptionIndex!]!==b[item.correctOptionIndex!]||JSON.stringify(a.sort())!==JSON.stringify(b.sort()))throw Error('Sai ánh xạ đáp án trắc nghiệm.');
+    }
+    if(q.type==='true_false'){
+      const tuple=(s:NonNullable<Question['tfStatements']>[number])=>JSON.stringify([s.statement,s.isCorrect]);
+      if(JSON.stringify(q.tfStatements!.map(tuple).sort())!==JSON.stringify(item.tfStatements!.map(tuple).sort()))throw Error('Sai ánh xạ Đúng/Sai.');
+    }
+    if(q.shortAnswerKey!==item.shortAnswerKey||q.essaySolution!==item.essaySolution)throw Error('Sai đáp án.');
+  }
+  if(map.size)throw Error('Có câu bị thiếu.');
+}
+function summary736(config:ExamConfig,variants:{code:string;items:Question[]}[]){
+  const children:(Paragraph|Table)[]=[];
+  const line=(text:string,title=false)=>new Paragraph({keepNext:title,spacing:{before:title?180:65,after:80},children:[new TextRun({text,font:FONT_FAMILY,size:title?28:24,bold:title,color:title?'153963':'18334D'})]});
+  children.push(line('BẢNG ĐÁP ÁN TỔNG HỢP',true),line(config.title+'  •  '+variants.length+' mã đề  •  Dành cho giáo viên'));
+  const essays=variants[0].items.filter(q=>q.type==='essay');
+  const widths=[1250,1800,6660];
+  const row=(values:string[],head=false,alt=false)=>new TableRow({cantSplit:true,tableHeader:head,children:values.map((text,i)=>new TableCell({
+    width:{size:widths[i],type:WidthType.DXA},verticalAlign:VerticalAlign.CENTER,
+    shading:{type:ShadingType.CLEAR,fill:head?'17476F':alt?'EDF5FB':'FFFFFF',color:'auto'},
+    margins:{top:75,bottom:75,left:110,right:90},
+    children:[new Paragraph({spacing:{after:0},children:[new TextRun({text,font:FONT_FAMILY,size:23,bold:head||i===0,color:head?'FFFFFF':'14334D'})]})]
+  }))});
+  const rows=[row(['Mã đề','Phần','Đáp án theo thứ tự câu'],true)];
+  variants.forEach(({code,items},index)=>{
+    parts736.slice(0,3).forEach((type,k)=>{
+      const answers=items.filter(q=>q.type===type).map((q,i)=>{
+        if(type==='mcq')return (i+1)+'ABCD'[q.correctOptionIndex!];
+        const value=type==='true_false'?q.tfStatements!.map(s=>s.isCorrect?'Đ':'S').join(''):q.shortAnswerKey!.trim();
+        return (i+1)+') '+value;
+      });
+      const size=[10,4,4][k];
+      for(let i=0;i<answers.length;i+=size)rows.push(row([code,['I. Chọn','II. Đ/S','III. Ngắn'][k],answers.slice(i,i+size).join('     ')],false,index%2===1));
+    });
+  });
+  if(variants[0].items.some(q=>q.type==='true_false'))children.push(line('Phần II ghi theo thứ tự a, b, c, d. Đ là đúng, S là sai.'));
+  if(rows.length>1)children.push(new Table({width:{size:9710,type:WidthType.DXA},columnWidths:widths,layout:TableLayoutType.FIXED,borders:THIN_GRID_BORDERS,rows}));
+  if(essays.length){
+    children.push(line('IV. Tự luận · Chung cho tất cả mã đề',true));
+    essays.forEach((q,i)=>{
+      children.push(line('Câu '+(i+1)+' ('+formatScore(config.essayPoints)+' điểm)',true));
+      const solution=q.essaySolution?.trim()||q.explanation?.trim();
+      if(solution)children.push(...buildRichParagraphs(solution,{ommlMap:q.preservedOmmlMap}));
+      q.essayRubric?.forEach(r=>children.push(...buildRichParagraphs('• '+r.step+' ('+formatScore(r.points)+' điểm)',{ommlMap:q.preservedOmmlMap})));
+    });
+  }
+  return createA4Document(children,'Toán 10 • Đáp án tổng hợp',getDocumentHeaderLines(config.teacherBranding).footerAuthor);
+}
+export async function exportBatch736(config:ExamConfig,opt:Batch736,status:(s:string)=>void,signal:AbortSignal){
+  const source=config.customQuestions||[];
+  validate736(source);
+  const check=()=>{if(signal.aborted)throw Error('Đã hủy. Không có tệp nào được tải xuống.')};
+  if(!/^\d{1,6}$/.test(opt.start)||!Number.isInteger(opt.count)||opt.count<1||opt.count>100||Number(opt.start)+opt.count>1000000)throw Error('Nhập mã đầu từ 1 đến 6 chữ số và số lượng từ 1 đến 100. Mã cuối tối đa 999999.');
+  const used=new Set<string>(),variants:{code:string;items:Question[]}[]=[];
+  const signatures=new Map(source.map(q=>[q.id,JSON.stringify([q.type,clean736(q.prompt),q.diagramType,q.images?.map(img=>img.dataUrl)])]));
+  const identifiers=new Map([...new Set(signatures.values())].map((v,i)=>[v,i]));
+  for(let n=0;n<opt.count;n++){
+    check();
+    const code=String(Number(opt.start)+n).padStart(opt.start.length,'0');
+    let ok=false;
+    for(let attempt=0;attempt<160;attempt++){
+      const items=variant736(source,opt,code,attempt);
+      const sig=JSON.stringify(items.map(q=>[identifiers.get(signatures.get(q.id)!),q.options?.map(s=>clean736(option736(s))),q.tfStatements?.map(s=>clean736(s.statement))]));
+      if(used.has(sig))continue;
+      audit736(source,items);used.add(sig);variants.push({code,items});ok=true;break;
+    }
+    if(!ok)throw Error('Mới tìm được '+n+' cách sắp xếp khác nhau. Hãy giảm số mã, thêm câu hoặc bật thêm tùy chọn đảo.');
+    if(n%5===0)await new Promise(r=>setTimeout(r,0));
+  }
+  const zip=new JSZip();
+  for(const [i,v] of variants.entries()){
+    check();status('Đang tạo đề '+v.code+' · '+(i+1)+'/'+variants.length);
+    const blob=await buildExamPaperDocxBlob({...config,examCode:v.code,customQuestions:v.items,shuffleQuestions:false,shuffleOptions:false},{includeAnswerKey:false});
+    zip.file('Hoc_sinh/De_'+v.code+'.docx',await blob.arrayBuffer());
+    await new Promise(r=>setTimeout(r,0));
+  }
+  check();status('Đang tạo đáp án và đóng gói…');
+  const key=await runWithOleDocxExport(()=>summary736(config,variants));
+  zip.file('Giao_vien/Dap_an_tong_hop.docx',await key.arrayBuffer());
+  const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
+  check();triggerBlobDownload(blob,'Toan10_'+variants[0].code+'_'+variants[variants.length-1].code+'.zip');
+  status('Đã tạo '+variants.length+' đề và bảng đáp án Word. Chỉ chia sẻ thư mục Hoc_sinh.');
+}
